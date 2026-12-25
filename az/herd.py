@@ -215,7 +215,7 @@ def live(S, stream, begin=0, end=16384, checks=512, keep=(), n=16384, average=Fa
 
 
 def check(seeds=(1, 2, 3), updates=64):
-    """The generator against published Philox vectors, then the updates against az/learner.cpp on the same inputs."""
+    """The generator against published Philox vectors, then inputs and updates against az/learner.cpp."""
     from az import learner
 
     def philox(c, a, b):
@@ -227,20 +227,21 @@ def check(seeds=(1, 2, 3), updates=64):
         return c
 
     assert philox([0] * 4, 0, 0) == [0x6627E8D5, 0xE169C58D, 0xBC57AC4C, 0x9B00DBD8]
-    X, host = draw(7, 9, 256).get(), []
+    X, Y, host = draw(7, 9, 256, 1).get(), learner.draw(7, 9, 1, 256, 1)[0].T, []
     for row in range(256):
-        u = np.array([philox([row, part, 0, 0], 7, 9) for part in range(3)], float).reshape(-1, 2)
+        u = np.array([philox([row, part, 1, 0], 7, 9) for part in range(3)], float).reshape(-1, 2)
         r, a = np.sqrt(-2 * np.log((u[:, 0] + 0.5) / 2**32)), 2 * np.pi * u[:, 1] / 2**32
         host.append(np.stack([r * np.cos(a), r * np.sin(a)], 1).ravel()[:10])
-    print(f"normals from published Philox, largest error {np.abs(X - host).max():.1e}")
+    off = [np.abs(v - host).max() for v in (X, Y)]
+    print(f"normals from published Philox, largest error on GPU {off[0]:.1e}, on CPU {off[1]:.1e}")
     S = cp.asarray(fresh(birth(seeds)))
     ref = [np.ascontiguousarray(s[:3], "f").copy() for s in S.get()]
     advance(S, seeds, 0, updates)
     for r, s in zip(ref, seeds):
-        learner.advance(r, 0, np.ascontiguousarray(np.stack([draw(s, t, 1024).get().T for t in range(updates)])))
+        learner.advance(r, 0, learner.draw(s, 0, updates))
     gap = max(np.linalg.norm(g[:3] - r) / np.linalg.norm(r) for g, r in zip(S.get(), ref))
     print(f"{updates} updates against az/learner.cpp, relative difference {gap:.1e}")
-    assert np.abs(X - host).max() < 1e-5 and gap < 1e-4
+    assert max(off) < 1e-5 and gap < 1e-4
 
 
 if __name__ == "__main__":

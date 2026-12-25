@@ -11,6 +11,7 @@ F32 = np.ctypeslib.ndpointer(np.float32, flags="C_CONTIGUOUS")
 F64 = np.ctypeslib.ndpointer(np.float64, flags="C_CONTIGUOUS")
 I32 = np.ctypeslib.ndpointer(np.int32, flags="C_CONTIGUOUS")
 INT = ctypes.c_int
+UINT = ctypes.c_uint
 
 
 @cache

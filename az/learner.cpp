@@ -153,3 +153,34 @@ extern "C" void rnn432_advance(Learner *s,int t,int count,int n,const float *x) 
         x+=N*n;
     }
 }
+
+// The inputs of az/herd.py on a CPU. Philox 4x32-10 keyed by (stream, update) at (row, part, panel), then Box-Muller.
+extern "C" V _ZGVeN16v_logf(V);
+extern "C" V _ZGVeN16v_sinf(V);
+extern "C" V _ZGVeN16v_cosf(V);
+using I = __m512i;
+static inline void multiply(I a,unsigned m,I &hi,I &lo) {
+    I k=_mm512_set1_epi32(m), even=_mm512_mul_epu32(a,k), odd=_mm512_mul_epu32(_mm512_srli_epi64(a,32),k);
+    hi=_mm512_mask_blend_epi32(0xaaaa,_mm512_srli_epi64(even,32),odd);
+    lo=_mm512_mask_blend_epi32(0xaaaa,even,_mm512_slli_epi64(odd,32));
+}
+extern "C" void rnn432_draw(unsigned stream,int t,int count,int n,unsigned panel,float *x) {
+    const I lanes=_mm512_setr_epi32(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15);
+    for(int u=0;u<count;++u,x+=N*n) for(int row=0;row<n;row+=16) for(int part=0;part<3;++part) {
+        I c[4]={_mm512_add_epi32(lanes,_mm512_set1_epi32(row)),_mm512_set1_epi32(part),_mm512_set1_epi32(panel),_mm512_setzero_si512()};
+        unsigned a=stream, b=t+u;
+        for(int i=0;i<10;++i) {
+            I h0,l0,h1,l1;
+            multiply(c[0],0xD2511F53u,h0,l0);
+            multiply(c[2],0xCD9E8D57u,h1,l1);
+            c[0]=h1^c[1]^_mm512_set1_epi32(a); c[1]=l1; c[2]=h0^c[3]^_mm512_set1_epi32(b); c[3]=l0;
+            a+=0x9E3779B9u; b+=0xBB67AE85u;
+        }
+        for(int i=0;i<4 && 4*part+i<N;i+=2) {
+            V r=_mm512_sqrt_ps(scalar(-2)*_ZGVeN16v_logf((_mm512_cvtepu32_ps(c[i])+scalar(.5f))*scalar(0x1p-32f)));
+            V angle=_mm512_cvtepu32_ps(c[i+1])*scalar(float(2*M_PI*0x1p-32));
+            _mm512_storeu_ps(x+(4*part+i)*n+row,r*_ZGVeN16v_cosf(angle));
+            _mm512_storeu_ps(x+(4*part+i+1)*n+row,r*_ZGVeN16v_sinf(angle));
+        }
+    }
+}
