@@ -36,8 +36,15 @@ def check(root):
         assert not p.returncode or p.stderr.strip() in ("topic unavailable", "slot busy"), p.stderr
         return p.stdout.strip()
 
+    seed = repo / "swarm/seed.jsonl"
+    lines = seed.read_text().splitlines(True)
+    seed.write_text("".join(lines[:-3]))
+    call("init")
+    seed.write_text("".join(lines))
     with ThreadPoolExecutor(5) as pool:
         assert set(pool.map(lambda _: call("init"), range(5))) == {str(path)}
+        with sqlite3.connect(path) as db:
+            assert db.execute("SELECT count(*) FROM events").fetchone()[0] == len(lines)
         assert "#1 " in call("event", "1")
         assert "tiny-basins" in call("result", "tiny-basins")
         topics = [f"test-slot-{j}" for j in range(5)]

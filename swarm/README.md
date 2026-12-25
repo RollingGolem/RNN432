@@ -57,7 +57,7 @@ Clones then have independent histories. All workers must share the conductor’s
 ## Ledger
 
 Prefix commands below with `python -m az.swarm`. Only `init` creates a ledger.
-It leaves a populated ledger alone. The snapshot keeps original event numbers and omits
+A ledger that ends inside the [snapshot](seed.jsonl) catches up with it. Any other is left alone. The snapshot keeps original event numbers and omits
 task identifiers. Gaps in numbering are expected.
 Read [the research map](../research/README.md) and [parked work](../parked/README.md) for deeper context.
 

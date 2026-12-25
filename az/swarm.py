@@ -66,12 +66,14 @@ def write(db, a):
         return db.execute("SELECT * FROM current WHERE topic=?", (topic,)).fetchone()
 
     if a.action == "init":
-        # Preserve event numbers referenced in the findings. Never mix independent ledgers.
-        if not db.execute("SELECT 1 FROM events LIMIT 1").fetchone():
-            with (ROOT / "swarm/seed.jsonl").open(encoding="utf-8") as f:
-                db.executemany("""INSERT INTO events(id,at,topic,kind,body,run,slot,until,sha,command,cost)
-                                  VALUES (:id,:at,:topic,:kind,:body,:run,:slot,:until,:sha,:command,:cost)""",
-                               map(json.loads, f))
+        # Preserve event numbers referenced in the findings. Catch up only when our last event is in the snapshot.
+        last = db.execute("SELECT id,at,topic FROM events ORDER BY id DESC LIMIT 1").fetchone()
+        with (ROOT / "swarm/seed.jsonl").open(encoding="utf-8") as f:
+            rows = [json.loads(line) for line in f]
+        if not last or tuple(last) in {(r["id"], r["at"], r["topic"]) for r in rows}:
+            db.executemany("""INSERT INTO events(id,at,topic,kind,body,run,slot,until,sha,command,cost)
+                              VALUES (:id,:at,:topic,:kind,:body,:run,:slot,:until,:sha,:command,:cost)""",
+                           [r for r in rows if not last or r["id"] > last["id"]])
         return
     if a.action == "idea":
         require(re.fullmatch("[a-z0-9][a-z0-9-]{0,63}", a.topic), "use a short lowercase slug")
