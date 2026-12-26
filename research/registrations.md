@@ -49,6 +49,13 @@ Use `python -m az.swarm event` with these entries from the [experiment index](ev
 | [Which part carries the finish time?](findings/clock.md#which-part-carries-it) | 2900, 2901, 2902, 2903, 2904 |
 | [Can we read the finish early?](findings/clock.md#can-we-read-it-early) | 2907, 2908, 2909, 2910, 2911 |
 | [What must be kept for the fate to survive?](findings/clock.md#what-must-be-kept-for-the-fate-to-survive) | 2914, 2915, 2916 |
-| [Do better networks owe it to units that switch off?](findings/fate.md#do-those-traits-cause-it) | 2919, 2920, 2921, 2922, 2929, 2931 |
-| [Which traits cause later accuracy?](findings/fate.md#can-a-network-tell-us) | 2925, 2926, 2930, 2932 |
-| [Do splits of single units add up to the gap?](findings/fate.md#do-such-splits-add-up-to-the-gap) | 2935, 2936, 2937, 2938, 2939, 2940, 2941, 2942 |
+| [Do better networks owe it to units that switch off?](findings/fate.md#what-did-not-turn-out-to-be-the-cause) | 2919, 2920, 2921, 2922, 2929, 2931 |
+| [Which traits cause later accuracy?](findings/fate.md#what-did-not-turn-out-to-be-the-cause) | 2925, 2926, 2930, 2932 |
+| [Do splits of single units add up to the gap?](findings/fate.md#what-did-not-turn-out-to-be-the-cause) | 2935, 2936, 2937, 2938, 2939, 2940, 2941, 2942 |
+| [Is there a compact cause?](findings/fate.md#what-did-not-turn-out-to-be-the-cause) | 2943, 2947, 2949, 3015 |
+| [When is a network’s end settled?](findings/fate.md#when-is-it-settled-and-when-does-it-show) | 2948, 2950, 2959, 2961, 2963, 2970, 2983, 2995 |
+| [Do late units help?](findings/fate.md#what-can-change-it) | 2952, 2956, 2958, 2975, 3001 |
+| [Can heat undo a settled end?](findings/fate.md#can-a-settled-end-be-undone) | 2996, 2997, 3000, 3004, 3007, 3008, 3009, 3010 |
+| [Does one clock predict every schedule?](findings/levers.md#one-clock-for-smooth-schedules) | 2966, 2980, 2981, 2982, 2984, 2989, 2990, 2994, 3002, 3003, 3005, 3012 |
+| [Does noise drive learning?](findings/levers.md#is-noise-the-engine-or-the-cost) | 2985, 2991 |
+| [What do other changes do?](findings/levers.md#what-do-other-changes-do) | 2973, 2974, 2979, 2988, 3013, 3016 |

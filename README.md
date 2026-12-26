@@ -21,11 +21,12 @@ initialization remains open. We can [search for a training set](experiments/less
 for a given start. With fresh batches after 8,192 updates, the previously fastest
 course [remained fastest or tied on 55 of 64 starts](research/evidence/training_sets.md#does-the-chosen-course-survive-a-different-continuation).
 
-Two copies of one start trained on different data share about half of their
-[finish time](research/findings/clock.md), and 86% if they split at update 2,048,
-when accuracy hardly hints at it. Redrawing one weight at birth loses a fifth of what
-the start contributes. By 4,096 most small pushes heal. [Why some starts do
-better](research/findings/fate.md) is still open.
+[What can change accuracy after x updates](research/findings/levers.md)? On average the
+learning rate. ARC’s recipe takes 1,048,576 updates to get where a better schedule
+gets in 65,536. Around that average, luck. [Where a network ends](research/findings/fate.md)
+is mostly settled by update 8,192, when its accuracy says nothing about it. One spell
+of high learning rate undoes bad luck. It frees units that were stuck on, lifts the
+weakest third by 7 points and costs the strongest nothing.
 
 [ARC’s challenge](https://www.alignment.org/blog/algzoo-uninterpreted-models-with-fewer-than-1-500-parameters/)
 asks for a mechanistic estimate of accuracy competitive with random sampling at equal compute.

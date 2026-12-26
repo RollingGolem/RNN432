@@ -1,118 +1,117 @@
-# Why do some starts do better?
+# Why do some networks end better than others?
 
-> Open. Splits of single units decide some outcomes, but carry about 15% of the variance between networks. Nine named traits carry little.
-> Fate forms early, then heals. One redrawn weight matters at birth. Pushes of one natural spread at 4,096 mostly vanish.
+> Luck, mostly settled by update 8,192, when accuracy says nothing about it. Heat can undo the bad part.
+> It is settled at forks where a single unit takes one of two roles, and it shows as skill at inputs whose largest value comes last.
+> Weak networks have units stuck on. One spell of high learning rate frees them and lifts the weakest third by 7 points. The strongest lose nothing.
 
-[When the finish is decided](clock.md) shows that random starts share later
-accuracy only as wholes. That is sensitivity, not an explanation. Here we
-look for what successful networks have and test whether it causes success.
-Later accuracy is the mean over 12,288–16,384. Between starts it has a
-standard deviation of .058. Raw outputs: `git show 4dfff473:runs/7733d158f375c081/result.txt`
-and `git show 4dfff473:runs/8b1a0958aae58f03/result.txt`.
+[What moves the average](levers.md) is a separate question. Networks follow ARC's recipe unless stated. One recipe ends anywhere from 79% to 97%.
+"The end" is accuracy at 131,072 updates, which ranks the end of the full 1,048,576 at r .97. Raw output:
+`git show ace2997f:runs/e625c7435a252c11/result.txt`. Results marked **R** were registered and scored once on fresh starts.
 
-## What do better networks look like?
+## When is it settled, and when does it show?
 
-A census of 4,096 new lives, correlations only. Slow is mostly late. In the
-192 archived full-length runs the poorest fifth at 16,384 rises from 67% to
-91% and the richest from 83% to 95%.
+Fork a network onto other data at some age and compare the two ends.
 
-| Mean of poorest / richest tenth | 1,024 | 4,096 | 8,192 | 16,384 |
-|---|---:|---:|---:|---:|
-| Always-on units, share of readout | .78 / .73 | .77 / .63 | .65 / .40 | .41 / .31 |
-| Switching units, negative input | 0.6 / 0.8 | 1.0 / 1.3 | 1.2 / 3.0 | 2.6 / 4.4 |
-| Switching units, positive input | 1.0 / 1.2 | 1.1 / 1.9 | 1.3 / 2.6 | 2.0 / 2.6 |
+| Age | Settled: r between the two ends | Visible: r of its accuracy then with its end | Accuracy then (sd) |
+|---:|---:|---:|---:|
+| 0 | .31 [.13, .46] | | |
+| 1,024 | .62 [.52, .72] | −.01 | .26 (.03) |
+| 2,048 | .75 [.61, .85] | −.12 | .35 (.04) |
+| 4,096 | .83 [.74, .90] | −.11 | .47 (.05) |
+| 8,192 | .92 [.88, .95], **R** .86 [.79, .91] | .06, **R** .05 [−.09, .18] | .60 (.07) |
+| 16,384 | .98 [.97, .99] | .30 | .76 (.05) |
+| 32,768 | .99 | .75 | .83 (.04) |
 
-Nearly every network loses most of its switching units between 512 and
-1,024. Better ones regain them sooner. Raw memory of all ten inputs
-correlates −.30 with later accuracy among networks equally accurate at
-4,096. No single stage holds the delay. Past 50% accuracy, time spent so far
-barely predicts the time a run needs for the next five points.
+* Destiny keeps [the clock of learning](levers.md#one-clock-for-smooth-schedules), not the count of updates. With a hot schedule of 16,384 updates the end is as
+  settled at update 512 (r .86 [.77, .91]) as ARC's networks are at 8,192. Accuracy is then .32 and ranks the end at r −.03.
+* Early speed is something else. [The time to 75%](clock.md) ranks the end at r .47 [.01, .71] and accuracy near 16,384 at .28 [−.03, .53].
+* Left alone, luck does not wash out. From 32,768 to 1,048,576 the spread between networks stays at .04, and 95% of it is a constant per network on
+  top of one common curve.
+* Choosing works once luck shows. Grow four networks to 32,768, finish only the best, and it ends at .946 instead of .920 for 9% more
+  updates. Choosing at 8,192 gains nothing.
 
-## Do those traits cause it?
+## How is it settled?
 
-| Intervention | Predicted | Observed |
-|---|---|---:|
-| Give a unit computing leader minus input, against the same unit with the input sign flipped | ≥ +.010 | −.0189 [−.0215, −.0163] |
-| Make single values a worse clue to rank before 4,096 | > +.005 | −.0090 [−.0134, −.0045] |
-| Make them a better clue | < −.005 | +.0003 [−.0039, .0043] |
+Shake 48 networks 24 ways by 1% of each weight and train the copies on the same data. **R** marks 48 fresh networks.
 
-Both guesses failed. The second barely changed how many units stay on, so it
-does not clear that state. We then pushed nine traits up and down by about
-one natural spread at 4,096 with the loss nearly fixed. They cover loss,
-weight length, memory of inputs and leaders, silence, nonlinearity,
-dethroning and signal count.
+| Shaken at | Networks whose copies part | Undecided share of the variance between networks | Units on two sides per network |
+|---:|---:|---:|---:|
+| 1,024 | .88 | .34 | 5.8 |
+| 2,048 | .62 | .17, **R** .13 | 2.9 |
+| 4,096 | .46 | .10 | 2.0 |
+| 8,192 | .25 | .05, **R** .03 | .9 |
+| 16,384 | .04 | .005 | .2 |
+| 32,768 | .00 | .000, **R** .0002 | .0 |
 
-* The largest effect is −.0033 [−.0042, −.0023], for larger weights. Place of
-  the runner-up gives +.0008 [.0002, .0013]. The other seven and the random
-  control include zero. The registered repeat on fresh starts was not run.
-* By 8,192 at most .08 of a spread of any push is left. Pushed copies keep
-  their fate, with correlations of .93 or more to the intact copy.
+* A fork is a unit choosing. **R** 98% of the variance among copies lies in networks where some unit ends on for shares of inputs more than .1 apart.
+* Between forks shakes heal. After 1,024 different shakes of one network at 8,192, later differences keep one to three directions (four networks).
+* A fork belongs to the network and its recipe together. From 8,192 on, half the batch size keeps the average and leaves r .62 with the untouched
+  twin. A rate higher by a quarter leaves .75, label smoothing of .02 leaves .68. Other data leave .96.
 
-## Can a network tell us?
+## What does luck buy?
 
-Shake 8 unselected networks 2,048 ways each at 4,096 and regress later
-accuracy on the shake. The direction fitted on one data stream predicts the
-value of shakes on another (r .29 to .83), and the two fitted directions
-agree (cosine .37 to .84). All nine trait gradients together span 0 to .03 of
-it, where chance is .02. One unit's incoming recurrent weights hold .09 to .32
-of the recurrent part. A random direction would give .11, and at most .135 in
-95% of draws.
+* **The last maximum.** When the largest input comes last there is one step to demote the old leader. The first factor of the differences between
+  networks loads 2.7 there and .35 when it comes first (**R**). At 1,048,576 the weakest quarter gets 60% of such inputs right and the strongest 93%.
+  The weak ones keep the old runner-up on 31%, the strong on 5%.
+* **Units that switch.** A last maximum shuts off 4.1 units in the strongest quarter and 1.9 in the weakest. The share of the answer carried by units
+  that are neither always on nor always off ranks accuracy at r .65 [.56, .73] (**R**).
 
-These directions describe little of the gap between networks. The 4% shakes
-spread later accuracy by .044 of the variance between starts in these eight
-networks, and by .028 [.016, .042] in 24 fresh ones. An earlier version of this
-page said the cause of the gap was there to be measured. That went too far.
+## What can change it?
 
-## What does one direction do?
+| Change | Largest input last | Accuracy at the end |
+|---|---:|---:|
+| A quarter of every batch gets its largest input last, for life (**R**) | +.125 [.106, .146] | −.003 [−.011, .004] |
+| A designed unit that reads the earlier maximum, at 4,096 | −.01 | −.011 [−.019, −.002] |
+| Two such units at 32,768 in the weaker half of 264 networks, judged at 1,048,576 (**R**) | +.074 [.050, .100] | +.012 [.004, .020] |
+| Two random units there (**R**) | +.035 [.014, .055] | +.009 [.004, .015] |
 
-Exploratory. Network 5 was picked because its shaken copies fell in two groups.
-Raw output: `git show ac862413:runs/b65ca7f530483140/pilot/network5.txt`.
+* **Practice moves skill around.** Every point gained on last maxima costs 1.0 to 1.6 points on the rest.
+* **A late fresh unit helps, whatever it is.** It replaces the unit with the smallest direct vote. Design adds +.003 [−.005, .011]. Raw output:
+  `git show c9efaffd:runs/cce4c9e36f235e83/result.txt`.
 
-* The groups end near .78 and .82 and look the same until about 9,000. On a new
-  stream the frozen direction picks the group with AUC .95 (96 shakes).
-* Moving .2% of the weight length along the direction sends unit 1's input
-  weight to 1.87 or .94 by 8,192. In the better group the unit stops being on
-  for nearly every input: 32% of inputs at 10,240, against 80%.
-* Exchanging unit 1 at 6,144 moves .56 [.49, .65] of the later gap. The same
-  unit from a copy on the same side moves −.08 [−.19, −.01] and a random other
-  unit .01 [−.02, .05] (14 pairs). Unit 1 and the other 390 weights have about
-  equal say, since either half of a chimera wins about half the time.
-* Two copies 7e-8 of the weight length apart stay close until about 6,400, then
-  separate at a doubling time near 490 updates, mostly in unit 1.
+## Can a settled end be undone?
 
-Network 0 lost its two groups on the new stream.
+Yes, by heat. Take networks of age 32,768, when copies on other data end alike at r 1.00. Raise the rate over 512 updates, hold it to 8,192, cool in a straight
+line over 24,576 and compare with twins that were only cooled. Thirds are by accuracy before heating.
 
-## Do such splits add up to the gap?
+| Rate held | Change at 65,536 | Poor / middle / rich third | Spread | r with the twin |
+|---:|---:|---:|---:|---:|
+| none, accuracy | .880 | .831 / .878 / .917 | .042 | |
+| .01 | +.004 [.003, .006] | +.009 / +.004 / +.001 | .041 | .97 |
+| .02 | +.021 [.018, .025] | +.047 / +.016 / +.001 | .032 | .62 |
+| .04 | +.034 [.029, .039] | +.073 / +.028 / +.001 | .021 | .30 |
+| **R** .04, 256 fresh networks | +.036 [.031, .040] | +.069 / +.032 / +.005 | .023 from .040 | .41 [.32, .49] |
 
-Registered, and no. Take 24 fresh starts with 32 siblings each. A sibling has
-1% of its birth variance redrawn and its own data to 4,096, so units still
-match. Siblings cover .859 [.796, .943] of the variance between networks. Two
-siblings disagree on a unit when it is on for shares of inputs more than .1
-apart at 6,144. Exchange those units between 144 random pairs, choosing
-units, pairs and donors from weights alone. Raw output:
-`git show ac862413:runs/b65ca7f530483140/result.txt`.
+* **Heat frees stuck units.** At .04 it sets free five or six units per network that were on for at least 95% of inputs, and almost none get stuck (.1).
+  A last maximum then shuts off 3.8 units in the poor third instead of 2.1, and 3.7 instead of 3.5 in the rich. Few that did so stop (1 to 5%).
+* **That is most of the gain.** Force every gate open on at least 95% of inputs (nine units per network) to stay open, and .31 [.23, .39] of the
+  gain is left. The rest comes some other way.
+* **Once is enough.** What heat repairs is a cold start. Reheated networks end where networks grown hot from birth do (.914 to .918 at 65,536), and
+  those gain nothing from more heat. In 262,144 updates four coolings from .04 give .927 and eight .917 against .935 for one. Networks keep their
+  ranks from one cooling to the next (r .89 to 1.00, once .61), so the luck that is left, a spread of .02, is of another kind.
 
-| Exchanged at 6,144 | Share of the pair's later gap that follows |
-|---|---:|
-| All units they disagree on, on average 2.7 units and a quarter of the weights | .415 [.340, .479] |
-| The same units from a sibling that agrees with the host | .241 [.154, .324] |
-| As many units they agree on | .261 [.185, .348] |
-| The one unit they disagree on most | .247 [.194, .297] |
-| The same unit from a sibling that agrees with the host | .120 [.070, .172] |
+## Can it be read from the weights?
 
-An exchange that only scrambles both networks scores .5 here, so the evidence is
-the excess over the agreeing sibling. It is .173 [.096, .249], or .149 [.084,
-.216] of the variance between networks. The registered bar was half. With
-nothing subtracted it is .356 [.291, .412], still below the bar.
+A transformer that ignores the order and scale of units reads R² .04 of the end at 2,048, .11 at 4,096, .27 at 8,192 and .54 at 16,384. More lives barely
+help (.25 with 1,000, .27 with 4,960 at 8,192), nor do several ages at once. All 42 traits we could name read .16 at 8,192. Running a cheaper copy
+ahead does not replace reading. With an eighth of the batch its end has r .22 with the real one, because the smaller batch deals again.
 
-* The unit's side is readable early. On-share at 4,096 ranks siblings by their
-  side at 8,192 with mean AUC .932 over 154 divided units.
-* The rule misses splits that have not shown yet, including unit 1 of network 5.
-  A follow-up, logged before it ran, counts units that disagree by 8,192. It
-  gives .219 [.114, .320], and .447 [.359, .532] with nothing subtracted.
-* All six registered predictions held. Twelve development pairs had already
-  suggested the answer, so they were not blind.
+## What did not turn out to be the cause?
 
-So splits of single units are real, readable and causal, and most of the gap is
-elsewhere. Exchanging units is blunt, since any foreign unit costs a network part
-of its fate. The next test should follow what the other 85% has in common.
+The first three were judged by accuracy over 12,288 to 16,384. Raw outputs: `git show 4dfff473:runs/7733d158f375c081/result.txt`,
+`git show 4dfff473:runs/8b1a0958aae58f03/result.txt`, `git show ac862413:runs/b65ca7f530483140/result.txt` and `git show ea866331:runs/fc15c66cf638f8e0/result.txt`.
+
+* **Nine traits at 4,096**, among them loss, weight length, memory, silence and nonlinearity, each pushed by one natural spread at fixed loss. The largest
+  effect is −.0033 [−.0042, −.0023], for larger weights. By 8,192 at most .08 of any push is left.
+* **Exchanging the units two siblings disagree on.** It moves .415 [.340, .479] of their gap, against .241 for the same units from a sibling that agrees.
+  The excess is .149 [.084, .216] of the variance between networks, against a registered half.
+* **A compact set of weights** (**R**). Mix the weights of a rich and a poor network in 48 groups. A sum of group effects explains .34 [.26, .45] of the
+  differences between mixtures, and the largest single group carries .13 to .32 of the gap.
+* **How far above threshold the always-on units sit.** At 8,192 it is the best single trait (r −.25 to −.33). Pushed by 1.5 spreads at fixed loss, 2% is
+  left after 256 updates and the end moves by −.0006 [−.0020, .0007].
+
+## What is open
+
+* What the remaining luck is. Networks grown hot still differ by .02 and keep their ranks through more heat.
+* What makes a unit take one side of a fork, in terms that carry across starts.
+* What carries the 31% of heat's gain that survives with stuck units held.

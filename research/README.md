@@ -1,8 +1,7 @@
 # Research map
 
 > Start with the [TLDR](TLDR.md), then use the [experiment index](evidence.md) to find the test behind a claim.
-
-[Notation](notation.md) · [Prior work](prior-work.md) · [Benchmarks](../benchmarks.md) · [Parked work](../parked/README.md). Link raw outputs in `findings/` or `angles/`. Run `python -m az.check --fix` to index the opening summary and check links and sizes.
+> Pages link their raw outputs. `python -m az.check --fix` rebuilds this index and checks links and sizes. [Benchmarks](../benchmarks.md) · [Parked work](../parked/README.md)
 
 <!-- index:start -->
 ### Angles
@@ -31,11 +30,12 @@
 | [connections](findings/connections.md) | In 85 of 96 new 432-weight models, training reversed a chosen connection’s response to a designed edit. Matched controls reversed it in 7. |
 | [dependence](findings/dependence.md) | By warmup's end all five 432-weight runs gain from revising the two earlier leaders. Loss clears the cut limit later. |
 | [errors](findings/errors.md) | Errors sit mostly near ties, yet depend on all ten inputs: low-dimensional features explain only about half of them. |
-| [fate](findings/fate.md) | Open. Splits of single units decide some outcomes, but carry about 15% of the variance between networks. Nine named traits carry little. |
+| [fate](findings/fate.md) | Luck, mostly settled by update 8,192, when accuracy says nothing about it. Heat can undo the bad part. |
 | [feedback](findings/feedback.md) | Removing an early gradient path changed the learned comparison in 142 of 258 predicted cases, versus 50 of 1,790 other starts. |
 | [formation](findings/formation.md) | Starting at initialization, a forecast got the direction of 90.2% of the 432 weight changes right at update 1,024 and 75.0% at 4,096. |
 | [gate_memory](findings/gate_memory.md) | One pulse identified the strongest input to a gate in all six models. Replaying two leaders at that gate preserved 94.3% of choices. |
 | [jumps](findings/jumps.md) | In the 432-weight model, copying ten predicted ReLU derivatives cut the effect of a small batch change by 94% over updates 17–64. |
+| [levers](findings/levers.md) | Mostly the learning rate. ARC's recipe takes 1,048,576 updates to get where a better schedule gets in 65,536. |
 | [linearity](findings/linearity.md) | Locally linear, not low-dimensional: patterns stay diverse with the input ordering fixed, and no natural coordinates linearize margins. |
 | [moments](findings/moments.md) | Changing only Adam's squared-gradient estimate reproduced 95.6% of the noisy network's choices at update 512. Changing momentum gave 75.5%. |
 | [momentum](findings/momentum.md) | Without labels, Adam’s state and output feedback predicted 75.5% of recurrent directions but only 1.3% of changed answers. |

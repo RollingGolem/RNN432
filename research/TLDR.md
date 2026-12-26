@@ -13,6 +13,21 @@ $[a_i(x-T)]_+$. Moving the threshold changes which examples activate the unit an
 send gradients through it. A [positive pulse](findings/gate_memory.md) reveals
 how long a record shifts the threshold.
 
+## What can change accuracy after x updates?
+
+**The learning rate sets the average.** ARC’s recipe needs 1,048,576 updates for 92.0%. A schedule made for 65,536 reaches 91.8%.
+For smooth schedules one [sum over the updates](findings/levers.md) predicts mean error until accuracy nears 90%, where the rate stops
+mattering. A rate that jumps in one update breaks networks. Of 39 other changes only an identity matrix added at birth lifted the
+average by two points, and a hot start already does most of that.
+
+**Luck separates networks.** One recipe ends anywhere from 79% to 97%. [Which start gets what](findings/fate.md) is mostly settled by
+update 8,192, when accuracy says nothing about it. It is settled where a single unit takes one of two roles, and it shows when the
+largest input comes last.
+
+**Heat deals again.** Hold settled networks at rate .04 for 8,192 updates and cool them slowly. In a registered test on 256 fresh
+networks the weakest third gained 6.9 points and the strongest .5. [Weak networks have units stuck on](findings/fate.md#can-a-settled-end-be-undone).
+Heat frees them and they learn to shut off for a new maximum. Hold them open by force and 31% of the gain is left. A second heating adds nothing.
+
 ## How training builds a comparison
 
 **10 weights.** Some starts silence gradients on half the input space. From initial weights,
@@ -59,11 +74,8 @@ With [fresh batches after 8,192 updates](evidence/training_sets.md#does-the-chos
 the previously fastest course remained fastest or tied on 55/64 starts.
 Selecting it required trying the courses first.
 In ordinary training the [finish time is mostly decided by update 2,048](findings/clock.md),
-when accuracy still says almost nothing about it.
-Between twins from one start, [64% of the difference](findings/clock.md#which-part-carries-it) moves with the recurrent matrix and 6% with Adam’s moments.
-What a random start contributes sits in [no single part](findings/clock.md#what-must-be-kept-for-the-fate-to-survive). Redrawing one weight of 432 loses a fifth of it.
-By 4,096 most small pushes heal. [Why some starts do better](findings/fate.md) is open. Nine named traits have little or no effect.
-Splits where one unit takes either of two roles can be read early and [carry about 15%](findings/fate.md#do-such-splits-add-up-to-the-gap) of the variance between networks.
+when accuracy still says almost nothing about it. What a random start contributes sits in
+[no single part](findings/clock.md#what-must-be-kept-for-the-fate-to-survive). Redrawing one weight of 432 loses a fifth of it.
 
 ## What the 432 weights do
 

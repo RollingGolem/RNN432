@@ -4,6 +4,8 @@
 > The recurrent matrix carries most of what early data decides. The initial advantage is in how the three matrices align.
 > No part of a random start carries that advantage. Redrawing one weight of 432 loses a fifth of it.
 
+This page is about early speed, which ranks [where a network ends](fate.md) only loosely (r .47 [.01, .71]).
+
 Take one ordinary run at some step, continue it on two independent streams
 and correlate the two times to sustained 75%. Raw output:
 `git show 9e57642f:runs/9bb744c71df8eb74/result.txt`.
@@ -85,7 +87,7 @@ either sign, and those signs alone reach R² .532, .305 and .013. Exchanging
 one whole unit between twins on opposite sides moves .697 [.588, .850] of
 the gap for unit 9 of 5724059 but .195 [.052, .323] for unit 2 of 5724098.
 Control units moved .416 and .316. The input weight alone moves nothing.
-These exchanges had no same-side control. In [fresh networks with one](fate.md#do-such-splits-add-up-to-the-gap)
+These exchanges had no same-side control. In [fresh networks with one](fate.md#what-did-not-turn-out-to-be-the-cause)
 the exchange alone moves .120 for a single unit, so some of each share may be disruption.
 The side marks a coordinated change in several units. What sets the better
 arrangement, in terms that carry across starts, is open.
@@ -116,5 +118,4 @@ So the search for one early feature shared across starts was looking for
 something this test does not find. In two of the three families above,
 70% of the late gap is failing to promote the old leader when a new maximum
 arrives. That skill is where slow runs differ later. Its strength at 2,048
-barely ranks finish times across starts (.07). [Why some
-starts do better](fate.md) is a separate question.
+barely ranks finish times across starts (.07).
