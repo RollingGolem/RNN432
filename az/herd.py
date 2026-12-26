@@ -171,7 +171,7 @@ def advance(S, stream, t, count, recipes=(ARC,), group=None, rows=1024, free=Non
     C = cp.asarray(np.stack([r(np.arange(t, t + count)) for r in recipes]), cp.float32)
     group = cp.zeros(len(S), cp.int32) if group is None else cp.asarray(group, cp.int32)
     stream = cp.asarray(stream, cp.uint32)
-    some = lambda v, k: cp.uint64(0) if v is None else cp.ascontiguousarray(v[k], cp.float32)
+    some = lambda v, k: cp.uint64(0) if v is None else cp.ascontiguousarray(cp.asarray(v[k]), cp.float32)
     for k in _split(len(S)):
         TRAIN((k.stop - k.start,), (128,), (S[k], stream[k], group[k], C, some(free, k), some(linear, k), cp.int32(t), cp.int32(count), cp.int32(rows)))
 
