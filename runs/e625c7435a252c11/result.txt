@@ -1,0 +1,1102 @@
+Raw outputs of the study `destiny`. Scripts are in this folder, run.py starts one. Everything not marked REGISTERED is exploratory.
+
+
+## REGISTERED. Six predictions on fresh starts, scored once
+   confirm.py N=192 M=48
+
+448s 192 fresh starts. accuracy at 131,072 0.887 sd 0.038
+HELD   1. Sealed but invisible at 8,192
+         own accuracy at 8,192 against the end r +0.05 [-0.09, +0.18], predicted -.15 to .25. copy on other data from 8,192 r +0.86 [+0.79, +0.91], predicted at least .85
+HELD   2. The largest difference between networks is how fast they take in a late maximum
+         first factor holds 0.41 of the differences over 90 placements, predicted at least .30 at this age. mean loading by position of the largest [0.35, 0.32, 0.42, 0.42, 0.44, 0.47, 0.52, 0.58, 0.8, 2.72], predicted largest at 9 and at least three times position 0. inputs with the largest last carry 0.28 of the variance in accuracy, predicted .15 to .40
+HELD   3. Practice moves competence and does not add any
+         last-place skill +0.125 [+0.106, +0.146], predicted at least +.08. overall -0.0033 [-0.0107, +0.0041], predicted within .012 of zero
+HELD   4. A finished network is as good as its switches
+         share of the answer carried by switching units against accuracy r +0.65 [+0.56, +0.73], predicted at least .45
+HELD   5. Heat is a small tax and not what separates networks
+         cooling at 16,384 lifts accuracy by +0.044, predicted +.025 to +.065. raw against cooled r +0.95, predicted at least .90
+HELD   6. What is still open are forks, and a fork is a unit choosing its role
+         undecided share of variance at 2,048 0.133, at 8,192 0.027 (predicted at most .12), at 32,768 0.0002 (at most .01). variance among copies in networks where a unit splits 0.98 (at least .90). effective directions 2.5 and 2.3 (at most 3). units that split 3.7, 0.8, 0.0
+
+6 of 6 predictions held
+total 1174s
+
+
+## REGISTERED. The clock law on random schedules, scored once
+   lawtest.py, then lawscore.py
+
+fitted on development schedules, log error = polynomial in log clock: power 0: [-0.0053, -0.2348, 1.1018] miss 0.359   power 1: [-0.009, -0.3105, -0.1701] miss 0.103   power 1.4: [-0.0086, -0.298, -0.9183] miss 0.072   power 2: [-0.0071, -0.2756, -1.7883] miss 0.112
+100 random schedules by 32 starts. accuracy from 0.488 to 0.907, spread of log error 0.432
+  updates alone        rms miss of log error 0.293 [0.261, 0.324]   R2 +0.542   median miss in accuracy 0.048   bias -0.070
+  distance             rms miss of log error 0.131 [0.114, 0.148]   R2 +0.908   median miss in accuracy 0.019   bias -0.056
+  the law, power 1.4   rms miss of log error 0.125 [0.107, 0.143]   R2 +0.917   median miss in accuracy 0.019   bias -0.055
+  heat                 rms miss of log error 0.166 [0.145, 0.186]   R2 +0.853   median miss in accuracy 0.023   bias -0.051
+HELD   1. The clock predicts any schedule: miss 0.125, predicted at most .15. R2 0.917, predicted at least .90
+FAILED 2. It is neither distance nor heat: extra miss of distance +0.006 [-0.006, +0.018], of heat +0.041 [+0.028, +0.055], predicted above zero for both
+HELD   3. Early spending is worth more: r of the residual with the mean time of spending +0.81 [+0.75, +0.86], predicted above zero
+refitted on the random schedules themselves, best power 1.3   miss by power 0:0.284 1:0.116 1.4:0.106 2:0.152 3:0.223
+
+
+## Whole lives of 2^20 updates
+   full.py N=64
+
+64 whole lives in 466s
+update      rate      raw   sd     averaged  sd     cooled   sd     r with the end: raw, averaged, cooled
+    1024  0.00062   0.257 0.028    0.284 0.016    0.286 0.043    -0.01 -0.09 -0.03
+    2048  0.00123   0.355 0.043    0.329 0.042    0.398 0.039    -0.12 -0.09 -0.15
+    4096  0.00241   0.474 0.046    0.471 0.045    0.504 0.048    -0.11 -0.14 -0.15
+    8192  0.00465   0.603 0.070    0.611 0.071    0.636 0.071    +0.06 +0.02 +0.07
+   16384  0.00866   0.756 0.050    0.783 0.046    0.795 0.045    +0.30 +0.35 +0.38
+   32768  0.00750   0.826 0.042    0.851 0.040    0.856 0.040    +0.75 +0.80 +0.80
+   65536  0.00562   0.857 0.046    0.882 0.043    0.885 0.043    +0.86 +0.93 +0.93
+  131072  0.00316   0.882 0.044    0.900 0.043    0.900 0.043    +0.95 +0.97 +0.97
+  262144  0.00100   0.903 0.043    0.911 0.042    0.911 0.042    +0.99 +0.99 +0.99
+  524288  0.00010   0.916 0.041    0.918 0.041    0.918 0.041    +1.00 +1.00 +0.99
+ 1048576  0.00010   0.919 0.039    0.921 0.039    0.920 0.040    +1.00 +1.00 +1.00
+total 471s
+
+
+## The mean error against updates, distance and heat, and a network's own constant
+   talent.py
+
+from 8,192: sd between networks 0.045. own constant + common curve (accuracy): miss 0.0278, explains 0.63 of the spread   own factor x common curve (log error): miss 0.0482, explains -0.11 of the spread
+from 16,384: sd between networks 0.042. own constant + common curve (accuracy): miss 0.0160, explains 0.85 of the spread   own factor x common curve (log error): miss 0.0267, explains 0.59 of the spread
+from 32,768: sd between networks 0.042. own constant + common curve (accuracy): miss 0.0092, explains 0.95 of the spread   own factor x common curve (log error): miss 0.0146, explains 0.88 of the spread
+from 65,536: sd between networks 0.042. own constant + common curve (accuracy): miss 0.0058, explains 0.98 of the spread   own factor x common curve (log error): miss 0.0081, explains 0.96 of the spread
+age, distance, heat, mean error: 8192:20,0.06,0.389  16384:74,0.44,0.217  32768:207,1.51,0.149  65536:420,2.91,0.118  131072:700,4.14,0.100  262144:947,4.65,0.089  524288:1049,4.71,0.082  1048576:1101,4.71,0.079
+error as a power of updates: exponent -0.295, rms miss of log error 0.165
+error as a power of distance: exponent -0.375, rms miss of log error 0.028
+error as a power of heat: exponent -0.360, rms miss of log error 0.077
+
+
+## What separates finished networks
+   finished.py
+
+age        error   weight length   error x length   median winning gap of the scores   r between networks: error with length, with gap
+    4,096  0.496     7.4           3.68               0.5                              -0.82  -0.74
+    8,192  0.364    10.4           3.79               0.9                              -0.89  -0.88
+   16,384  0.205    16.4           3.36               1.6                              -0.79  -0.88
+   32,768  0.144    21.3           3.08               2.3                              -0.71  -0.90
+   65,536  0.115    25.6           2.95               2.9                              -0.53  -0.90
+  131,072  0.100    29.7           2.96               3.3                              -0.43  -0.91
+  262,144  0.089    34.4           3.05               3.8                              -0.40  -0.92
+  524,288  0.082    38.3           3.16               4.1                              -0.35  -0.92
+1,048,576  0.080    40.7           3.25               4.2                              -0.33  -0.91
+
+64 networks at 1,048,576, accuracy 0.920 sd 0.040            weakest quarter   strongest quarter   r with accuracy
+  right when the largest comes last                       0.596            0.934         +0.91
+  right on all other inputs                               0.890            0.961         +0.97
+  keeps the old runner-up when the largest comes last     0.310            0.047         -0.87
+  answers the newcomer itself                             0.037            0.009         -0.63
+  units always on                                         8.688            7.125         -0.24
+  units that switch                                       7.250            8.875         +0.25
+  share of the answer carried by switching units          0.480            0.661         +0.40
+  units a last new maximum shuts off                      1.938            4.062         +0.59
+share of the variance in accuracy carried by inputs with the largest last 0.35 (they are 0.10 of inputs)
+
+
+## Choosing among siblings
+   pick.py
+
+64 whole lives, end 0.920 sd 0.040, best 0.968
+expected end accuracy when the best of k at one age is finished alone, and the updates this costs in whole lives
+age           k=2               k=4               k=8               k=16
+   4,096   0.917 at x1.00   0.913 at x1.01   0.909 at x1.03   0.908 at x1.06
+   8,192   0.921 at x1.01   0.919 at x1.02   0.915 at x1.05   0.917 at x1.12
+  16,384   0.928 at x1.02   0.934 at x1.05   0.939 at x1.11   0.941 at x1.23
+  32,768   0.937 at x1.03   0.946 at x1.09   0.952 at x1.22   0.957 at x1.47
+  65,536   0.940 at x1.06   0.951 at x1.19   0.957 at x1.44   0.960 at x1.94
+ 131,072   0.941 at x1.12   0.953 at x1.38   0.960 at x1.88   0.963 at x2.88
+
+
+## Early speed against the end
+   early.py
+
+64 whole lives. log time to 75% against the end r +0.47 [+0.01, +0.71], median time 14968
+accuracy near 16,384 against the end r +0.28 [-0.03, +0.53]
+
+
+## Cooling and reheating
+   cool.py N=256
+
+24s base. raw accuracy [0.253 0.359 0.428 0.474 0.509 0.54  0.569 0.598 0.627 0.653 0.675 0.696
+ 0.711 0.725 0.736 0.747]
+averaged weights (256-update memory)   [0.281 0.331 0.417 0.471 0.51  0.543 0.574 0.606 0.637 0.666 0.691 0.714
+ 0.733 0.749 0.762 0.774]
+age   2048 lr 0.0012: raw 0.359 (sd 0.048) | cooled over 128, 512, 2,048 updates 0.367, 0.381, 0.424 (sd 0.048) | reheated 32, 128, 512 updates 0.421, 0.424, 0.438 | r(raw, cooled) +0.82
+age   4096 lr 0.0024: raw 0.474 (sd 0.053) | cooled over 128, 512, 2,048 updates 0.483, 0.491, 0.517 (sd 0.062) | reheated 32, 128, 512 updates 0.506, 0.511, 0.522 | r(raw, cooled) +0.94
+age   8192 lr 0.0047: raw 0.598 (sd 0.074) | cooled over 128, 512, 2,048 updates 0.615, 0.622, 0.646 (sd 0.075) | reheated 32, 128, 512 updates 0.619, 0.629, 0.641 | r(raw, cooled) +0.95
+age  16384 lr 0.0087: raw 0.747 (sd 0.056) | cooled over 128, 512, 2,048 updates 0.776, 0.781, 0.792 (sd 0.053) | reheated 32, 128, 512 updates 0.679, 0.734, 0.753 | r(raw, cooled) +0.95
+later accuracy (12,288-16,384) sd 0.0587
+  r with later accuracy: raw at 2048 +0.11, averaged +0.09, cooled from 2048 +0.21
+  r with later accuracy: raw at 4096 +0.33, averaged +0.30, cooled from 4096 +0.34
+  r with later accuracy: raw at 8192 +0.54, averaged +0.51, cooled from 8192 +0.64
+cooled at 16,384 against later accuracy r +0.91   total 43s
+
+
+## The price of heat
+   heat.py
+
+age     4096  weight length    7.8  accuracy held at 0: 0.504  0.0001: 0.504  0.0003: 0.504  0.001: 0.505  0.003: 0.508  0.01: 0.503  0.02: 0.362   cost grows as rate^nan
+age     8192  weight length   10.9  accuracy held at 0: 0.636  0.0001: 0.636  0.0003: 0.636  0.001: 0.635  0.003: 0.630  0.01: 0.603  0.02: 0.402   cost grows as rate^1.72
+age    16384  weight length   16.9  accuracy held at 0: 0.795  0.0001: 0.795  0.0003: 0.795  0.001: 0.792  0.003: 0.784  0.01: 0.754  0.02: 0.502   cost grows as rate^1.48
+age    32768  weight length   21.6  accuracy held at 0: 0.856  0.0001: 0.856  0.0003: 0.855  0.001: 0.852  0.003: 0.843  0.01: 0.805  0.02: 0.476   cost grows as rate^1.44
+age    65536  weight length   25.8  accuracy held at 0: 0.885  0.0001: 0.885  0.0003: 0.884  0.001: 0.880  0.003: 0.870  0.01: 0.806  0.02: 0.403   cost grows as rate^1.47
+age   131072  weight length   29.8  accuracy held at 0: 0.900  0.0001: 0.900  0.0003: 0.899  0.001: 0.895  0.003: 0.881  0.01: 0.727  0.02: 0.257   cost grows as rate^1.49
+age   262144  weight length   34.4  accuracy held at 0: 0.911  0.0001: 0.911  0.0003: 0.909  0.001: 0.903  0.003: 0.887  0.01: 0.405  0.02: 0.172   cost grows as rate^1.38
+age   524288  weight length   38.3  accuracy held at 0: 0.918  0.0001: 0.917  0.0003: 0.914  0.001: 0.906  0.003: 0.872  0.01: 0.252  0.02: 0.159   cost grows as rate^1.30
+age  1048576  weight length   40.7  accuracy held at 0: 0.920  0.0001: 0.919  0.0003: 0.916  0.001: 0.907  0.003: 0.842  0.01: 0.217  0.02: 0.152   cost grows as rate^1.26
+total 17s
+
+
+## Constant rates from one state
+   clock.py N=160
+
+from 4,096 on, 1024 rows per update: cooled accuracy after so many updates at a constant rate   280s
+   rate          0   1,024   2,048   4,096   8,192  16,384  32,768  65,536
+  0.0025     0.507   0.537   0.562   0.605   0.669   0.736   0.789   0.829
+  0.005      0.522   0.572   0.615   0.675   0.743   0.799   0.838   0.869
+  0.01       0.547   0.638   0.694   0.758   0.814   0.853   0.879   0.895
+  0.02       0.545   0.702   0.760   0.814   0.851   0.874   0.888   0.897
+
+from 16,384 on, 1024 rows per update: cooled accuracy after so many updates at a constant rate   567s
+   rate          0   1,024   2,048   4,096   8,192  16,384  32,768  65,536
+  0.0025     0.777   0.783   0.788   0.796   0.808   0.825   0.844   0.862
+  0.005      0.779   0.787   0.793   0.803   0.818   0.837   0.858   0.876
+  0.01       0.781   0.790   0.799   0.812   0.831   0.856   0.876   0.897
+  0.02       0.763   0.791   0.807   0.829   0.855   0.879   0.896   0.906
+
+from 16,384 on, 256 rows per update: cooled accuracy after so many updates at a constant rate   580s
+   rate          0   1,024   2,048   4,096   8,192  16,384
+  0.005      0.775   0.779   0.782   0.789   0.802   0.822
+  0.01       0.773   0.776   0.782   0.795   0.817   0.848
+
+from 16,384 on, 4096 rows per update: cooled accuracy after so many updates at a constant rate   746s
+   rate          0   1,024   2,048   4,096   8,192  16,384
+  0.005      0.781   0.792   0.800   0.813   0.829   0.848
+  0.01       0.785   0.797   0.807   0.821   0.839   0.860
+
+from 65,536 on, 1024 rows per update: cooled accuracy after so many updates at a constant rate   1069s
+   rate          0   1,024   2,048   4,096   8,192  16,384  32,768  65,536
+  0.0025     0.882   0.882   0.883   0.885   0.887   0.890   0.894   0.900
+  0.005      0.882   0.882   0.883   0.884   0.886   0.888   0.893   0.899
+  0.01       0.880   0.879   0.879   0.879   0.880   0.885   0.891   0.900
+  0.02       0.705   0.763   0.801   0.844   0.870   0.887   0.898   0.906
+
+
+## Speed of learning at constant rates
+   speed.py
+
+from 4,096   rates to .01  best power 1.2 [1.1, 1.2]   scatter of log error by power 0:0.186 0.5:0.105 1:0.032 1.5:0.051 2:0.111 3:0.198   to explain 0.471
+from 4,096   all rates     best power 1.1 [1.0, 1.1]   scatter of log error by power 0:0.235 0.5:0.125 1:0.038 1.5:0.088 2:0.158 3:0.247   to explain 0.501
+from 16,384  rates to .01  best power 0.7 [0.7, 0.8]   scatter of log error by power 0:0.065 0.5:0.021 1:0.023 1.5:0.054 2:0.080 3:0.117   to explain 0.213
+from 16,384  all rates     best power 0.8 [0.7, 0.9]   scatter of log error by power 0:0.102 0.5:0.043 1:0.036 1.5:0.076 2:0.109 3:0.149   to explain 0.251
+from 65,536  rates to .01  best power 0.0 [0.0, 0.0]   scatter of log error by power 0:0.016 0.5:0.026 1:0.036 1.5:0.043 2:0.047 3:0.052   to explain 0.060
+from 65,536  all rates     best power 0.0 [0.0, 0.0]   scatter of log error by power 0:0.199 0.5:0.211 1:0.221 1.5:0.227 2:0.228 3:0.222   to explain 0.240
+all ages     rates to .01  best power 1.1 [1.0, 1.1]   scatter of log error by power 0:0.118 0.5:0.065 1:0.032 1.5:0.052 2:0.087 3:0.146   to explain 0.459
+all ages     all rates     best power 1.0 [0.9, 1.1]   scatter of log error by power 0:0.196 0.5:0.151 1:0.135 1.5:0.149 2:0.177 3:0.234   to explain 0.449
+
+fall of log error per million updates, by error level and rate, starting ages pooled
+   rate       0.35-0.2   0.2-0.16  0.16-0.13  0.13-0.11  0.11-0.09
+  0.0025          20.0        9.9        3.8        4.8        2.0
+  0.005           37.2       15.2        6.3        3.8        2.2
+  0.01            89.1       29.7       13.4        3.5        2.6
+  0.02           123.1       77.7       31.9       11.2        3.6
+error 0.13 to 0.5: speed ~ rate^1.06 [0.97, 1.12] error^2.8 [2.5, 3.0]
+error 0.09 to 0.13: speed ~ rate^0.23 [0.13, 0.42] error^2.8 [0.7, 6.7]
+
+batch size, from 16,384 on, cooled accuracy after 16,384 more updates: rate 0.005: 256 rows 0.822, 1024 rows 0.837, 4096 rows 0.848   rate 0.01: 256 rows 0.848, 1024 rows 0.856, 4096 rows 0.860
+
+
+## The clock on the rate and warmup arms of the atlas
+   atlasclock.py
+
+ages 2,048-65,536, all schedules     best power 1.1 [1.1, 1.2]   scatter of log error: 0:0.421 0.5:0.203 1:0.103 1.5:0.120 2:0.158 3:0.213   spread to explain 0.616
+to 16,384                            best power 1.2 [1.2, 1.2]   scatter of log error: 0:0.447 0.5:0.174 1:0.102 1.5:0.103 2:0.119 3:0.146   spread to explain 0.540
+from 16,384                          best power 1.0 [1.0, 1.1]   scatter of log error: 0:0.388 0.5:0.172 1:0.076 1.5:0.098 2:0.125 3:0.158   spread to explain 0.448
+rate arms only, no x4                best power 1.0 [1.0, 1.1]   scatter of log error: 0:0.346 0.5:0.148 1:0.061 1.5:0.094 2:0.136 3:0.191   spread to explain 0.587
+warmup arms only                     best power 1.6 [1.5, 1.8]   scatter of log error: 0:0.355 0.5:0.186 1:0.093 1.5:0.064 2:0.071 3:0.110   spread to explain 0.567
+
+
+## The clock on 105 complete schedules
+   schedclock.py
+
+accuracy by budget and peak, warmup 5% / 25% / 50%
+  2,048  0.0025: 0.429/0.434/0.423   0.005: 0.526/0.516/0.504   0.0075: 0.599/0.569/0.557   0.01: 0.649/0.619/0.595   0.014: 0.696/0.668/0.652   0.02: 0.743/0.720/0.703   0.03: 0.783/0.776/0.762
+  4,096  0.0025: 0.506/0.492/0.481   0.005: 0.603/0.581/0.566   0.0075: 0.665/0.646/0.627   0.01: 0.719/0.687/0.676   0.014: 0.773/0.740/0.731   0.02: 0.811/0.789/0.762   0.03: 0.837/0.831/0.808
+  8,192  0.0025: 0.577/0.552/0.546   0.005: 0.687/0.660/0.636   0.0075: 0.748/0.729/0.707   0.01: 0.793/0.767/0.753   0.014: 0.821/0.808/0.792   0.02: 0.846/0.830/0.828   0.03: 0.875/0.860/0.853
+ 16,384  0.0025: 0.656/0.631/0.608   0.005: 0.754/0.734/0.730   0.0075: 0.809/0.789/0.780   0.01: 0.837/0.826/0.804   0.014: 0.859/0.844/0.834   0.02: 0.881/0.873/0.870   0.03: 0.893/0.888/0.877
+ 32,768  0.0025: 0.734/0.706/0.708   0.005: 0.810/0.800/0.795   0.0075: 0.848/0.839/0.826   0.01: 0.866/0.851/0.847   0.014: 0.894/0.875/0.869   0.02: 0.901/0.901/0.883   0.03: 0.908/0.905/0.901
+all                        best power 1.35 [1.30, 1.45]   scatter of log error: 0:0.359 0.5:0.219 1:0.103 1.5:0.075 2:0.112 3:0.177   to explain 0.483
+warmup 5%                  best power 1.40 [1.30, 1.50]   scatter of log error: 0:0.364 0.5:0.219 1:0.091 1.5:0.052 2:0.098 3:0.170   to explain 0.490
+warmup 25%                 best power 1.40 [1.30, 1.50]   scatter of log error: 0:0.359 0.5:0.216 1:0.091 1.5:0.050 2:0.095 3:0.166   to explain 0.483
+warmup 50%                 best power 1.35 [1.25, 1.45]   scatter of log error: 0:0.342 0.5:0.202 1:0.081 1.5:0.054 2:0.101 3:0.169   to explain 0.468
+budgets to 8,192, 5%       best power 1.35 [1.25, 1.50]   scatter of log error: 0:0.360 0.5:0.189 1:0.064 1.5:0.035 2:0.066 3:0.108   to explain 0.408
+budgets from 8,192, 5%     best power 1.45 [1.30, 1.60]   scatter of log error: 0:0.376 0.5:0.204 1:0.075 1.5:0.035 2:0.060 3:0.100   to explain 0.419
+plain power law: error ~ updates^-0.330 rate^-0.449 warmup share^0.053, scatter 0.054. ratio of the exponents 1.36
+
+
+## Error times gap in every arm of the atlas
+   state.py
+
+lever                                      error   gap    product   r of error with gap across networks   distance   error the distance law gives
+untouched                                  0.125   2.67   0.335     -0.92
+untouched, other data                      0.123   2.68   0.331     -0.91
+birth: all weights x1/4                    0.125   2.66   0.332     -0.94
+birth: all weights x1/2                    0.127   2.64   0.335     -0.93
+birth: all weights x2                      0.120   2.86   0.344     -0.92
+birth: recurrent x0                        0.127   2.55   0.326     -0.91
+birth: recurrent x1/2                      0.122   2.68   0.326     -0.91
+birth: recurrent x2                        0.126   2.72   0.342     -0.92
+birth: input x1/4                          0.122   2.74   0.335     -0.92
+birth: input x4                            0.119   2.70   0.322     -0.91
+birth: output x1/4                         0.122   2.72   0.333     -0.92
+birth: output x4                           0.110   2.93   0.323     -0.94
+birth: output x0                           0.117   2.85   0.333     -0.91
+birth: normal instead of uniform           0.115   2.81   0.322     -0.91
+birth: redraw 1% of variance               0.126   2.64   0.331     -0.92
+birth: redraw everything                   0.117   2.80   0.327     -0.90
+birth: orthogonal recurrent, gain .58      0.120   2.73   0.328     -0.92
+birth: orthogonal recurrent, gain 1        0.123   2.74   0.337     -0.93
+birth: half identity added                 0.103   3.14   0.323     -0.92
+birth: identity added                      0.101   3.12   0.315     -0.89
+birth: delay line added, gain .5           0.119   2.79   0.331     -0.91
+birth: delay line added, gain 1            0.119   2.80   0.334     -0.91
+birth: all inputs positive                 0.122   2.80   0.342     -0.92
+birth: all inputs negative                 0.129   2.67   0.343     -0.92
+birth: inputs alternate in sign            0.116   2.75   0.319     -0.92
+birth: 8 units and their copies            0.121   2.72   0.328     -0.92
+rate x0.1                                  0.311   1.08   0.336     -0.93                                     42    0.297
+rate x0.25                                 0.192   1.78   0.341     -0.91                                    105    0.211
+rate x0.5                                  0.147   2.31   0.339     -0.92                                    210    0.163
+rate x2                                    0.102   3.02   0.309     -0.90                                    840    0.097
+rate x4                                    0.106   2.80   0.298     -0.89                                   1681    0.075
+warmup 64                                  0.098   3.23   0.318     -0.92                                    498    0.118
+warmup 1,024                               0.104   3.09   0.322     -0.93                                    493    0.118
+warmup 4,096                               0.109   3.02   0.330     -0.94                                    478    0.119
+warmup 65,536                              0.160   2.12   0.339     -0.91                                    225    0.158
+ARC rate, last 2,048 updates cool to 0     0.225   1.50   0.336     -0.92
+momentum 0                                 0.157   1.98   0.310     -0.85
+momentum 0.5                               0.125   2.64   0.329     -0.92
+momentum 0.95                              0.126   2.64   0.333     -0.93
+momentum 0.99                              0.126   2.63   0.330     -0.91
+scale memory 0.9                           0.121   2.73   0.332     -0.93
+scale memory 0.99                          0.120   2.72   0.326     -0.94
+scale memory 0.9999                        0.118   2.78   0.327     -0.93
+epsilon 1e-05                              0.122   2.71   0.331     -0.94
+epsilon 0.0001                             0.126   2.66   0.334     -0.94
+epsilon 0.001                              0.121   2.73   0.329     -0.91
+weight decay 0                             0.123   2.75   0.340     -0.93
+weight decay 0.03                          0.134   2.07   0.278     -0.83
+weight decay 0.3                           0.246   0.93   0.229     -0.73
+label smoothing 0.05                       0.128   1.68   0.214     -0.85
+label smoothing 0.2                        0.162   1.02   0.165     -0.85
+
+without smoothing and strong decay: product 0.329, range 0.298 to 0.344, within 10% of .33 in 1.00 of 46 arms. error ranges 0.098 to 0.311
+
+
+## Structure of the networks in every arm of the atlas
+   arms.py
+
+lever                                      error  max last | always on  switching  silent  share by switching  shut off by a last maximum  turned on by it  effective units  length  negative inputs
+warmup 64                                  0.098   0.762   |    6.4       9.5       0.0        0.67                  3.16                     1.45            11.5         28.7       8.5
+birth: identity added                      0.101   0.773   |    5.2      10.4       0.4        0.77                  3.27                     1.40            10.3         47.1       8.8
+rate x2                                    0.102   0.770   |    5.5      10.5       0.0        0.72                  3.54                     1.29            11.4         26.4       8.9
+birth: half identity added                 0.103   0.763   |    6.5       9.5       0.0        0.69                  3.11                     1.35            11.1         27.8       9.4
+warmup 1,024                               0.104   0.750   |    7.1       8.9       0.0        0.63                  2.93                     1.33            11.7         28.3       8.6
+rate x4                                    0.106   0.761   |    2.3      13.7       0.0        0.88                  3.68                     1.41            11.6         28.5       9.0
+warmup 4,096                               0.109   0.742   |    7.6       8.4       0.0        0.61                  3.05                     1.26            11.9         26.2       8.8
+birth: output x4                           0.110   0.726   |    8.4       7.6       0.0        0.57                  2.65                     1.56            11.9         29.6       8.7
+birth: normal instead of uniform           0.115   0.733   |    8.2       7.8       0.0        0.58                  2.91                     1.24            11.8         25.8       8.7
+birth: inputs alternate in sign            0.116   0.736   |    8.8       7.2       0.0        0.54                  2.85                     1.34            12.1         25.5       8.4
+birth: redraw everything                   0.117   0.725   |    8.1       7.9       0.0        0.58                  3.01                     1.18            11.9         25.4       9.0
+birth: output x0                           0.117   0.720   |    7.7       8.3       0.0        0.60                  2.88                     1.12            11.8         25.2       8.7
+scale memory 0.9999                        0.118   0.703   |    8.2       7.8       0.0        0.57                  2.69                     1.33            12.1         24.8       8.5
+birth: delay line added, gain .5           0.119   0.717   |    8.1       7.9       0.0        0.59                  3.02                     1.16            11.9         25.5       9.0
+birth: input x4                            0.119   0.703   |    8.7       7.3       0.0        0.55                  2.75                     1.29            12.0         25.3       8.8
+birth: delay line added, gain 1            0.119   0.734   |    7.7       8.3       0.0        0.61                  3.26                     1.03            12.0         24.6       8.9
+scale memory 0.99                          0.120   0.714   |    8.6       7.4       0.0        0.55                  2.97                     1.19            11.9         25.6       8.8
+birth: all weights x2                      0.120   0.692   |    8.0       8.0       0.1        0.59                  2.27                     1.81            11.8         30.4       8.4
+birth: orthogonal recurrent, gain .58      0.120   0.715   |    8.7       7.3       0.0        0.56                  2.86                     1.14            12.0         24.9       8.8
+birth: 8 units and their copies            0.121   0.716   |    8.4       7.6       0.0        0.57                  2.85                     1.23            11.8         24.8       8.9
+epsilon 0.001                              0.121   0.718   |    8.5       7.5       0.0        0.55                  2.90                     1.28            12.1         24.6       8.8
+scale memory 0.9                           0.121   0.730   |    8.6       7.4       0.0        0.55                  2.91                     1.24            12.2         24.7       8.6
+birth: recurrent x1/2                      0.122   0.689   |    8.9       7.1       0.0        0.53                  2.62                     1.25            12.4         25.2       8.7
+birth: all inputs positive                 0.122   0.676   |    8.2       7.8       0.0        0.54                  2.20                     1.62            12.5         28.3       8.3
+birth: input x1/4                          0.122   0.724   |    8.6       7.4       0.0        0.56                  2.99                     1.12            11.9         25.4       8.7
+epsilon 1e-05                              0.122   0.710   |    8.5       7.4       0.0        0.55                  2.92                     1.14            12.1         25.1       8.8
+birth: output x1/4                         0.122   0.719   |    8.4       7.6       0.0        0.56                  2.83                     1.16            11.9         24.7       8.5
+birth: orthogonal recurrent, gain 1        0.123   0.709   |    8.4       7.6       0.0        0.55                  2.70                     1.32            12.1         24.8       8.6
+untouched, other data                      0.123   0.707   |    8.7       7.3       0.0        0.54                  2.78                     1.14            12.3         25.2       8.8
+weight decay 0                             0.123   0.695   |    9.0       7.0       0.0        0.53                  2.69                     1.25            12.0         26.1       8.5
+momentum 0.5                               0.125   0.711   |    4.9      11.1       0.0        0.74                  3.25                     1.40            12.1         23.6       8.7
+birth: all weights x1/4                    0.125   0.683   |    8.5       7.5       0.0        0.55                  2.75                     1.15            12.3         25.0       8.4
+untouched                                  0.125   0.699   |    8.9       7.1       0.0        0.53                  2.76                     1.19            12.2         24.5       8.5
+epsilon 0.0001                             0.126   0.701   |    8.5       7.5       0.0        0.55                  2.95                     1.19            12.1         25.1       8.7
+birth: redraw 1% of variance               0.126   0.709   |    8.6       7.4       0.0        0.55                  2.88                     1.14            12.1         24.6       8.8
+momentum 0.99                              0.126   0.670   |    9.0       7.0       0.0        0.52                  2.53                     1.18            12.1         26.6       9.0
+birth: recurrent x2                        0.126   0.685   |    7.6       8.4       0.1        0.59                  2.62                     1.35            11.7         26.7       9.0
+momentum 0.95                              0.126   0.688   |    8.9       7.0       0.0        0.53                  2.69                     1.15            12.1         25.3       8.9
+birth: all weights x1/2                    0.127   0.687   |    8.6       7.4       0.0        0.54                  2.70                     1.12            12.2         24.0       8.8
+birth: recurrent x0                        0.127   0.690   |    9.1       6.9       0.0        0.52                  2.60                     1.21            12.2         24.0       8.6
+label smoothing 0.05                       0.128   0.737   |    6.3       9.7       0.0        0.69                  3.66                     1.15            10.9         21.4      10.0
+birth: all inputs negative                 0.129   0.738   |    8.4       7.5       0.0        0.58                  3.46                     0.71            11.5         23.7       9.5
+weight decay 0.03                          0.134   0.689   |    5.8      10.2       0.0        0.68                  3.04                     1.39            13.8         16.8       7.5
+rate x0.5                                  0.147   0.637   |   10.0       5.9       0.0        0.45                  2.44                     1.03            12.9         23.4       8.5
+momentum 0                                 0.157   0.638   |    1.7      14.3       0.0        0.91                  3.19                     1.46            12.9         22.3       9.0
+warmup 65,536                              0.160   0.612   |   10.1       5.9       0.0        0.45                  2.38                     0.97            12.8         21.5       8.6
+label smoothing 0.2                        0.162   0.651   |    5.6      10.4       0.0        0.72                  3.82                     1.01            10.7         17.1      10.8
+rate x0.25                                 0.192   0.539   |   10.8       5.2       0.0        0.37                  2.06                     0.83            13.7         19.9       8.6
+ARC rate, last 2,048 updates cool to 0     0.225   0.472   |   10.2       5.7       0.0        0.41                  1.88                     1.00            13.8         15.8       8.5
+weight decay 0.3                           0.246   0.434   |    5.7      10.3       0.0        0.62                  1.91                     1.35            13.9          9.3       7.2
+rate x0.1                                  0.311   0.357   |   11.9       4.1       0.0        0.27                  1.28                     0.64            14.3         14.1       7.9
+across arms with ordinary pressure, r of mean error with: always on +0.17, switching -0.17, silent -0.27, share by switching -0.24, shut off -0.37, turned on -0.31, effective units +0.74, length -0.56, negative inputs -0.01
+
+
+## REGISTERED. The power law at long budgets, scored once
+   frontier.py, then lawlong.py
+
+error = 0.529 updates^-0.335 peak^-0.461, miss of log error 0.049 on 35 schedules
+   65,536 updates, peak 0.01: law 0.892, found 0.891 +- 0.007, sd 0.037, median 0.893, best 0.947, worst 0.766, largest last 0.737  registered
+   65,536 updates, peak 0.02: law 0.922, found 0.918 +- 0.005, sd 0.025, median 0.923, best 0.961, worst 0.857, largest last 0.832  registered
+   65,536 updates, peak 0.03: law 0.935, found 0.914 +- 0.005, sd 0.027, median 0.919, best 0.964, worst 0.827, largest last 0.826  registered
+   65,536 updates, peak 0.06: law 0.953, found 0.914 +- 0.005, sd 0.027, median 0.921, best 0.965, worst 0.762, largest last 0.820
+  131,072 updates, peak 0.01: law 0.914, found 0.915 +- 0.006, sd 0.030, median 0.924, best 0.957, worst 0.810, largest last 0.823  registered
+  131,072 updates, peak 0.02: law 0.938, found 0.927 +- 0.005, sd 0.024, median 0.934, best 0.961, worst 0.857, largest last 0.855  registered
+  131,072 updates, peak 0.03: law 0.948, found 0.925 +- 0.005, sd 0.025, median 0.930, best 0.962, worst 0.847, largest last 0.854  registered
+  131,072 updates, peak 0.06: law 0.963, found 0.919 +- 0.004, sd 0.020, median 0.923, best 0.961, worst 0.866, largest last 0.836
+  262,144 updates, peak 0.01: law 0.932, found 0.926 +- 0.006, sd 0.031, median 0.937, best 0.965, worst 0.841, largest last 0.844  registered
+  262,144 updates, peak 0.02: law 0.951, found 0.936 +- 0.004, sd 0.023, median 0.942, best 0.971, worst 0.845, largest last 0.877  registered
+  262,144 updates, peak 0.03: law 0.959, found 0.934 +- 0.006, sd 0.029, median 0.942, best 0.969, worst 0.722, largest last 0.875  registered
+  262,144 updates, peak 0.06: law 0.970, found 0.923 +- 0.005, sd 0.028, median 0.928, best 0.963, worst 0.775, largest last 0.857
+FAILED 4. The power law reaches budgets 8 times longer: error within 20% in 5 of 9, predicted at least 7. accuracy at 262,144 with peak .03 0.934, predicted at least .94
+
+
+## What limits long hot training
+   wall.py
+
+updates   peak   accuracy (sd)    by quarter, weakest to strongest    largest last, others   always on   shut off by a last maximum   error x gap
+ 65,536   0.01   0.891 (0.037)    0.842 0.881 0.908 0.933            0.737, 0.905           8.2          2.9                          0.344
+ 65,536   0.02   0.918 (0.025)    0.881 0.913 0.931 0.945            0.831, 0.925           5.6          3.4                          0.319
+ 65,536   0.03   0.914 (0.027)    0.876 0.912 0.926 0.943            0.826, 0.921           4.0          3.6                          0.334
+ 65,536   0.06   0.914 (0.027)    0.878 0.914 0.925 0.939            0.820, 0.923           2.6          3.1                          0.334
+131,072   0.01   0.915 (0.030)    0.872 0.913 0.929 0.945            0.822, 0.923           7.5          3.4                          0.324
+131,072   0.02   0.927 (0.024)    0.890 0.926 0.940 0.950            0.854, 0.933           4.8          3.6                          0.317
+131,072   0.03   0.925 (0.025)    0.888 0.924 0.938 0.950            0.854, 0.931           3.5          3.6                          0.324
+131,072   0.06   0.919 (0.020)    0.891 0.917 0.928 0.941            0.836, 0.926           2.4          3.4                          0.329
+262,144   0.01   0.926 (0.031)    0.879 0.924 0.945 0.955            0.842, 0.934           6.9          3.3                          0.314
+262,144   0.02   0.936 (0.023)    0.903 0.937 0.946 0.956            0.876, 0.940           4.3          3.7                          0.303
+262,144   0.03   0.934 (0.029)    0.898 0.936 0.946 0.956            0.875, 0.939           3.3          3.7                          0.310
+262,144   0.06   0.923 (0.028)    0.887 0.922 0.933 0.949            0.856, 0.929           2.6          3.3                          0.329
+error of the strongest quarter as a power of updates: peak 0.01: -0.29   peak 0.02: -0.16   peak 0.03: -0.19   peak 0.06: -0.13
+same winners at 262,144, r between peaks: 0.01 and 0.02 +0.14   0.01 and 0.03 +0.07   0.01 and 0.06 +0.08   0.02 and 0.03 +0.18   0.02 and 0.06 +0.06   0.03 and 0.06 +0.12
+
+
+## REGISTERED. Reheating settled networks, scored once
+   melt.py FIRST=6455000 HEAT=(.04,), then meltscore.py
+
+256 fresh networks of age 32,768, never reheated 0.880 sd 0.040, copies on other data r +1.00. reheated at .04 0.915 sd 0.023
+HELD   1. Heat raises the end of settled networks: +0.0356 [+0.0311, +0.0400], predicted at least +.02 with the interval above zero
+HELD   2. It frees the poor and spares the rich: poor third +0.0692 [+0.0615, +0.0767], predicted at least +.045. rich third +0.0049 [+0.0021, +0.0076], predicted between -.01 and +.015
+HELD   3. It shrinks luck: spread x0.57, predicted at most .7
+HELD   4. The end is dealt again, by the network and not by the data: r with never reheated +0.41, predicted at most .5. r between copies on two data +0.89, predicted at least .7
+HELD   5. The skill at a last maximum carries it: +0.114, predicted at least +.07
+
+5 of 5 predictions held
+256 networks at 32,768, averaged 0.844 sd 0.059. never reheated, cooled from there to 65,536: 0.880 sd 0.040, copies on other data r +1.00   211s
+held for 8,192 updates at   raw while hot   after cooling (sd)     change                          r with never reheated        r between copies on two data   change of poor / middle / rich third at reheating   largest last
+   0.04                       0.784           0.915 (0.023)      +0.0356 [+0.0312, +0.0402]   +0.41 [+0.32, +0.49]     +0.89 [+0.83, +0.93]       +0.069, +0.032, +0.005   +0.116
+total 430s
+
+
+## Reheating settled networks
+   melt.py N=256
+
+256 networks at 32,768, averaged 0.848 sd 0.045. never reheated, cooled from there to 65,536: 0.880 sd 0.042, copies on other data r +1.00   152s
+held for 8,192 updates at   raw while hot   after cooling (sd)     change                          r with never reheated        r between copies on two data   change of poor / middle / rich third at reheating   largest last
+   0.005                      0.840           0.879 (0.042)      -0.0012 [-0.0015, -0.0009]   +1.00 [+1.00, +1.00]     +1.00 [+1.00, +1.00]       -0.002, -0.001, -0.000   -0.004
+   0.01                       0.823           0.885 (0.041)      +0.0044 [+0.0031, +0.0057]   +0.97 [+0.96, +0.98]     +1.00 [+1.00, +1.00]       +0.009, +0.004, +0.001   +0.014
+   0.02                       0.802           0.901 (0.032)      +0.0213 [+0.0175, +0.0251]   +0.62 [+0.53, +0.71]     +0.98 [+0.96, +0.99]       +0.047, +0.016, +0.001   +0.071
+   0.03                       0.794           0.910 (0.027)      +0.0301 [+0.0256, +0.0349]   +0.43 [+0.34, +0.53]     +0.92 [+0.86, +0.96]       +0.064, +0.025, +0.001   +0.094
+   0.04                       0.780           0.914 (0.021)      +0.0338 [+0.0290, +0.0389]   +0.30 [+0.21, +0.40]     +0.85 [+0.78, +0.91]       +0.073, +0.028, +0.001   +0.110
+   0.06                       0.754           0.913 (0.019)      +0.0328 [+0.0281, +0.0381]   +0.25 [+0.17, +0.35]     +0.73 [+0.64, +0.81]       +0.073, +0.029, -0.004   +0.107
+total 739s
+
+
+## What heat changes, by how good the network was
+   freed.py
+
+256 networks by third of accuracy at 32,768, before heating
+                                                      poor                  middle                    rich
+                                       never -> reheated       never -> reheated       never -> reheated
+held at 0.02
+  accuracy                               0.831 -> 0.877         0.878 -> 0.893         0.917 -> 0.918
+  right when the largest is last         0.589 -> 0.734         0.719 -> 0.783         0.850 -> 0.853
+  keeps the old runner-up then           0.313 -> 0.198         0.209 -> 0.158         0.110 -> 0.107
+  units always on                        9.814 -> 7.116         9.059 -> 7.059         8.094 -> 6.059
+  units a last maximum shuts off         2.093 -> 3.093         2.741 -> 3.282         3.494 -> 3.765
+  weight length                         21.683 -> 25.480        25.066 -> 26.246        30.437 -> 29.534
+  always-on units set free                        2.77                    2.09                    2.12
+  units newly stuck on                            0.07                    0.09                    0.08
+  share of shut-off units lost                    0.01                    0.02                    0.00
+  r across networks of the gain with units set free +0.48, with new shut-off units +0.64
+held at 0.03
+  accuracy                               0.831 -> 0.896         0.878 -> 0.902         0.917 -> 0.917
+  right when the largest is last         0.589 -> 0.778         0.719 -> 0.805         0.850 -> 0.853
+  keeps the old runner-up then           0.313 -> 0.169         0.209 -> 0.144         0.110 -> 0.107
+  units always on                        9.814 -> 5.186         9.059 -> 4.906         8.094 -> 4.412
+  units a last maximum shuts off         2.093 -> 3.395         2.741 -> 3.435         3.494 -> 3.776
+  weight length                         21.683 -> 28.214        25.066 -> 28.424        30.437 -> 30.345
+  always-on units set free                        4.71                    4.25                    3.79
+  units newly stuck on                            0.08                    0.09                    0.11
+  share of shut-off units lost                    0.01                    0.02                    0.03
+  r across networks of the gain with units set free +0.44, with new shut-off units +0.60
+held at 0.04
+  accuracy                               0.831 -> 0.907         0.878 -> 0.905         0.917 -> 0.917
+  right when the largest is last         0.589 -> 0.816         0.719 -> 0.815         0.850 -> 0.852
+  keeps the old runner-up then           0.313 -> 0.138         0.209 -> 0.138         0.110 -> 0.109
+  units always on                        9.814 -> 3.733         9.059 -> 3.718         8.094 -> 3.282
+  units a last maximum shuts off         2.093 -> 3.767         2.741 -> 3.588         3.494 -> 3.741
+  weight length                         21.683 -> 30.807        25.066 -> 30.637        30.437 -> 31.516
+  always-on units set free                        6.24                    5.44                    4.92
+  units newly stuck on                            0.16                    0.09                    0.11
+  share of shut-off units lost                    0.01                    0.04                    0.05
+  r across networks of the gain with units set free +0.45, with new shut-off units +0.65
+held at 0.06
+  accuracy                               0.831 -> 0.904         0.878 -> 0.907         0.917 -> 0.913
+  right when the largest is last         0.589 -> 0.821         0.719 -> 0.815         0.850 -> 0.844
+  keeps the old runner-up then           0.313 -> 0.134         0.209 -> 0.140         0.110 -> 0.114
+  units always on                        9.814 -> 2.372         9.059 -> 2.647         8.094 -> 2.388
+  units a last maximum shuts off         2.093 -> 3.651         2.741 -> 3.624         3.494 -> 3.682
+  weight length                         21.683 -> 33.983        25.066 -> 34.121        30.437 -> 34.053
+  always-on units set free                        7.59                    6.49                    5.82
+  units newly stuck on                            0.15                    0.08                    0.12
+  share of shut-off units lost                    0.03                    0.04                    0.06
+  r across networks of the gain with units set free +0.43, with new shut-off units +0.60
+
+
+## One cooling or several
+   ratchet.py
+
+64 starts, 262,144 updates, 1033s
+coolings                        accuracy (sd)    against one from .02              best quarter   worst quarter   worst   largest last   at the end of each cooling
+one from .02                    0.934 (0.024)   +0.0000 [+0.0000, +0.0000]      0.958          0.900           0.855   0.867          0.934
+one from .04                    0.935 (0.019)   +0.0012 [-0.0050, +0.0078]      0.955          0.911           0.859   0.878          0.935
+two from .04                    0.933 (0.020)   -0.0006 [-0.0067, +0.0060]      0.952          0.905           0.856   0.881          0.931 0.933
+four from .04                   0.927 (0.023)   -0.0066 [-0.0134, +0.0002]      0.951          0.896           0.841   0.863          0.920 0.924 0.926 0.927
+eight from .04                  0.917 (0.033)   -0.0162 [-0.0266, -0.0077]      0.941          0.879           0.732   0.848          0.912 0.917 0.918 0.916 0.917 0.918 0.917 0.917
+four from .03                   0.930 (0.025)   -0.0034 [-0.0111, +0.0040]      0.954          0.897           0.837   0.872          0.924 0.929 0.930 0.930
+four from .04, .03, .02, .01    0.931 (0.025)   -0.0021 [-0.0092, +0.0048]      0.955          0.896           0.845   0.868          0.920 0.925 0.928 0.931
+total 1033s
+eight from .04: r between ends of neighbouring coolings +0.92 +0.99 +0.61 +0.99 +0.98 +0.99 +1.00, first with last +0.70
+   best quarter at one end -> at the next: 0.939 -> 0.937.   worst quarter: 0.880 -> 0.883
+four from .04: r between ends of neighbouring coolings +0.92 +0.97 +0.94, first with last +0.75
+   best quarter at one end -> at the next: 0.948 -> 0.948.   worst quarter: 0.890 -> 0.897
+two from .04: r between ends of neighbouring coolings +0.89
+   best quarter at one end -> at the next: 0.952 -> 0.952.   worst quarter: 0.896 -> 0.907
+level by length of the last cooling, first against later ones: 32,768: 0.912, 0.917   65,536: 0.920, 0.927   131,072: 0.931, 0.933   262,144: 0.935
+
+
+## Ways down from the peak
+   shapes.py
+
+96 starts, 65,536 updates, 547s
+way down                 accuracy (sd)    against the straight line at .02    share of updates below rate .003   best quarter   worst quarter   largest last
+straight, peak 0.02      0.920 (0.025)   +0.0000 [+0.0000, +0.0000]          0.15                               0.945          0.885           0.839
+straight, peak 0.04      0.920 (0.026)   +0.0004 [-0.0055, +0.0058]          0.07                               0.945          0.883           0.845
+straight, peak 0.08      0.909 (0.028)   -0.0110 [-0.0186, -0.0035]          0.04                               0.939          0.870           0.808
+square, peak 0.02        0.917 (0.027)   -0.0034 [-0.0053, -0.0014]          0.38                               0.945          0.878           0.826
+square, peak 0.04        0.920 (0.028)   -0.0000 [-0.0065, +0.0059]          0.26                               0.947          0.881           0.847
+square, peak 0.08        0.906 (0.071)   -0.0144 [-0.0307, -0.0018]          0.19                               0.944          0.840           0.806
+cube, peak 0.02          0.911 (0.029)   -0.0094 [-0.0127, -0.0064]          0.51                               0.940          0.868           0.808
+cube, peak 0.04          0.919 (0.029)   -0.0008 [-0.0072, +0.0055]          0.40                               0.946          0.879           0.846
+cube, peak 0.08          0.916 (0.024)   -0.0036 [-0.0098, +0.0024]          0.32                               0.943          0.883           0.823
+fifth power, peak 0.02   0.899 (0.032)   -0.0208 [-0.0255, -0.0164]          0.66                               0.933          0.853           0.774
+fifth power, peak 0.04   0.912 (0.028)   -0.0078 [-0.0141, -0.0017]          0.57                               0.939          0.873           0.824
+fifth power, peak 0.08   0.911 (0.028)   -0.0092 [-0.0163, -0.0027]          0.49                               0.940          0.872           0.808
+cosine, peak 0.02        0.921 (0.025)   +0.0008 [-0.0013, +0.0028]          0.25                               0.945          0.885           0.843
+cosine, peak 0.04        0.921 (0.024)   +0.0014 [-0.0046, +0.0076]          0.17                               0.946          0.887           0.849
+cosine, peak 0.08        0.906 (0.036)   -0.0142 [-0.0240, -0.0057]          0.12                               0.937          0.865           0.795
+total 547s
+
+
+## Levers on top of the best schedule, 16,384 updates
+   stack.py
+
+128 starts, 16,384 updates, 310s
+lever                                     accuracy (sd)    against peak .03                   last place   same winners   worst
+peak .03                                  0.890 (0.027)   +0.0000 [+0.0000, +0.0000]   0.755        +1.00          0.816
+peak .06                                  0.888 (0.027)   -0.0021 [-0.0078, +0.0036]   0.755        +0.22          0.799
+peak .1                                   0.853 (0.081)   -0.0370 [-0.0534, -0.0235]   0.668        -0.08          0.184
+half identity at birth                    0.898 (0.032)   +0.0082 [+0.0013, +0.0151]   0.770        +0.07          0.803
+identity at birth                         0.880 (0.057)   -0.0100 [-0.0214, +0.0005]   0.701        +0.03          0.619
+peak .06, identity                        0.868 (0.057)   -0.0219 [-0.0323, -0.0120]   0.655        +0.20          0.671
+momentum .95                              0.893 (0.033)   +0.0033 [-0.0038, +0.0105]   0.774        +0.04          0.788
+momentum .8                               0.885 (0.028)   -0.0049 [-0.0105, +0.0004]   0.756        +0.37          0.809
+scale memory .9999                        0.890 (0.029)   -0.0005 [-0.0053, +0.0045]   0.759        +0.49          0.804
+scale memory .99                          0.893 (0.031)   +0.0027 [-0.0029, +0.0084]   0.765        +0.36          0.799
+label smoothing .02                       0.888 (0.025)   -0.0025 [-0.0077, +0.0025]   0.769        +0.35          0.776
+smoothing .05 that fades with the rate    0.890 (0.026)   +0.0001 [-0.0051, +0.0052]   0.776        +0.36          0.799
+weight decay .01                          0.887 (0.024)   -0.0027 [-0.0072, +0.0020]   0.750        +0.44          0.792
+256 rows                                  0.863 (0.034)   -0.0275 [-0.0345, -0.0205]   0.677        +0.14          0.709
+4,096 rows                                0.897 (0.033)   +0.0073 [+0.0009, +0.0134]   0.778        +0.27          0.801
+4,096 rows, peak .06                      0.904 (0.032)   +0.0141 [+0.0083, +0.0196]   0.801        +0.43          0.803
+4,096 rows, peak .06, identity            0.897 (0.046)   +0.0066 [-0.0025, +0.0152]   0.755        +0.06          0.722
+total 310s
+
+
+## Levers on top of the best schedule, 65,536 updates
+   stack.py LENGTH=65536 N=96
+
+96 starts, 65,536 updates, 954s
+lever                                     accuracy (sd)    against peak .03                   last place   same winners   worst
+peak .03                                  0.917 (0.028)   +0.0000 [+0.0000, +0.0000]   0.838        +1.00          0.829
+peak .06                                  0.915 (0.023)   -0.0023 [-0.0086, +0.0038]   0.822        +0.27          0.816
+peak .1                                   0.860 (0.093)   -0.0570 [-0.0778, -0.0387]   0.704        +0.05          0.505
+half identity at birth                    0.920 (0.033)   +0.0032 [-0.0046, +0.0106]   0.835        +0.16          0.805
+identity at birth                         0.908 (0.050)   -0.0088 [-0.0203, +0.0021]   0.792        +0.00          0.647
+peak .06, identity                        0.899 (0.051)   -0.0183 [-0.0299, -0.0067]   0.757        -0.07          0.689
+momentum .95                              0.919 (0.027)   +0.0020 [-0.0052, +0.0093]   0.843        +0.15          0.826
+momentum .8                               0.913 (0.025)   -0.0042 [-0.0106, +0.0025]   0.822        +0.24          0.844
+scale memory .9999                        0.913 (0.028)   -0.0036 [-0.0092, +0.0018]   0.832        +0.49          0.830
+scale memory .99                          0.921 (0.025)   +0.0036 [-0.0028, +0.0099]   0.836        +0.31          0.843
+label smoothing .02                       0.910 (0.025)   -0.0074 [-0.0127, -0.0017]   0.833        +0.44          0.832
+smoothing .05 that fades with the rate    0.913 (0.025)   -0.0037 [-0.0092, +0.0019]   0.845        +0.44          0.840
+weight decay .01                          0.905 (0.025)   -0.0123 [-0.0173, -0.0072]   0.813        +0.56          0.822
+256 rows                                  0.894 (0.028)   -0.0234 [-0.0304, -0.0163]   0.760        +0.23          0.824
+4,096 rows                                0.925 (0.029)   +0.0079 [+0.0004, +0.0152]   0.858        +0.12          0.834
+4,096 rows, peak .06                      0.917 (0.055)   +0.0004 [-0.0119, +0.0104]   0.841        +0.17          0.451
+4,096 rows, peak .06, identity            0.907 (0.073)   -0.0102 [-0.0271, +0.0035]   0.796        -0.00          0.337
+total 954s
+
+
+## When a unit of learning rate is worth most
+   timing.py
+
+105 regular and 100 random schedules, spread of log error 0.483 and 0.432
+weight of an update       best power   q      miss on all   regular to random: miss, explained   random to regular: miss, explained
+no timing                 1.3          0.00   0.095         0.122, 0.920                       0.102, 0.955
+(share still ahead)^q     1.3          1.50   0.062         0.083, 0.964                       0.079, 0.973
+(share done)^-q           1.3          0.45   0.049         0.050, 0.987                       0.060, 0.985
+exp(-q share done)        1.3          2.40   0.056         0.069, 0.975                       0.070, 0.979
+free weights of the six sixths of training (power 1.2): 1.00 0.33 0.33 0.32 0.26 0.11   miss 0.057
+
+
+## A sudden rise of the rate
+   shock.py N=96
+
+96 networks grown to 16,384, held at 0.001 for 4,096, heated to 0.03, held to 24,576, cooled to zero at 40,960   364s
+memory   heated                  after 512 updates   at the end (sd)    against never heated           worst     longest stride of any weight, in rates per update
+0.999    never heated            0.772               0.802 (0.054)   +0.0000 [+0.0000, +0.0000]   0.659     0.7
+0.999    in one update           0.262               0.798 (0.110)   -0.0038 [-0.0304, +0.0224]   0.451     4.3
+0.999    over 16 updates         0.551               0.887 (0.047)   +0.0844 [+0.0708, +0.0975]   0.675     4.1
+0.999    over 64 updates         0.688               0.897 (0.030)   +0.0947 [+0.0839, +0.1057]   0.804     1.9
+0.999    over 256 updates        0.690               0.897 (0.028)   +0.0952 [+0.0839, +0.1068]   0.815     1.1
+0.999    over 1,024 updates      0.703               0.894 (0.030)   +0.0921 [+0.0811, +0.1033]   0.792     0.7
+0.99     in one update           0.503               0.895 (0.044)   +0.0929 [+0.0790, +0.1069]   0.713     1.8
+0.99     over 16 updates         0.689               0.902 (0.027)   +0.0996 [+0.0888, +0.1109]   0.815     1.1
+0.99     over 64 updates         0.690               0.901 (0.029)   +0.0984 [+0.0879, +0.1093]   0.816     0.7
+0.99     over 256 updates        0.685               0.899 (0.030)   +0.0965 [+0.0860, +0.1072]   0.815     0.5
+0.99     over 1,024 updates      0.719               0.901 (0.027)   +0.0990 [+0.0878, +0.1103]   0.815     0.6
+total 364s
+
+
+## Reheating with stuck gates held open
+   held.py OPEN=.95
+
+256 networks at 32,768, averaged 0.847. gates open on at least 95.0% of inputs: 60.2 of 160, 9.1 units at the last step   117s
+  cooled         0.8790 sd 0.041   largest last 0.710   233s
+  heated         0.9139 sd 0.023   largest last 0.824   349s
+  cooled, held   0.8853 sd 0.039   largest last 0.722   466s
+  heated, held   0.8960 sd 0.035   largest last 0.766   582s
+gain from heat with free gates +0.0349 [+0.0299, +0.0398], with held gates +0.0107 [+0.0078, +0.0137]. share of the gain left 0.31 [0.23, 0.39]
+holding alone, without heat +0.0064 [+0.0050, +0.0078]. gain by third, free +0.074 +0.029 +0.002, held +0.024 +0.011 -0.003
+total 582s
+
+
+## The same with only gates open on 99.9% of inputs held, 1.6 units per network
+   held.py OPEN=.999
+
+256 networks at 32,768, averaged 0.847. gates open on 99.9% of inputs: 6.7 of 160   73s
+  cooled         0.8790 sd 0.041   largest last 0.710   125s
+  heated         0.9139 sd 0.023   largest last 0.824   178s
+  cooled, held   0.8792 sd 0.041   largest last 0.710   230s
+  heated, held   0.9133 sd 0.024   largest last 0.822   283s
+gain from heat with free gates +0.0349 [+0.0299, +0.0398], with held gates +0.0341 [+0.0292, +0.0389]. share of the gain left 0.98 [0.93, 1.02]
+holding alone, without heat +0.0003 [+0.0001, +0.0006]. gain by third, free +0.074 +0.029 +0.002, held +0.071 +0.030 +0.001
+total 283s
+
+
+## REGISTERED. The clock with timing on harder schedules, scored once
+   lawtest2.py
+
+fitted on 205 schedules: [-0.0101, -0.2931, -0.5655], miss 0.049
+   65,536  peak 0.01: 0.898   peak 0.02: 0.929   peak 0.03: 0.943   peak 0.06: 0.961
+  131,072  peak 0.01: 0.922   peak 0.02: 0.947   peak 0.03: 0.958   peak 0.06: 0.972
+  262,144  peak 0.01: 0.942   peak 0.02: 0.960   peak 0.03: 0.969   peak 0.06: 0.979
+1,048,576  peak 0.01: 0.968   peak 0.02: 0.979   peak 0.03: 0.984   peak 0.06: 0.989
+FAILED slopes: 56 schedules, accuracy 0.357 to 0.921, miss of log error 0.133, explained 0.948 [0.906, 0.978], predicted at least 0.95. median miss in accuracy 0.011
+FAILED jumps: 49 schedules, accuracy 0.372 to 0.915, miss of log error 0.438, explained 0.130 [-0.823, 0.678], predicted at least 0.90. median miss in accuracy 0.030
+HELD   timing is used up: r of what is left with the mean time of spending -0.09, predicted within .3 of zero
+
+
+## Forks under hot schedules
+   hotforks.py N=160
+
+peak 0.01, 16,384 updates, 160 starts: end 0.834 sd 0.047   138s
+     age   clock   settled, r between copies   visible, r of accuracy at that age with the end
+       0    0.00   +0.38 [+0.22, +0.53]
+      64    0.00   +0.34 [+0.17, +0.50]          -0.05   accuracy 0.103
+     128    0.01   +0.43 [+0.26, +0.58]          -0.02   accuracy 0.121
+     256    0.03   +0.73 [+0.64, +0.81]          -0.04   accuracy 0.207
+     512    0.17   +0.88 [+0.82, +0.93]          +0.00   accuracy 0.294
+   1,024    0.86   +0.96 [+0.93, +0.98]          +0.02   accuracy 0.453
+   2,048    2.38   +0.98 [+0.97, +1.00]          +0.22   accuracy 0.625
+   4,096    4.99   +1.00 [+1.00, +1.00]          +0.72   accuracy 0.740
+   8,192    8.62   +1.00 [+1.00, +1.00]          +0.92   accuracy 0.803
+peak 0.03, 16,384 updates, 160 starts: end 0.892 sd 0.031   277s
+     age   clock   settled, r between copies   visible, r of accuracy at that age with the end
+       0    0.00   +0.08 [-0.04, +0.23]
+      64    0.01   +0.24 [+0.09, +0.42]          +0.09   accuracy 0.108
+     128    0.03   +0.35 [+0.19, +0.53]          +0.04   accuracy 0.151
+     256    0.15   +0.56 [+0.46, +0.68]          +0.05   accuracy 0.226
+     512    0.81   +0.86 [+0.77, +0.91]          -0.03   accuracy 0.320
+   1,024    4.01   +0.93 [+0.86, +0.97]          +0.21   accuracy 0.556
+   2,048   11.09   +0.97 [+0.94, +0.99]          +0.48   accuracy 0.759
+   4,096   23.23   +1.00 [+1.00, +1.00]          +0.72   accuracy 0.828
+   8,192   40.12   +1.00 [+1.00, +1.00]          +0.94   accuracy 0.866
+total 277s
+
+
+## Same mean step, different noise
+   engine.py N=256
+
+256 networks at 4,096: raw 0.474, cooled 0.545. 8,192 more updates at rate 0.01, then 1,024 cooling. 1,024 rows against ordinary Adam after 64 updates: 7e-04 of the motion   9s
+rows   noise   hot   averaged   cooled   gain over cooling at once       against 1,024 rows
+  256  x2.00   0.764   0.811     0.823   +0.2783 [+0.2694, +0.2869]   +0.0029 [-0.0018, +0.0079]   averaged weights moved 13.59
+  512  x1.41   0.782   0.816     0.826   +0.2815 [+0.2730, +0.2900]   +0.0061 [+0.0023, +0.0101]   averaged weights moved 14.04
+ 1024  x1.00   0.783   0.811     0.820   +0.2754 [+0.2665, +0.2842]   +0.0000 [+0.0000, +0.0000]   averaged weights moved 14.28
+ 2048  x0.71   0.786   0.808     0.817   +0.2721 [+0.2630, +0.2812]   -0.0033 [-0.0076, +0.0009]   averaged weights moved 14.73
+ 4096  x0.50   0.782   0.802     0.812   +0.2667 [+0.2577, +0.2758]   -0.0087 [-0.0130, -0.0042]   averaged weights moved 14.92
+
+256 networks at 16,384: raw 0.752, cooled 0.790. 8,192 more updates at rate 0.01, then 1,024 cooling. 1,024 rows against ordinary Adam after 64 updates: 4e-03 of the motion   162s
+rows   noise   hot   averaged   cooled   gain over cooling at once       against 1,024 rows
+  256  x2.00   0.762   0.817     0.828   +0.0380 [+0.0329, +0.0431]   -0.0099 [-0.0127, -0.0070]   averaged weights moved 7.55
+  512  x1.41   0.782   0.826     0.834   +0.0440 [+0.0394, +0.0487]   -0.0040 [-0.0055, -0.0023]   averaged weights moved 6.83
+ 1024  x1.00   0.800   0.831     0.838   +0.0479 [+0.0435, +0.0524]   +0.0000 [+0.0000, +0.0000]   averaged weights moved 6.90
+ 2048  x0.71   0.811   0.836     0.842   +0.0524 [+0.0481, +0.0568]   +0.0045 [+0.0036, +0.0053]   averaged weights moved 7.43
+ 4096  x0.50   0.819   0.839     0.845   +0.0550 [+0.0508, +0.0594]   +0.0071 [+0.0059, +0.0083]   averaged weights moved 7.96
+
+256 networks at 65,536: raw 0.863, cooled 0.886. 8,192 more updates at rate 0.01, then 1,024 cooling. 1,024 rows against ordinary Adam after 64 updates: 3e-02 of the motion   375s
+rows   noise   hot   averaged   cooled   gain over cooling at once       against 1,024 rows
+  256  x2.00   0.795   0.857     0.866   -0.0195 [-0.0211, -0.0178]   -0.0206 [-0.0218, -0.0193]   averaged weights moved 7.94
+  512  x1.41   0.825   0.873     0.878   -0.0072 [-0.0084, -0.0059]   -0.0082 [-0.0087, -0.0078]   averaged weights moved 5.22
+ 1024  x1.00   0.848   0.882     0.887   +0.0010 [-0.0000, +0.0022]   +0.0000 [+0.0000, +0.0000]   averaged weights moved 3.26
+ 2048  x0.71   0.862   0.888     0.892   +0.0060 [+0.0050, +0.0071]   +0.0050 [+0.0046, +0.0053]   averaged weights moved 2.51
+ 4096  x0.50   0.872   0.892     0.895   +0.0091 [+0.0081, +0.0102]   +0.0081 [+0.0077, +0.0085]   averaged weights moved 3.13
+
+total 507s
+
+
+## Steps of one matrix scaled
+   matrix.py N=128
+
+128 starts per arm, averaged weights, 441s
+steps scaled                             8,192                        16,384                        32,768                        65,536
+ordinary          0.614 [+0.000,+0.000] x1.00  0.776 [+0.000,+0.000] x1.00  0.851 [+0.000,+0.000] x1.00  0.882 [+0.000,+0.000] x1.00
+input x0.5        0.592 [-0.035,-0.009] x0.86  0.762 [-0.026,-0.001] x0.85  0.838 [-0.023,-0.002] x0.80  0.875 [-0.016,+0.001] x0.85
+recurrent x0.5    0.585 [-0.042,-0.017] x0.83  0.738 [-0.053,-0.023] x0.66  0.820 [-0.044,-0.019] x0.60  0.855 [-0.039,-0.016] x0.57
+readout x0.5      0.597 [-0.033,-0.000] x0.89  0.758 [-0.031,-0.004] x0.81  0.839 [-0.023,-0.000] x0.82  0.875 [-0.018,+0.004] x0.86
+all x0.5          0.531 [-0.093,-0.074] x0.59  0.699 [-0.090,-0.064] x0.45  0.804 [-0.057,-0.036] x0.48  0.848 [-0.044,-0.024] x0.51
+input x2          0.652 [+0.025,+0.051] x1.32  0.793 [+0.003,+0.030] x1.22  0.855 [-0.007,+0.015] x1.07  0.886 [-0.006,+0.013] x1.08
+recurrent x2      0.659 [+0.028,+0.061] x1.39  0.802 [+0.012,+0.039] x1.38  0.867 [+0.007,+0.026] x1.36  0.894 [+0.003,+0.020] x1.33
+readout x2        0.649 [+0.019,+0.050] x1.29  0.792 [+0.001,+0.029] x1.21  0.857 [-0.005,+0.016] x1.11  0.889 [-0.003,+0.016] x1.17
+all x2            0.720 [+0.094,+0.119] x2.36  0.826 [+0.040,+0.059] x1.95  0.879 [+0.019,+0.037] x1.73  0.904 [+0.014,+0.029] x1.72
+total 441s
+
+
+## Every lever on the same starts
+   atlas.py N=96
+
+51 arms of 96 lives to 65,536 in 1860s
+
+EARLY: accuracy over 12,288-16,384, raw weights
+lever                                         mean   change against the untouched twin       spread        identity (r with twin)
+untouched                                    0.728  +0.0000 [+0.0000, +0.0000]  spread x1.00  identity +1.00
+untouched, other data                        0.727  -0.0015 [-0.0129, +0.0097]  spread x0.97  identity +0.55
+birth: all weights x1/4                      0.713  -0.0152 [-0.0317, +0.0011]  spread x0.84  identity -0.13
+birth: all weights x1/2                      0.710  -0.0183 [-0.0367, -0.0001]  spread x1.01  identity -0.09
+birth: all weights x2                        0.752  +0.0240 [+0.0081, +0.0396]  spread x0.83  identity -0.01
+birth: recurrent x0                          0.716  -0.0125 [-0.0276, +0.0019]  spread x0.89  identity +0.14
+birth: recurrent x1/2                        0.725  -0.0032 [-0.0187, +0.0138]  spread x0.91  identity -0.05
+birth: recurrent x2                          0.732  +0.0037 [-0.0130, +0.0196]  spread x0.90  identity -0.08
+birth: input x1/4                            0.717  -0.0116 [-0.0254, +0.0022]  spread x0.96  identity +0.28
+birth: input x4                              0.733  +0.0044 [-0.0108, +0.0204]  spread x1.02  identity +0.22
+birth: output x1/4                           0.721  -0.0074 [-0.0225, +0.0080]  spread x0.91  identity +0.06
+birth: output x4                             0.747  +0.0186 [+0.0005, +0.0349]  spread x1.16  identity +0.11
+birth: output x0                             0.725  -0.0039 [-0.0197, +0.0122]  spread x0.99  identity +0.09
+birth: normal instead of uniform             0.722  -0.0065 [-0.0249, +0.0122]  spread x1.06  identity -0.17
+birth: redraw 1% of variance                 0.723  -0.0055 [-0.0186, +0.0092]  spread x0.87  identity +0.20
+birth: redraw everything                     0.725  -0.0037 [-0.0191, +0.0115]  spread x0.89  identity +0.04
+birth: orthogonal recurrent, gain .58        0.728  -0.0009 [-0.0183, +0.0168]  spread x0.90  identity -0.24
+birth: orthogonal recurrent, gain 1          0.741  +0.0130 [-0.0030, +0.0298]  spread x0.83  identity -0.13
+birth: half identity added                   0.751  +0.0225 [+0.0039, +0.0413]  spread x1.23  identity +0.03
+birth: identity added                        0.726  -0.0025 [-0.0241, +0.0193]  spread x1.36  identity -0.08
+birth: delay line added, gain .5             0.723  -0.0052 [-0.0193, +0.0092]  spread x0.95  identity +0.19
+birth: delay line added, gain 1              0.727  -0.0017 [-0.0185, +0.0143]  spread x0.93  identity -0.07
+birth: all inputs positive                   0.734  +0.0050 [-0.0104, +0.0185]  spread x0.76  identity +0.04
+birth: all inputs negative                   0.700  -0.0282 [-0.0458, -0.0104]  spread x1.11  identity -0.04
+birth: inputs alternate in sign              0.729  +0.0002 [-0.0179, +0.0171]  spread x0.95  identity -0.14
+birth: 8 units and their copies              0.724  -0.0049 [-0.0214, +0.0119]  spread x0.95  identity -0.02
+rate x0.1                                    0.462  -0.2670 [-0.2808, -0.2530]  spread x0.81  identity +0.12
+rate x0.25                                   0.541  -0.1874 [-0.2015, -0.1728]  spread x1.11  identity +0.32
+rate x0.5                                    0.635  -0.0936 [-0.1054, -0.0811]  spread x1.23  identity +0.59
+rate x2                                      0.766  +0.0374 [+0.0258, +0.0494]  spread x0.78  identity +0.42
+rate x4                                      0.780  +0.0513 [+0.0382, +0.0639]  spread x0.56  identity +0.16
+warmup 64                                    0.829  +0.1001 [+0.0870, +0.1137]  spread x0.64  identity +0.09
+warmup 1,024                                 0.818  +0.0896 [+0.0776, +0.1019]  spread x0.68  identity +0.25
+warmup 4,096                                 0.796  +0.0671 [+0.0550, +0.0797]  spread x0.81  identity +0.29
+warmup 65,536                                0.541  -0.1874 [-0.2025, -0.1733]  spread x1.11  identity +0.32
+ARC rate, last 2,048 updates cool to 0       0.736  +0.0073 [+0.0065, +0.0083]  spread x1.01  identity +1.00
+momentum 0                                   0.669  -0.0600 [-0.0727, -0.0469]  spread x0.60  identity +0.20
+momentum 0.5                                 0.706  -0.0228 [-0.0335, -0.0121]  spread x0.80  identity +0.55
+momentum 0.95                                0.721  -0.0073 [-0.0177, +0.0031]  spread x0.97  identity +0.60
+momentum 0.99                                0.735  +0.0069 [-0.0070, +0.0211]  spread x1.03  identity +0.37
+scale memory 0.9                             0.717  -0.0111 [-0.0273, +0.0038]  spread x0.90  identity +0.03
+scale memory 0.99                            0.714  -0.0142 [-0.0294, +0.0003]  spread x0.91  identity +0.15
+scale memory 0.9999                          0.739  +0.0102 [+0.0012, +0.0192]  spread x0.89  identity +0.66
+epsilon 1e-05                                0.729  +0.0002 [-0.0083, +0.0083]  spread x0.94  identity +0.73
+epsilon 0.0001                               0.720  -0.0086 [-0.0217, +0.0047]  spread x0.80  identity +0.25
+epsilon 0.001                                0.720  -0.0084 [-0.0252, +0.0070]  spread x1.07  identity +0.21
+weight decay 0                               0.724  -0.0042 [-0.0080, -0.0010]  spread x1.02  identity +0.96
+weight decay 0.03                            0.730  +0.0015 [-0.0065, +0.0096]  spread x0.78  identity +0.72
+weight decay 0.3                             0.658  -0.0708 [-0.0856, -0.0562]  spread x0.75  identity +0.01
+label smoothing 0.05                         0.757  +0.0282 [+0.0153, +0.0406]  spread x0.78  identity +0.34
+label smoothing 0.2                          0.743  +0.0148 [+0.0010, +0.0285]  spread x0.93  identity +0.28
+
+LATE: accuracy near 65,536, averaged weights
+lever                                         mean   change against the untouched twin       spread        identity (r with twin)
+untouched                                    0.875  +0.0000 [+0.0000, +0.0000]  spread x1.00  identity +1.00
+untouched, other data                        0.877  +0.0019 [-0.0089, +0.0114]  spread x1.03  identity +0.33
+birth: all weights x1/4                      0.875  +0.0008 [-0.0099, +0.0122]  spread x0.93  identity +0.09
+birth: all weights x1/2                      0.873  -0.0014 [-0.0130, +0.0098]  spread x0.98  identity +0.09
+birth: all weights x2                        0.880  +0.0055 [-0.0059, +0.0168]  spread x1.04  identity +0.14
+birth: recurrent x0                          0.873  -0.0021 [-0.0139, +0.0095]  spread x0.90  identity -0.06
+birth: recurrent x1/2                        0.878  +0.0036 [-0.0078, +0.0156]  spread x0.84  identity -0.06
+birth: recurrent x2                          0.874  -0.0002 [-0.0105, +0.0105]  spread x0.96  identity +0.25
+birth: input x1/4                            0.878  +0.0034 [-0.0076, +0.0144]  spread x0.93  identity +0.13
+birth: input x4                              0.881  +0.0064 [-0.0036, +0.0167]  spread x0.90  identity +0.18
+birth: output x1/4                           0.878  +0.0030 [-0.0089, +0.0148]  spread x0.90  identity +0.00
+birth: output x4                             0.890  +0.0153 [+0.0024, +0.0284]  spread x0.98  identity -0.17
+birth: output x0                             0.883  +0.0085 [-0.0021, +0.0191]  spread x0.80  identity +0.11
+birth: normal instead of uniform             0.885  +0.0108 [+0.0004, +0.0215]  spread x1.01  identity +0.16
+birth: redraw 1% of variance                 0.874  -0.0002 [-0.0102, +0.0111]  spread x0.87  identity +0.14
+birth: redraw everything                     0.883  +0.0087 [-0.0030, +0.0203]  spread x0.93  identity +0.03
+birth: orthogonal recurrent, gain .58        0.880  +0.0052 [-0.0060, +0.0157]  spread x0.83  identity +0.07
+birth: orthogonal recurrent, gain 1          0.877  +0.0026 [-0.0107, +0.0158]  spread x1.05  identity -0.17
+birth: half identity added                   0.897  +0.0224 [+0.0114, +0.0341]  spread x0.88  identity +0.07
+birth: identity added                        0.899  +0.0245 [+0.0117, +0.0366]  spread x0.95  identity -0.12
+birth: delay line added, gain .5             0.881  +0.0069 [-0.0053, +0.0186]  spread x1.00  identity +0.11
+birth: delay line added, gain 1              0.881  +0.0064 [-0.0079, +0.0192]  spread x0.94  identity -0.27
+birth: all inputs positive                   0.878  +0.0036 [-0.0078, +0.0147]  spread x0.93  identity +0.09
+birth: all inputs negative                   0.871  -0.0031 [-0.0163, +0.0100]  spread x1.19  identity +0.12
+birth: inputs alternate in sign              0.884  +0.0094 [-0.0042, +0.0221]  spread x0.95  identity -0.20
+birth: 8 units and their copies              0.879  +0.0049 [-0.0064, +0.0157]  spread x0.86  identity +0.05
+rate x0.1                                    0.689  -0.1860 [-0.2030, -0.1689]  spread x1.89  identity +0.15
+rate x0.25                                   0.808  -0.0665 [-0.0790, -0.0538]  spread x1.19  identity +0.14
+rate x0.5                                    0.853  -0.0214 [-0.0318, -0.0117]  spread x1.11  identity +0.44
+rate x2                                      0.898  +0.0232 [+0.0139, +0.0327]  spread x0.68  identity +0.18
+rate x4                                      0.894  +0.0192 [+0.0107, +0.0283]  spread x0.52  identity +0.16
+warmup 64                                    0.902  +0.0271 [+0.0183, +0.0365]  spread x0.75  identity +0.26
+warmup 1,024                                 0.896  +0.0213 [+0.0113, +0.0312]  spread x0.80  identity +0.17
+warmup 4,096                                 0.891  +0.0161 [+0.0064, +0.0259]  spread x0.86  identity +0.24
+warmup 65,536                                0.840  -0.0346 [-0.0457, -0.0230]  spread x1.14  identity +0.24
+ARC rate, last 2,048 updates cool to 0       0.775  -0.0991 [-0.1094, -0.0897]  spread x1.37  identity +0.57
+momentum 0                                   0.843  -0.0313 [-0.0406, -0.0214]  spread x0.59  identity +0.10
+momentum 0.5                                 0.875  +0.0008 [-0.0092, +0.0101]  spread x0.68  identity +0.15
+momentum 0.95                                0.874  -0.0006 [-0.0102, +0.0093]  spread x0.94  identity +0.29
+momentum 0.99                                0.874  -0.0002 [-0.0107, +0.0111]  spread x0.96  identity +0.23
+scale memory 0.9                             0.879  +0.0040 [-0.0076, +0.0157]  spread x0.98  identity +0.11
+scale memory 0.99                            0.880  +0.0057 [-0.0057, +0.0169]  spread x0.89  identity +0.01
+scale memory 0.9999                          0.882  +0.0076 [+0.0007, +0.0149]  spread x0.86  identity +0.59
+epsilon 1e-05                                0.878  +0.0033 [-0.0048, +0.0115]  spread x0.98  identity +0.56
+epsilon 0.0001                               0.874  -0.0001 [-0.0098, +0.0096]  spread x0.96  identity +0.31
+epsilon 0.001                                0.879  +0.0048 [-0.0073, +0.0168]  spread x0.95  identity -0.02
+weight decay 0                               0.877  +0.0019 [-0.0032, +0.0069]  spread x0.99  identity +0.82
+weight decay 0.03                            0.866  -0.0090 [-0.0158, -0.0021]  spread x0.67  identity +0.60
+weight decay 0.3                             0.754  -0.1209 [-0.1307, -0.1109]  spread x0.64  identity -0.04
+label smoothing 0.05                         0.872  -0.0022 [-0.0125, +0.0080]  spread x0.80  identity +0.10
+label smoothing 0.2                          0.838  -0.0362 [-0.0478, -0.0247]  spread x0.96  identity +0.09
+
+total 1860s
+
+
+## Schedules made for a budget
+   schedule.py N=64 TOP=15
+
+budget    ARC's recipe at that age      best peak rate, warmup share: accuracy (spread)      by peak rate at the best warmup
+   2048   0.348 (sd 0.043)      0.03, 5%: 0.783 (sd 0.043)   gain +0.434 = 10.1 sd of luck      0.0025:0.429 0.005:0.526 0.0075:0.599 0.01:0.649 0.014:0.696 0.02:0.743 0.03:0.783
+   4096   0.468 (sd 0.043)      0.03, 5%: 0.837 (sd 0.041)   gain +0.369 = 8.5 sd of luck      0.0025:0.506 0.005:0.603 0.0075:0.665 0.01:0.719 0.014:0.773 0.02:0.811 0.03:0.837
+   8192   0.602 (sd 0.068)      0.03, 5%: 0.875 (sd 0.030)   gain +0.272 = 4.0 sd of luck      0.0025:0.577 0.005:0.687 0.0075:0.748 0.01:0.793 0.014:0.821 0.02:0.846 0.03:0.875
+  16384   0.750 (sd 0.055)      0.03, 5%: 0.893 (sd 0.024)   gain +0.143 = 2.6 sd of luck      0.0025:0.656 0.005:0.754 0.0075:0.809 0.01:0.837 0.014:0.859 0.02:0.881 0.03:0.893
+  32768   0.815 (sd 0.051)      0.03, 5%: 0.908 (sd 0.025)   gain +0.093 = 1.8 sd of luck      0.0025:0.734 0.005:0.810 0.0075:0.848 0.01:0.866 0.014:0.894 0.02:0.901 0.03:0.908
+total 512s
+
+
+## Other data inside one window
+   window.py N=512
+
+512 starts. other data in one window only. identity kept: r of later accuracy with the untouched twin, then after cooling
+  nowhere          +1.00   +1.00   mean 0.730, cooled 0.790
+  0-256            +0.75   +0.70   mean 0.729, cooled 0.788
+  256-512          +0.72   +0.63   mean 0.729, cooled 0.789
+  512-1,024        +0.74   +0.69   mean 0.728, cooled 0.788
+  1,024-2,048      +0.86   +0.81   mean 0.730, cooled 0.789
+  2,048-4,096      +0.94   +0.92   mean 0.728, cooled 0.788
+  4,096-8,192      +0.99   +0.98   mean 0.731, cooled 0.791
+  8,192-12,288     +0.99   +0.99   mean 0.729, cooled 0.789
+  12,288-16,384    +0.99   +1.00   mean 0.730, cooled 0.790
+  everywhere       +0.59   +0.50   mean 0.729, cooled 0.790
+total 524s
+
+
+## Copies forked onto other data
+   forked.py N=192
+
+0s at 1024
+0s at 2048
+16s at 4096
+40s at 8192
+98s at 16384
+231s at 32768
+535s at 65536
+1220s at 131072
+192 networks at 131,072: accuracy 0.883 sd 0.039, max last 0.766 sd 0.134
+fork at     r of final accuracy between copies      r of the last-place skill        r of accuracy at 16,384
+     0      +0.31 [+0.13, +0.46]                     +0.34 [+0.19, +0.49]              +0.62
+  1024      +0.62 [+0.52, +0.72]                     +0.66 [+0.51, +0.77]              +0.86
+  2048      +0.75 [+0.61, +0.85]                     +0.63 [+0.45, +0.78]              +0.92
+  4096      +0.83 [+0.74, +0.90]                     +0.75 [+0.60, +0.87]              +0.93
+  8192      +0.92 [+0.88, +0.95]                     +0.92 [+0.86, +0.96]              +0.94
+ 16384      +0.98 [+0.97, +0.99]                     +0.98 [+0.97, +0.99]              +nan
+ 32768      +0.99 [+0.99, +0.99]                     +0.99 [+0.99, +1.00]              +nan
+ 65536      +0.99 [+0.99, +0.99]                     +1.00 [+0.99, +1.00]              +nan
+total 1222s
+
+
+## Copies shaken by 1%, 48 networks
+   forks.py
+
+48 networks, 24 copies each shaken by 1%, judged at 49,152. sd between networks 0.0341
+shaken at  open fork (copies sd>.005)   undecided share of variance       effective directions   units that split   no split   sd without / with a split
+    1024   0.88 [0.77, 0.96]            0.340 [0.211, 0.494]           2.6                  5.77              0.02       0.0014 / 0.0164   r(units split, sd) +0.56
+    2048   0.62 [0.48, 0.75]            0.175 [0.093, 0.276]           2.0                  2.92              0.31       0.0033 / 0.0134   r(units split, sd) +0.71
+    4096   0.46 [0.31, 0.60]            0.102 [0.036, 0.193]           1.9                  2.02              0.46       0.0018 / 0.0106   r(units split, sd) +0.81
+    8192   0.25 [0.15, 0.38]            0.047 [0.011, 0.102]           1.9                  0.90              0.69       0.0016 / 0.0087   r(units split, sd) +0.84
+   16384   0.04 [0.00, 0.10]            0.005 [0.001, 0.014]           2.2                  0.21              0.85       0.0005 / 0.0041   r(units split, sd) +0.72
+   32768   0.00 [0.00, 0.00]            0.000 [0.000, 0.000]           3.3                  0.00              1.00       0.0003 / nan   r(units split, sd) +nan
+share of all variance among copies found in networks where some unit splits: 0.971
+
+
+## 1,024 shakes of each of four networks at 8,192
+   shakes.py
+
+network 0: shaken by 1% per weight, scores move 0.067 of their spread at once
+      256 updates later: weights keep 0.73 of the shake, directions kept over half 238, grown  86, largest gain 1.9 | scores differ by 0.008 (0.12 of the first difference), in 3.6 effective directions, 90% in 31
+     1024 updates later: weights keep 0.72 of the shake, directions kept over half 179, grown  60, largest gain 5.6 | scores differ by 0.017 (0.25 of the first difference), in 1.5 effective directions, 90% in 2
+     8192 updates later: weights keep 0.98 of the shake, directions kept over half 101, grown  44, largest gain 13.1 | scores differ by 0.059 (0.88 of the first difference), in 1.2 effective directions, 90% in 2
+    24576 updates later: weights keep 0.74 of the shake, directions kept over half  63, grown  33, largest gain 8.2 | scores differ by 0.024 (0.35 of the first difference), in 2.4 effective directions, 90% in 3
+   accuracy of the copies 24576 later: sd 0.0003
+network 1: shaken by 1% per weight, scores move 0.089 of their spread at once
+      256 updates later: weights keep 0.69 of the shake, directions kept over half 197, grown  78, largest gain 3.0 | scores differ by 0.012 (0.13 of the first difference), in 6.7 effective directions, 90% in 39
+     1024 updates later: weights keep 0.64 of the shake, directions kept over half 132, grown  50, largest gain 4.4 | scores differ by 0.012 (0.13 of the first difference), in 2.6 effective directions, 90% in 15
+     8192 updates later: weights keep 9.09 of the shake, directions kept over half 103, grown  48, largest gain 167.7 | scores differ by 0.101 (1.13 of the first difference), in 1.9 effective directions, 90% in 3
+    24576 updates later: weights keep 33.81 of the shake, directions kept over half 140, grown 102, largest gain 606.8 | scores differ by 0.220 (2.47 of the first difference), in 2.4 effective directions, 90% in 4
+   accuracy of the copies 24576 later: sd 0.0142
+network 2: shaken by 1% per weight, scores move 0.073 of their spread at once
+      256 updates later: weights keep 0.76 of the shake, directions kept over half 261, grown 101, largest gain 2.7 | scores differ by 0.031 (0.42 of the first difference), in 1.1 effective directions, 90% in 1
+     1024 updates later: weights keep 0.69 of the shake, directions kept over half 209, grown  72, largest gain 2.9 | scores differ by 0.009 (0.12 of the first difference), in 3.5 effective directions, 90% in 7
+     8192 updates later: weights keep 3.37 of the shake, directions kept over half 135, grown  60, largest gain 57.1 | scores differ by 0.043 (0.59 of the first difference), in 2.8 effective directions, 90% in 5
+    24576 updates later: weights keep 39.55 of the shake, directions kept over half 192, grown 140, largest gain 635.6 | scores differ by 0.298 (4.05 of the first difference), in 2.9 effective directions, 90% in 4
+   accuracy of the copies 24576 later: sd 0.0305
+network 3: shaken by 1% per weight, scores move 0.065 of their spread at once
+      256 updates later: weights keep 0.74 of the shake, directions kept over half 247, grown  87, largest gain 2.8 | scores differ by 0.012 (0.19 of the first difference), in 2.4 effective directions, 90% in 10
+     1024 updates later: weights keep 0.67 of the shake, directions kept over half 184, grown  60, largest gain 3.1 | scores differ by 0.024 (0.36 of the first difference), in 1.2 effective directions, 90% in 1
+     8192 updates later: weights keep 1.21 of the shake, directions kept over half  81, grown  37, largest gain 18.2 | scores differ by 0.030 (0.46 of the first difference), in 2.3 effective directions, 90% in 3
+    24576 updates later: weights keep 2.38 of the shake, directions kept over half  58, grown  32, largest gain 49.3 | scores differ by 0.032 (0.48 of the first difference), in 1.9 effective directions, 90% in 3
+   accuracy of the copies 24576 later: sd 0.0011
+total 593s
+
+
+## Steady changes from 8,192 on
+   drift.py N=160
+
+160 networks changed from 8192 on, judged near 65536. 0.882 sd 0.039   1071s
+  nothing                  identity r +1.00 [+1.00, +1.00]   average +0.0000 [+0.0000, +0.0000]
+  rate x0.5                identity r +0.68 [+0.58, +0.77]   average -0.0307 [-0.0366, -0.0252]
+  rate x0.8                identity r +0.88 [+0.82, +0.93]   average -0.0092 [-0.0125, -0.0062]
+  rate x0.9                identity r +0.92 [+0.86, +0.96]   average -0.0045 [-0.0071, -0.0020]
+  rate x0.95               identity r +0.95 [+0.90, +0.99]   average -0.0018 [-0.0036, +0.0000]
+  rate x0.98               identity r +0.97 [+0.93, +0.99]   average -0.0006 [-0.0021, +0.0010]
+  rate x1.02               identity r +0.98 [+0.95, +0.99]   average +0.0001 [-0.0013, +0.0013]
+  rate x1.05               identity r +0.95 [+0.91, +0.98]   average +0.0010 [-0.0011, +0.0030]
+  rate x1.1                identity r +0.89 [+0.80, +0.94]   average +0.0027 [-0.0001, +0.0055]
+  rate x1.25               identity r +0.75 [+0.64, +0.84]   average +0.0083 [+0.0042, +0.0123]
+  momentum .8              identity r +0.73 [+0.63, +0.82]   average +0.0018 [-0.0025, +0.0059]
+  momentum .95             identity r +0.90 [+0.85, +0.95]   average -0.0026 [-0.0053, +0.0000]
+  scale memory .99         identity r +0.92 [+0.86, +0.96]   average -0.0021 [-0.0047, +0.0002]
+  weight decay 0           identity r +0.96 [+0.93, +0.98]   average -0.0002 [-0.0021, +0.0015]
+  weight decay x10         identity r +0.67 [+0.57, +0.77]   average -0.0044 [-0.0088, +0.0005]
+  label smoothing .02      identity r +0.68 [+0.57, +0.77]   average +0.0028 [-0.0016, +0.0073]
+  other data               identity r +0.96 [+0.93, +0.98]   average +0.0000 [-0.0015, +0.0019]
+  one shake of 1%          identity r +0.97 [+0.93, +0.99]   average +0.0007 [-0.0009, +0.0021]
+  one shake of 5%          identity r +0.86 [+0.79, +0.93]   average -0.0017 [-0.0050, +0.0015]
+  256 rows per update      identity r +0.51 [+0.38, +0.63]   average +0.0026 [-0.0026, +0.0082]
+  512 rows per update      identity r +0.62 [+0.50, +0.74]   average +0.0012 [-0.0037, +0.0063]
+  768 rows per update      identity r +0.82 [+0.75, +0.87]   average +0.0000 [-0.0036, +0.0038]
+  896 rows per update      identity r +0.92 [+0.87, +0.96]   average -0.0004 [-0.0030, +0.0021]
+  1152 rows per update     identity r +0.93 [+0.88, +0.97]   average +0.0003 [-0.0018, +0.0025]
+  1536 rows per update     identity r +0.85 [+0.78, +0.91]   average -0.0023 [-0.0058, +0.0009]
+  2048 rows per update     identity r +0.79 [+0.70, +0.87]   average -0.0034 [-0.0079, +0.0006]
+total 1458s
+
+
+## Extra practice
+   practice.py N=128
+
+128 starts to 131,072. ordinary accuracy everywhere is measured on ordinary inputs
+arm                                   16,384  32,768  65,536  131,072   change at the end            spread   worst tenth   max last   identity
+ordinary                              0.755   0.821   0.855   0.883    +0.0000 [+0.0000, +0.0000]   0.036    0.806        0.773      +1.00
+max last, 25% of rows, whole life     0.732   0.817   0.854   0.881    -0.0023 [-0.0125, +0.0075]   0.044    0.789        0.903      +0.02
+max last, 50%                         0.667   0.794   0.840   0.873    -0.0102 [-0.0202, -0.0001]   0.042    0.789        0.948      -0.05
+max last, 25% until 16,384            0.732   0.828   0.861   0.888    +0.0046 [-0.0046, +0.0134]   0.039    0.811        0.793      +0.05
+max last, 25% from 4,096              0.732   0.818   0.853   0.883    -0.0004 [-0.0078, +0.0065]   0.044    0.782        0.905      +0.49
+max last, 25% from 16,384             0.755   0.816   0.855   0.881    -0.0025 [-0.0079, +0.0027]   0.041    0.793        0.902      +0.70
+max last, 25% from 65,536             0.755   0.821   0.855   0.878    -0.0054 [-0.0082, -0.0025]   0.043    0.783        0.895      +0.93
+sham: max first, 25%                  0.750   0.820   0.857   0.887    +0.0038 [-0.0047, +0.0123]   0.036    0.815        0.745      +0.05
+sham: max in the middle, 25%          0.734   0.811   0.848   0.875    -0.0086 [-0.0179, +0.0010]   0.041    0.795        0.728      -0.03
+total 905s
+
+
+## Units given at 4,096 and 32,768
+   gift.py N=128
+
+117s intact
+505s gifts at 4096
+805s gifts at 32768
+128 starts. intact at 131,072: 0.887 sd 0.036
+  at   4096 referee (shuts off for a new maximum)        at 16,384 -0.0251 [-0.0355, -0.0145]   at 131,072 -0.0106 [-0.0194, -0.0022]   poor / middle / rich third +0.018, -0.012, -0.038   last-place -0.006
+  at   4096 cheerleader (same unit, input sign flipped)  at 16,384 -0.0032 [-0.0124, +0.0063]   at 131,072 -0.0051 [-0.0138, +0.0034]   poor / middle / rich third +0.032, -0.010, -0.039   last-place -0.020
+  at   4096 newborn (random unit)                        at 16,384 -0.0025 [-0.0132, +0.0074]   at 131,072 -0.0129 [-0.0216, -0.0045]   poor / middle / rich third +0.017, -0.013, -0.043   last-place -0.036
+  at   4096 two referees                                 at 16,384 -0.0103 [-0.0223, +0.0016]   at 131,072 -0.0136 [-0.0227, -0.0049]   poor / middle / rich third +0.016, -0.017, -0.040   last-place +0.004
+     referee minus cheerleader at 131,072 -0.0055 [-0.0147, +0.0041]
+  at  32768 referee (shuts off for a new maximum)                                                at 131,072 +0.0090 [+0.0025, +0.0153]   poor / middle / rich third +0.036, +0.002, -0.012   last-place +0.053
+  at  32768 cheerleader (same unit, input sign flipped)                                          at 131,072 +0.0081 [+0.0030, +0.0134]   poor / middle / rich third +0.021, +0.008, -0.005   last-place +0.025
+  at  32768 newborn (random unit)                                                                at 131,072 +0.0037 [-0.0027, +0.0098]   poor / middle / rich third +0.021, +0.003, -0.014   last-place +0.021
+  at  32768 two referees                                                                         at 131,072 +0.0118 [+0.0042, +0.0194]   poor / middle / rich third +0.046, -0.000, -0.010   last-place +0.068
+     referee minus cheerleader at 131,072 +0.0009 [-0.0050, +0.0071]
+total 805s
+
+
+## Depth of always-on units, pushed at equal loss
+   depth.py N=256
+
+256 networks at 8192. depth 1.87, sd between networks 0.125
+  deeper: depth 1.87 -> 2.06 (asked 0.19), loss 0.9461 -> 0.9549, weights moved 0.007 of their length
+  shallower: depth 1.87 -> 1.69 (asked 0.19), loss 0.9461 -> 0.9583, weights moved 0.007 of their length
+destiny (averaged weights near 65536): intact 0.879 sd 0.041. r(depth at 8192, destiny) -0.29
+  deeper     change in destiny -0.0000 [-0.0009, +0.0007]   at 16384: +0.0003 [-0.0002, +0.0010]   identity +0.99
+  shallower  change in destiny -0.0007 [-0.0019, +0.0004]   at 16384: +0.0002 [-0.0001, +0.0004]   identity +0.97
+  random +   change in destiny -0.0000 [-0.0010, +0.0009]   at 16384: -0.0000 [-0.0002, +0.0002]   identity +0.98
+  random -   change in destiny +0.0001 [-0.0012, +0.0012]   at 16384: +0.0001 [-0.0002, +0.0004]   identity +0.97
+  shallower minus deeper -0.0006 [-0.0020, +0.0007]   random + minus - -0.0001 [-0.0012, +0.0012]
+  push left (deeper minus shallower depth, over the first gap) after 0: 1.00, 256: 0.02, 1024: 0.01, 4096: 0.00, 8192: 0.01, 24576: -0.01, 57344: -0.01
+total 451s
+
+
+## Reading the end from weights, one age
+   read.py
+
+4224 lives 4s
+age   8192,  1000 lives: R2 of destiny +0.211 (three readers averaged +0.254), last-place skill +0.277, accuracy at 32,768 +0.290, at 16,384 +0.481   109s
+age   8192,  2000 lives: R2 of destiny +0.230 (three readers averaged +0.258), last-place skill +0.269, accuracy at 32,768 +0.320, at 16,384 +0.498   194s
+age   8192,  3200 lives: R2 of destiny +0.233 (three readers averaged +0.255), last-place skill +0.274, accuracy at 32,768 +0.332, at 16,384 +0.507   284s
+age   4096,  1000 lives: R2 of destiny +0.008 (three readers averaged +0.060), last-place skill +0.081, accuracy at 32,768 +0.055, at 16,384 +0.212   366s
+age   4096,  2000 lives: R2 of destiny +0.060 (three readers averaged +0.102), last-place skill +0.130, accuracy at 32,768 +0.121, at 16,384 +0.253   451s
+age   4096,  3200 lives: R2 of destiny +0.083 (three readers averaged +0.110), last-place skill +0.140, accuracy at 32,768 +0.136, at 16,384 +0.267   539s
+age  16384,  1000 lives: R2 of destiny +0.471 (three readers averaged +0.510), last-place skill +0.502, accuracy at 32,768 +0.651, at 16,384 +0.896   621s
+age  16384,  2000 lives: R2 of destiny +0.492 (three readers averaged +0.535), last-place skill +0.518, accuracy at 32,768 +0.667, at 16,384 +0.907   708s
+age  16384,  3200 lives: R2 of destiny +0.494 (three readers averaged +0.542), last-place skill +0.506, accuracy at 32,768 +0.658, at 16,384 +0.912   793s
+age   2048,  1000 lives: R2 of destiny -0.058 (three readers averaged -0.003), last-place skill +0.030, accuracy at 32,768 -0.020, at 16,384 +0.065   877s
+age   2048,  2000 lives: R2 of destiny -0.039 (three readers averaged +0.002), last-place skill +0.040, accuracy at 32,768 +0.007, at 16,384 +0.105   963s
+age   2048,  3200 lives: R2 of destiny +0.020 (three readers averaged +0.044), last-place skill +0.087, accuracy at 32,768 +0.049, at 16,384 +0.128   1043s
+
+
+## Reading the end from weights, more lives and several ages
+   read.py
+
+5984 lives 0s
+age         8192,  4960 lives: R2 of destiny +0.257 (three readers averaged +0.271), last-place skill +0.289, accuracy at 32,768 +0.354, at 16,384 +0.522   96s
+age    4096+8192,  4960 lives: R2 of destiny +0.214 (three readers averaged +0.233), last-place skill +0.254, accuracy at 32,768 +0.314, at 16,384 +0.477   191s
+age 2048+4096+8192,  4960 lives: R2 of destiny +0.223 (three readers averaged +0.241), last-place skill +0.264, accuracy at 32,768 +0.305, at 16,384 +0.464   286s
+
+
+## Reading the end from 42 named traits
+   named.py
+
+2464 lives, end 0.880 sd 0.040. 42 named traits
+age  2,048: held-out R2 +0.021   strongest single trait r -0.15 (score spread)
+age  4,096: held-out R2 +0.048   strongest single trait r -0.17 (margin to threshold, median always-on)
+age  8,192: held-out R2 +0.160   strongest single trait r -0.25 (margin to threshold, median always-on)
+age 16,384: held-out R2 +0.446   strongest single trait r +0.48 (accuracy)
+
+
+## Running ahead with small batches instead of reading, judged at 16,384
+   cheap.py N=256
+
+256 lives 27s, later accuracy 0.728 sd 0.0564
+  from     0 on other data,   32 rows per update (  3.1% of a life): r with the real life +0.10   mean 0.631 sd 0.0330
+  from     0 on other data,   64 rows per update (  6.2% of a life): r with the real life +0.11   mean 0.662 sd 0.0404
+  from     0 on other data,  128 rows per update ( 12.5% of a life): r with the real life +0.19   mean 0.691 sd 0.0433
+  from     0 on other data,  256 rows per update ( 25.0% of a life): r with the real life +0.25   mean 0.713 sd 0.0479
+  from     0 on other data,  512 rows per update ( 50.0% of a life): r with the real life +0.38   mean 0.720 sd 0.0504
+  from     0 on other data, 1024 rows per update (100.0% of a life): r with the real life +0.63   mean 0.728 sd 0.0532
+  from  2048 on other data,   32 rows per update (  2.7% of a life): r with the real life +0.38   mean 0.621 sd 0.0320
+  from  2048 on other data,   64 rows per update (  5.5% of a life): r with the real life +0.44   mean 0.659 sd 0.0380
+  from  2048 on other data,  128 rows per update ( 10.9% of a life): r with the real life +0.56   mean 0.688 sd 0.0429
+  from  2048 on other data,  256 rows per update ( 21.9% of a life): r with the real life +0.71   mean 0.705 sd 0.0465
+  from  2048 on other data,  512 rows per update ( 43.8% of a life): r with the real life +0.85   mean 0.716 sd 0.0547
+  from  2048 on other data, 1024 rows per update ( 87.5% of a life): r with the real life +0.94   mean 0.728 sd 0.0563
+  from  4096 on other data,   32 rows per update (  2.3% of a life): r with the real life +0.52   mean 0.616 sd 0.0356
+  from  4096 on other data,   64 rows per update (  4.7% of a life): r with the real life +0.59   mean 0.654 sd 0.0415
+  from  4096 on other data,  128 rows per update (  9.4% of a life): r with the real life +0.70   mean 0.681 sd 0.0450
+  from  4096 on other data,  256 rows per update ( 18.8% of a life): r with the real life +0.84   mean 0.702 sd 0.0498
+  from  4096 on other data,  512 rows per update ( 37.5% of a life): r with the real life +0.92   mean 0.717 sd 0.0541
+  from  4096 on other data, 1024 rows per update ( 75.0% of a life): r with the real life +0.97   mean 0.729 sd 0.0570
+  from  4096 on other data, 4096 rows per update (300.0% of a life): r with the real life +0.88   mean 0.737 sd 0.0598
+  from  8192 on other data,   32 rows per update (  1.6% of a life): r with the real life +0.72   mean 0.611 sd 0.0400
+  from  8192 on other data,   64 rows per update (  3.1% of a life): r with the real life +0.79   mean 0.645 sd 0.0440
+  from  8192 on other data,  128 rows per update (  6.2% of a life): r with the real life +0.88   mean 0.672 sd 0.0483
+  from  8192 on other data,  256 rows per update ( 12.5% of a life): r with the real life +0.93   mean 0.695 sd 0.0523
+  from  8192 on other data,  512 rows per update ( 25.0% of a life): r with the real life +0.97   mean 0.713 sd 0.0553
+  from  8192 on other data, 1024 rows per update ( 50.0% of a life): r with the real life +0.99   mean 0.727 sd 0.0569
+total 290s
+
+
+## The same, judged near 65,536
+   cheap_end.py N=256
+
+256 lives, destiny 0.880 sd 0.0412   105s
+  from 8192 on other data,   32 rows per update: r with destiny +0.24 (R2 0.06) for   2.7% of a life. stopped at 32,768: +0.25 for  1.2%, at 16,384: +0.21. its own mean 0.825   111s
+  from 8192 on other data,   64 rows per update: r with destiny +0.22 (R2 0.05) for   5.5% of a life. stopped at 32,768: +0.26 for  2.3%, at 16,384: +0.33. its own mean 0.849   119s
+  from 8192 on other data,  128 rows per update: r with destiny +0.22 (R2 0.05) for  10.9% of a life. stopped at 32,768: +0.35 for  4.7%, at 16,384: +0.41. its own mean 0.868   132s
+  from 8192 on other data,  256 rows per update: r with destiny +0.45 (R2 0.20) for  21.9% of a life. stopped at 32,768: +0.59 for  9.4%, at 16,384: +0.41. its own mean 0.880   157s
+  from 8192 on other data,  512 rows per update: r with destiny +0.71 (R2 0.50) for  43.8% of a life. stopped at 32,768: +0.70 for 18.8%, at 16,384: +0.39. its own mean 0.882   205s
+  from 8192 on other data, 1024 rows per update: r with destiny +0.94 (R2 0.89) for  87.5% of a life. stopped at 32,768: +0.79 for 37.5%, at 16,384: +0.34. its own mean 0.881   297s
+  from 4096 on other data,   32 rows per update: r with destiny +0.04 (R2 0.00) for   2.9% of a life. stopped at 32,768: +0.07 for  1.4%, at 16,384: +0.07. its own mean 0.823   303s
+  from 4096 on other data,   64 rows per update: r with destiny +0.16 (R2 0.03) for   5.9% of a life. stopped at 32,768: +0.13 for  2.7%, at 16,384: +0.15. its own mean 0.852   311s
+  from 4096 on other data,  128 rows per update: r with destiny +0.22 (R2 0.05) for  11.7% of a life. stopped at 32,768: +0.24 for  5.5%, at 16,384: +0.27. its own mean 0.871   326s
+  from 4096 on other data,  256 rows per update: r with destiny +0.27 (R2 0.07) for  23.4% of a life. stopped at 32,768: +0.33 for 10.9%, at 16,384: +0.35. its own mean 0.882   352s
+  from 4096 on other data,  512 rows per update: r with destiny +0.54 (R2 0.29) for  46.9% of a life. stopped at 32,768: +0.59 for 21.9%, at 16,384: +0.39. its own mean 0.883   403s
+  from 4096 on other data, 1024 rows per update: r with destiny +0.88 (R2 0.78) for  93.8% of a life. stopped at 32,768: +0.76 for 43.8%, at 16,384: +0.34. its own mean 0.881   502s
+total 502s
