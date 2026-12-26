@@ -1,7 +1,7 @@
 """usage: state.py ATLAS.npz   Does error times the median winning gap stay at one value whatever the recipe? Averaged-weight error and end weights of every arm of the atlas."""
 import sys
 import numpy as np
-z = np.load(sys.argv[1]); names = [str(n) for n in z["names"]]; at = list(z["at"]); E = 1 - z["avg_acc"][:, :, -3:].mean(2).astype(float); W = z["W"]; X = np.random.default_rng(12).standard_normal((4096, 10)).astype("f"); D = np.load(sys.argv[1])
+z = np.load(sys.argv[1]); names = [str(n) for n in z["names"]]; at = list(z["at"]); E = 1 - z["avg_acc"][:, :, -3:].mean(2).astype(float); W = z["W"]; X = np.random.default_rng(12).standard_normal((4096, 10)).astype("f")
 rate = lambda t: .01 * np.minimum(t / 16384, 1) * np.maximum(.01 ** (2 * t / 2**20), .01); t = np.arange(at[-1]); base = rate(t).sum()
 dist = {"rate x0.1": .1 * base, "rate x0.25": .25 * base, "rate x0.5": .5 * base, "rate x2": 2 * base, "rate x4": 4 * base} | {f"warmup {k}": (rate(t) / np.minimum(t / 16384, 1).clip(1e-9) * np.minimum(t / v, 1)).sum() for k, v in (("64", 64), ("1,024", 1024), ("4,096", 4096), ("65,536", 65536))}
 def gap(w):
