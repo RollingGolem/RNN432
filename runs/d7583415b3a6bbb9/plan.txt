@@ -1,0 +1,17 @@
+QUESTION. Can one short note, deduced from a network's weights, replace sampling for its noisy copies? This is the test ARC suggests for the 432-weight model, read as its matching sampling principle: the weights fix the advice, the noise is the random question.
+HYPOTHESIS. Yes, up to about a thousand sampled inputs. calc.py gets accuracy from the weights with no input run and nothing fitted. Averages of its value, slope and curvature over the noise fit in eight rows of 256 six-bit numbers and 16 scalars, 1.6 kB against 1.7 kB of weights. One answer costs .71 of a forward pass.
+FRESH. Starts 6800000 to 6800023 on ARC's recipe to 131,072 updates, none grown before, only their mean end accuracy (.877) seen. New noise on all 432 weights, 1,024 copies a network, seeds in score.py and level.py. Truth is 2^20 inputs a copy.
+MEASURE. A note is worth as many sampled inputs as would give the same mean squared error over the copies. At its own cost it faces sampling with less than one input, which any constant beats, so worth is the measure and the note's average alone is the control.
+EIGHT PREDICTIONS, scored once by judge.py as written there.
+1. PRIMARY. On the 24 fresh networks at noise sd .002 the median note is worth at least 1,000 inputs and at least 22 are worth 100 or more.
+2. Within a network note and truth agree at a median r of at least .93, and at .85 or more in at least 21 of 24.
+3. On ARC's example the rms error is at most .007 at noise .002 and .021 at .004.
+4. At noise .004 the median over the first 12 fresh networks is worth at least 200 inputs.
+5. The calculated accuracy of the 24 clean networks has rms error of at most .010 and r of at least .95.
+6. With four leaders the error falls when every lower input gets its own term, again when groups are split by how close neighbouring leaders are, and by at least a factor of three in all.
+7. Run on 24 noisy copies of ARC's example one by one, the calculation reaches r of at least .99 and rms error of at most .004.
+8. In the median network the note's mean squared error is at most .4 of that of its average alone.
+VERDICT. Supported if 1 and at least five others hold. Refuted if the median note is worth under 100 inputs. Mixed otherwise.
+NOT BLIND. All were formed on ARC's example and 16 networks of blind-spot, where they held. Final version, noise .002: worth 3,027 on the example, 849 to 20,437 on four ordinary networks, 174 to 638 on the three hardest known. Dropped on the way: slopes at the clean weights, four-bit rows, a plain quadratic, windows of recent inputs, cubic terms, pooling places, leaders above zero only.
+KNOWN LIMITS. A note costs 4e9 forward passes, about what training ARC's example took and ten times the training of a fresh network. Sampling with that much work would be exact. Above its worth sampling wins. Networks whose answers hang on small differences of large activities read one to three points low.
+COST. About an hour on one RTX 5080.

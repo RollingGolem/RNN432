@@ -10,11 +10,11 @@ import numpy as np, torch as th
 from scipy.special import ndtr, ndtri
 from scipy.stats import qmc
 from torch.utils.checkpoint import checkpoint
-sys.path[:0] = ["runs/7e5263014253c0c0"]
+sys.path += [".", "runs/7e5263014253c0c0"]
 import leaders as L
 D = L.D; T = lambda x: th.as_tensor(np.ascontiguousarray(x), dtype=th.float32, device=D); I = lambda x: th.as_tensor(np.ascontiguousarray(x), device=D)
 
-def spread(n, d, seed): return np.clip(qmc.Sobol(d, rng=seed).random(n), 1e-9, 1 - 1e-9)
+def spread(n, d, seed): return np.clip(qmc.Sobol(d, rng=seed).random(2 ** math.ceil(math.log2(n))), 1e-9, 1 - 1e-9)
 
 @lru_cache(None)
 def smallest(n, k): E = np.linspace(0, 20, 200001); p = np.exp(-E) / 2; c = np.cumsum(p**k * (1 - p) ** (n - k)); return c / c[-1], E
