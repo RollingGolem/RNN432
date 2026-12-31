@@ -75,13 +75,13 @@ def ways(t, K, N):
             inverse.append(np.linalg.pinv(gram, rcond=1e-7, hermitian=True) if r >= 0 or t >= K else np.zeros((width(K),) * 2))
     Q = np.concatenate(pairs); rank = np.where((P == t).any(1), (P == t).argmax(1), -1); return *(I(Q[:, i]) for i in range(3)), T(1 / Q[:, 3]), *(T(np.stack([q[i] for q in tables])) for i in range(4)), I(np.concatenate([c * (k1 + 1) + rank + 1 for c in range(k1 + 1)])), T(np.stack(inverse))
 
-def units(E, a, par, f0, x):
+def units(E, a, par, i, f0, x):
     """At every node the mean of the units after the new input, the pieces that give their covariance, sum h_n h_n' rho^n / n! with the tail as one last term, and the correlations rho of what went into them."""
-    B, s, rho = (q[:, par] for q in E); m, h, var = L.rectify((B @ f0.mT).mT.contiguous() + x[..., None] * a[:, None, None], s[:, :, None]); return m, (*h, (24 * (var - sum(c * c / math.factorial(j + 1) for j, c in enumerate(h)))).clamp(min=1e-12).sqrt()), rho
-def carry(B, s, rho, a, par, f0, x, f1, w):
-    m, h, rho = units((B, s, rho), a, par, f0, x); w = w[..., None]; C = (h[4] * w).mT @ h[4] * rho
+    B, s, rho = (q[:, par] for q in E); m, h, var = L.rectify((B @ f0[i].mT).mT.contiguous() + x[i][..., None] * a[:, None, None], s[:, :, None]); return m, (*h, (24 * (var - sum(c * c / math.factorial(j + 1) for j, c in enumerate(h)))).clamp(min=1e-12).sqrt()), rho
+def carry(B, s, rho, a, par, i, f0, x, f1, w):
+    m, h, rho = units((B, s, rho), a, par, i, f0, x); w = w[i][..., None]; C = (h[4] * w).mT @ h[4] * rho
     for j in (3, 2, 1, 0): C = (C + (h[j] * w).mT @ h[j]) * rho / (j + 1)
-    return (m * w).mT @ f1, (m * w).mT @ m + C
+    return (m * w).mT @ f1[i], (m * w).mT @ m + C
 
 def hazard(z): y = z.clamp(min=-20); return th.where(z < -20, -z, th.exp(-y * y / 2 - .9189385 - th.special.log_ndtr(y)))
 def orthant(mu, C):
@@ -91,12 +91,12 @@ def orthant(mu, C):
         v = th.diagonal(C, dim1=-2, dim2=-1).clamp(min=1e-5); z = mu / v.sqrt(); i = th.where(used, th.inf, z).detach().argmin(-1, keepdim=True); used = used.scatter(-1, i, True); zi, vi = z.gather(-1, i), v.gather(-1, i); lam = hazard(zi)
         c = C.gather(-1, i[..., None].expand(*C.shape[:-1], 1))[..., 0]; e = (v * vi).sqrt(); c = th.minimum(th.maximum(c, -e), e); p = p * L.Phi(zi)[..., 0]; mu = mu + c * lam / vi.sqrt(); C = C - (lam * (lam + zi) / vi)[..., None] * c[..., None] * c[..., None, :]
     return p
-def decide(B, s, rho, a, par, f0, x, w, o):
+def decide(B, s, rho, a, par, i, f0, x, w, o):
     """P(right) per way: score gaps o to the nine rivals at every node, four closest rivals jointly."""
-    m, h, rho = units((B, s, rho), a, par, f0, x); b, p, n, _ = m.shape; g = m @ o.mT; C = h[4][..., None] * h[4][..., None, :] * rho[:, :, None]; gaps = lambda y: y @ o.mT
+    m, h, rho = units((B, s, rho), a, par, i, f0, x); b, p, n, _ = m.shape; g = m @ o.mT; C = h[4][..., None] * h[4][..., None, :] * rho[:, :, None]; gaps = lambda y: y @ o.mT
     for j in (3, 2, 1, 0): C = (C + h[j][..., None] * h[j][..., None, :]) * (rho[:, :, None] / (j + 1))
     C = gaps(gaps(C.reshape(b, p, n * 16, 16)).view(b, p, n, 16, 9).mT.reshape(b, p, n * 9, 16)).view(b, p, n, 9, 9)
-    f = g / th.diagonal(C, dim1=-2, dim2=-1).clamp(min=1e-5).sqrt(); near = f.detach().topk(4, -1, largest=False).indices; far = L.Phi(f).scatter(-1, near, 1.).prod(-1); return ((orthant(g.gather(-1, near), C.gather(-2, near[..., None].expand(b, p, n, 4, 9)).gather(-1, near[..., None, :].expand(b, p, n, 4, 4))) * far) * w).sum(-1)
+    f = g / th.diagonal(C, dim1=-2, dim2=-1).clamp(min=1e-5).sqrt(); near = f.detach().topk(4, -1, largest=False).indices; far = L.Phi(f).scatter(-1, near, 1.).prod(-1); return ((orthant(g.gather(-1, near), C.gather(-2, near[..., None].expand(b, p, n, 4, 9)).gather(-1, near[..., None, :].expand(b, p, n, 4, 4))) * far) * w[i]).sum(-1)
 
 def accuracy(W, K=4, N=512, part=2e5):
     """Accuracy of networks, rows of 432 weights in the trainer's order."""
@@ -105,7 +105,7 @@ def accuracy(W, K=4, N=512, part=2e5):
         child, par, table, share, f0, x, f1, w, which, inverse = ways(t, K, N); Y = R @ S @ R.mT; s = th.diagonal(Y, dim1=-2, dim2=-1).clamp(min=1e-10).sqrt(); E = R @ A, s, (Y / (s[..., None] * s[..., None, :])).clamp(-1, 1); cut = [slice(i, i + size) for i in range(0, len(child), size)]
         if t == 9: break
         M1, M2 = th.zeros(b, len(which), 16, width(K), device=D), th.zeros(b, len(which), 16, 16, device=D)
-        for i in cut: h = table[i]; u, v = keep(carry, *E, a, par[i], f0[h], x[h], f1[h], w[h]); q = share[i, None, None]; M1, M2 = M1.index_add(1, child[i], u * q), M2.index_add(1, child[i], v * q)
+        for i in cut: u, v = keep(carry, *E, a, par[i], table[i], f0, x, f1, w); q = share[i, None, None]; M1, M2 = M1.index_add(1, child[i], u * q), M2.index_add(1, child[i], v * q)
         A = M1 @ inverse[which]; S = M2 - A @ M1.mT
     P = L.places(10, K)[0]; G = len(P); rivals = I([[j for j in range(10) if j != q] for q in range(10)]); gap = O[:, :, None] - O[:, rivals]; second = I(P[:, 1])[child % G]; weight = share * T([L.mass(10, K, c) / G for c in range(K + 1)])[child // G]
-    return sum((keep(decide, *E, a, par[i], f0[table[i]], x[table[i]], w[table[i]], gap[:, second[i]]) * weight[i]).sum(-1) for i in cut)
+    return sum((keep(decide, *E, a, par[i], table[i], f0, x, w, gap[:, second[i]]) * weight[i]).sum(-1) for i in cut)
