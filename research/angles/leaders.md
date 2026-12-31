@@ -3,6 +3,7 @@
 > The arrival order of the leading values and their signs. With four, the weights alone rank finished networks at r .73 to .88.
 > The .88 is the registered test on 96 networks, the .73 all 192, one of which defeats it. Ordinary deduction gets −.23 and −.18.
 > No input is run and nothing is fitted. An estimate costs about 5e7 forward passes, so sampling is far better at equal work.
+> [Two more things to carry](note.md) bring the error down to .007.
 
 **Status:** active
 
@@ -80,13 +81,9 @@ Training adds switches thrown by arrival order and nothing else. The decided par
 
 * **An unstable network.** On the other 96 networks r is .64 [.47, .88], on all 192 .73 [.58, .88]. Start 6700191 is right on .88 of inputs and is given .50. Its recurrent
   matrix has an eigenvalue of 2.03, the others at most 1.52. Real switches keep that growth in check, a small error of the summary doubles at every step.
+  The [later version](note.md) gives .85.
 * **It knows when it fails.** The jump from three to four leaders ranks the error at −.86. It is .28 for that network and .045 at the median (exploratory).
 * **It exaggerates.** Networks with many units always on are read too low. Its spread between networks is .048 against .036.
-* **Cost.** Two, three and four leaders take 7e4, 2e6 and 5e7 forward passes. Sampling with as many inputs errs by 5e-5. ARC's bar, matching sampling at equal work,
-  stays open.
-
-## What is open
-
-* Whether a few groups carry most of the answer in a given network, and whether its training can name them. That would be the advice
-  [ARC asks for](../prior-work.md), and it would cut the cost.
-* What more leaders or an unstable matrix need. Geometric extrapolation from two, three and four leaders makes things worse.
+* **Cost.** Two, three and four leaders take 7e4, 2e6 and 5e7 forward passes. Sampling with as many inputs errs by 5e-5.
+* **No short list of groups would do.** Half of the errors need 24% of the 720 three-place orders, and a network's own pattern at 32,768 updates has r .38 with the one
+  at its end. A registered test on the 192 networks [refuted](../../runs/1e0c47d7ef2487b6/result.txt) that idea. What works as advice is [a note on the weights](note.md).

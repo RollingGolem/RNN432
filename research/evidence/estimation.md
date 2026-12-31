@@ -35,5 +35,6 @@
 | `margin-backward` | mixed | 2810 → 2881 | `d172cce9` | Keeping two directions beat six by 2.96 times, but an earlier piecewise approximation was more accurate and sampling was cheaper. |
 | `blind-spot` | supported | 3026 → 3028 | `f1cb312b` | Carrying the [arrival order and signs of four leading values](../angles/leaders.md) lets a calculation from the weights rank finished networks at r .88 on the registered 96 and .73 on all 192. Covariance propagation gets −.23 and −.18. |
 | `few-orders` | refuted | 3032 → 3033 | `40f4d21f` | No short list of arrival orders holds the errors. Half of them need 24% of the 720 three-place orders, and a network’s own pattern at 32,768 updates has r .38 with the one at its end. |
+| `noise-advice` | supported | 3043 → 3045 | `5ba5776c` | [A note deduced from the weights](../angles/note.md), shorter than they are, gives the accuracy of noisy copies as well as sampling 5,138 inputs in the median of 24 new networks, 601 in the worst. ARC’s example 2,860. An answer costs .71 of a forward pass, a note 4e9. |
 
 [Conditional predictions for each placement](competition.md) test which rival matters.

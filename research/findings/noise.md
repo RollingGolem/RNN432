@@ -30,6 +30,8 @@ Noise on one row (a neuron's incoming recurrent weights) or one column at a time
 
 So noise damage is bias sensitivity × state power along the noise, and the scale that matters is σ‖h‖ against the near-tie gaps that decide the answer ([errors.md](errors.md)). A per-neuron account of the damage exists only for the example, whose core rows carry it; the seeds spread it over every row, as they spread the core quantities ([circuit.md](circuit.md)).
 
+The weights alone say so too. A [calculated note](../angles/note.md#what-does-a-note-say) puts 90% of the example's damage in the same five rows. On 24 new networks the part along PC1, a sixteenth of the noise, does .68 [.48, .86] of the damage.
+
 ## Noise as a smoothing of the margin, per input
 To first order, isotropic noise on W_hh shifts an input's margin m (its predicted logit minus the best other) by N(0, σ²‖∂m/∂W_hh‖²), so P(flip | x) = Φ(−|m| / (σ‖∂m/∂W_hh‖)). Tested against 64 noisy copies on 2^14 inputs. Raw output: [noise_flip_model](../../results/experiments/noise_flip_model.txt).
 

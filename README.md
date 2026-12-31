@@ -35,9 +35,12 @@ In a [held comparison](research/evidence/arc.md) on perturbations of 192 new net
 sampling’s mean squared error at equal arithmetic across 13 budgets. With grids
 ready, weighted points gave 32.0% at equal CPU time across four budgets. Building
 a new grid for each model lost the advantage. The hybrid still samples nine
-inputs, leaving the full mechanistic explanation open. A calculation that runs no
-input at all tells good networks from bad once it [carries the order in which the
-leading values arrived](research/angles/leaders.md), but costs far more than sampling.
+inputs. A [calculation that runs none](research/angles/note.md) reads ARC’s example
+at 95.15%, true 95.32%. From the weights it writes a note shorter than they are,
+and then the accuracy of a noisy copy costs less than one forward pass and is as
+good as sampling 5,138 inputs in the median of 24 new networks, 2,860 on ARC’s
+example. Writing a note costs as much as ARC’s full training run. Making that cheap
+is open.
 
 ## Recover the measurements
 
