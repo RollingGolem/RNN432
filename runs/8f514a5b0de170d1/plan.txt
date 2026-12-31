@@ -1,0 +1,13 @@
+QUESTION. Can a note on a network be kept while the network trains, for no more work than the training? ARC asks for advice that is built alongside training. Parents noise-advice and sharper-note.
+IDEA. Accuracy is one fixed function of the weights, training only moves the point. So a slope of the calculation taken on the way still says something at the end, if it is placed right. The weights drift about 19 noise clouds over the second half, but what is fragile in them hardly turns. Late in training a network bounces inside a narrow valley that slowly moves. So slopes and copies are placed relative to a running average of the weights (rate 1/16,384), and old slopes fade (200,000 updates).
+FRESH. Starts 7100000 to 7100009 on ARC's whole recipe, 1,048,576 updates, none grown before. New noise on all 432 weights, sd .002, 1,024 copies a network, truth 2^20 inputs a copy.
+NOTES. The form of sharper-note, 1.73 kB, 384 slopes each. DURING takes four slopes at each of 96 ages over the second half and reads its level 4,096 updates before the network it is scored on. AFTER takes them all at the last weights. HALF takes them at half time and afterwards only moves along with the average.
+FIVE PREDICTIONS, scored once by judge.py as written there.
+1. PRIMARY. At the end DURING's mean squared error is at most 1.5 times AFTER's in the median network.
+2. DURING is worth at least 4,000 sampled inputs in the median and at least 1,500 in each.
+3. Its r with the truth is at least .95 in the median.
+4. At three quarters of training, on the slopes taken by then, it is worth at least half as much as at the end, in the median.
+5. HALF errs more than DURING in the median.
+VERDICT. Supported if 1 and at least three others hold. Refuted if DURING's mean squared error is over 3 times AFTER's in the median. Mixed otherwise.
+NOT BLIND. Formed on three networks of the same recipe (starts 6900000 to 6900002). In this form, on two of them, DURING over AFTER is .94 and 1.32, DURING worth 8,245 and 5,150, HALF over DURING .88 and 1.85, so 5 is a real question.
+COST. 384 slopes, 64 values, 8 best readings and the fit are about 2.7e9 forward passes, ARC's full training run 3.2e9. The slopes, 640 kB, are kept until the note is fitted, about the room one batch of activities takes. About 25 minutes on one RTX 5080.
