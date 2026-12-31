@@ -21,4 +21,4 @@ Raw output: [state_projection](../../results/experiments/state_projection.txt).
 The control shows the loss is the Gaussian shape, not the bookkeeping. Within a cell the state is a mixture of linear images of truncated Gaussians, one per route history. The decision rests on margins of a few units between logits of tens, carried by exact linear ties between h and the running top values, and a Gaussian with the right first two moments loses those ties. Exact zeros are kept and are not the binding problem.
 
 ## What this closes
-Any forward estimator that projects the state's law onto Gaussians per key, ADF included, misses by 20–500 times the error it would need. A forward representation would have to keep the state as exact linear functions of the inputs, which is region enumeration ([region-enumeration](region-enumeration.md)).
+Any forward estimator that projects the state and the leading values together onto Gaussians per key, ADF included, misses by 20–500 times the error it would need. Keeping the leaders in true order, with their signs, removes most of that without enumerating regions ([leaders](../../../research/angles/leaders.md)).

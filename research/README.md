@@ -10,6 +10,7 @@
 | [gap](angles/gap.md) | active | Following gate changes as two ranks separate beats sampling on six networks at four budgets. At 100M operations the approximation loses. |
 | [hybrid](angles/hybrid.md) | active | Integrating late arrivals and using points for early arrivals gave 24–25% of iid error at equal arithmetic on familiar learners. |
 | [integration](angles/integration.md) | active | Integrating the runner-up’s winning intervals beats warm float32 sampling at seven budgets on six familiar networks. One transfers. |
+| [leaders](angles/leaders.md) | active | The arrival order of the leading values and their signs. With four, the weights alone rank finished networks at r .73 to .88. |
 | [lines](angles/lines.md) | active | Following all nine rivals as the top two inputs separate beats random sampling at nine budgets on 192 trained networks. |
 | [race](angles/race.md) | active | Local gate projections beat sampling on six networks in aggregate at all eight budgets. A secant control also wins at lower cost. |
 | [rank](angles/rank.md) | active | Tracking changes in all ten scores beats independent sampling at four arithmetic budgets. A fixed rule for the other inputs limits accuracy. |

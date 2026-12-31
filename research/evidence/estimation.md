@@ -33,5 +33,6 @@
 | `symbolic-suffix` | supported | 2656 → 2778 | `90474428` | [Integrating the entire decision region](symbolic.md) beat unweighted counts on 40 four-input edits. At ten inputs the remaining prefix cost overwhelmed the gain. |
 | `adjoint-probit` | mixed | 2708 → 2826 | `b3cc5d38` | A local Gaussian margin explained only 10–15% of success variance at fixed leaders. A paired correction still cost 3.9 times iid risk at matched arithmetic. |
 | `margin-backward` | mixed | 2810 → 2881 | `d172cce9` | Keeping two directions beat six by 2.96 times, but an earlier piecewise approximation was more accurate and sampling was cheaper. |
+| `blind-spot` | supported | 3026 → 3028 | `f1cb312b` | Carrying the [arrival order and signs of four leading values](../angles/leaders.md) lets a calculation from the weights rank finished networks at r .88 on the registered 96 and .73 on all 192. Covariance propagation gets −.23 and −.18. |
 
 [Conditional predictions for each placement](competition.md) test which rival matters.

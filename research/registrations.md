@@ -56,6 +56,7 @@ Use `python -m az.swarm event` with these entries from the [experiment index](ev
 | [When is a network’s end settled?](findings/fate.md#when-is-it-settled-and-when-does-it-show) | 2948, 2950, 2959, 2961, 2963, 2970, 2983, 2995 |
 | [Do late units help?](findings/fate.md#what-can-change-it) | 2952, 2956, 2958, 2975, 3001 |
 | [Can heat undo a settled end?](findings/fate.md#can-a-settled-end-be-undone) | 2996, 2997, 3000, 3004, 3007, 3008, 3009, 3010 |
+| [What must a calculation carry to see luck?](angles/leaders.md) | 3018, 3020, 3021, 3022, 3023, 3024, 3025, 3026, 3028, 3029 |
 | [Does one clock predict every schedule?](findings/levers.md#one-clock-for-smooth-schedules) | 2966, 2980, 2981, 2982, 2984, 2989, 2990, 2994, 3002, 3003, 3005, 3012 |
 | [Does noise drive learning?](findings/levers.md#is-noise-the-engine-or-the-cost) | 2985, 2991 |
 | [What do other changes do?](findings/levers.md#what-do-other-changes-do) | 2973, 2974, 2979, 2988, 3013, 3016 |

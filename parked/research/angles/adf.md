@@ -12,4 +12,4 @@ Per key (p, q), keep a mass and a Gaussian over [h, M, S]. Each step: split on x
 Key masses come out right (1/90 ± 10%), but the conditional state does not: neuron 4 is exactly 0 for key (0,1) under Monte Carlo, while ADF gives 0.24 ± 1.25, and ADF's sds are inflated up to 4×. Raw output: [adf_diagnosis](../../results/experiments/adf_diagnosis.txt).
 
 ## What would revive it
-A representation that keeps exact zeros: see [spike-slab-mixture](spike-slab-mixture.md). A better ReLU moment formula won't help, because the representation is the problem.
+Keying also on the signs of the leaders, and keeping their values in true order instead of Gaussian: [leaders](../../../research/angles/leaders.md) does and sees which networks are good. A better ReLU moment formula won't help, because the representation is the problem.

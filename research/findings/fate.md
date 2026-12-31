@@ -55,6 +55,8 @@ Shake 48 networks 24 ways by 1% of each weight and train the copies on the same 
   The weak ones keep the old runner-up on 31%, the strong on 5%.
 * **Units that switch.** A last maximum shuts off 4.1 units in the strongest quarter and 1.9 in the weakest. The share of the answer carried by units
   that are neither always on nor always off ranks accuracy at r .65 [.56, .73] (**R**).
+* **Switches thrown by arrival order.** They are all the switching training adds after 8,192, and a calculation from the weights sees luck only if it
+  [carries that order](../angles/leaders.md).
 
 ## What can change it?
 

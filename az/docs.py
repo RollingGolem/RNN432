@@ -14,7 +14,7 @@ INDEX = RESEARCH / "README.md"
 PARKED = ROOT / "parked" / "research"
 INDEXES = {INDEX: RESEARCH, ROOT / "parked" / "README.md": PARKED}  # each generated index and the tree it lists
 STATUSES = ("active", "proposed", "parked", "dead")
-CAP, INDEX_CAP, SUMMARY_CAP, ENTRY_CAP = 150, 80, 5, 140
+CAP, INDEX_CAP, SUMMARY_CAP, ENTRY_CAP = 150, 90, 5, 140
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 START, END = "<!-- index:start -->", "<!-- index:end -->"
 
