@@ -1,0 +1,121 @@
+Raw output of the study noise-advice. Scripts are in this folder, run.sh replays the registered test, plan.txt is what was registered (ledger event 3043, code frozen at ca4694cc).
+Machine: one RTX 5080, torch 2.11.0, numpy 2.5.5, scipy 1.18.1, CuPy 14.3.0 for growing. No network, prediction or arm was dropped. No interim look at outcomes. 55 minutes.
+
+
+## REGISTERED, scored once. run.sh, starts 6800000 to 6800023
+
+ example 24 copies at noise 0.002: true 0.9239 spread 0.0179 | calculated: mean error -0.0013, spread of the error 0.0004, rms 0.0013, r 0.9997  125s
+                                                     example       0       1       2       3       4       5       6       7       8       9      10      11      12      13      14      15      16      17      18      19      20      21      22      23
+true accuracy                                         0.9533  0.9318  0.8845  0.8713  0.8714  0.8914  0.7695  0.8731  0.8870  0.8535  0.8265  0.8861  0.9108  0.8549  0.8912  0.9378  0.8840  0.8687  0.8121  0.8820  0.8445  0.8752  0.9114  0.9277  0.9290
+3 leaders, order and signs                            -0.3938 -0.0479 -0.0434 -0.1345 -0.0184 -0.0451 -0.1194 -0.0386 -0.0415 -0.1399 -0.0558 -0.1283 -0.0112 -0.2170 -0.0530 -0.0787 -0.0736 -0.0715 -0.0999 -0.0280 -0.0883 -0.0217 -0.0644 -0.1576 -0.1987   mean -0.0948 rms 0.1250 r 0.277  8s
+3 leaders, and a term for every lower input           -0.0143 -0.0160 -0.0189 -0.0101 -0.0045 -0.0213 -0.0266 -0.0149 -0.0163 -0.0186 -0.0223 -0.0074 -0.0024 -0.0348 -0.0095 -0.0151 -0.0505 -0.0270 -0.0430 -0.0075 -0.0158 -0.0089 -0.0556 -0.0274 -0.0073   mean -0.0198 rms 0.0240 r 0.957  15s
+3 leaders, and how close neighbouring leaders are     -0.0057 -0.0143 -0.0114 -0.0094 -0.0040 -0.0126 -0.0205 -0.0118 -0.0100 -0.0132 -0.0174 -0.0065 -0.0050 -0.0092 -0.0084 -0.0122 -0.0315 -0.0171 -0.0320 -0.0087 -0.0123 -0.0054 -0.0204 -0.0150 -0.0051   mean -0.0128 rms 0.0147 r 0.989  26s
+4 leaders, order and signs                            -0.1552 -0.0138 -0.0164 -0.0624 -0.0069 -0.0168 -0.0555 -0.0157 -0.0155 -0.0587 -0.0245 -0.0598 -0.0002 -0.1135 -0.0165 -0.0287 -0.0424 -0.0349 -0.0452 -0.0082 -0.0305 -0.0091 -0.0451 -0.0529 -0.0783   mean -0.0403 rms 0.0533 r 0.722  79s
+4 leaders, and a term for every lower input           -0.0119 -0.0064 -0.0116 -0.0047 -0.0044 -0.0117 -0.0153 -0.0093 -0.0102 -0.0102 -0.0159 -0.0025 +0.0008 -0.0298 -0.0070 -0.0051 -0.0349 -0.0205 -0.0246 -0.0040 -0.0079 -0.0071 -0.0437 -0.0133 -0.0046   mean -0.0126 rms 0.0164 r 0.972  132s
+4 leaders, and how close neighbouring leaders are     -0.0018 -0.0032 -0.0032 -0.0034 -0.0018 -0.0026 -0.0153 -0.0030 -0.0025 -0.0046 -0.0115 -0.0011 -0.0004 -0.0057 -0.0032 -0.0030 -0.0137 -0.0107 -0.0158 -0.0021 -0.0044 -0.0017 -0.0083 -0.0016 -0.0014   mean -0.0050 rms 0.0068 r 0.997  260s
+ example clean 0.9532 calculated 0.9515 | copies 0.9213 spread 0.0203 | note: bias -0.0019 spread left 0.0047 r 0.973 worth 2860 inputs, its average alone 173 | 69s
+       0 clean 0.9319 calculated 0.9286 | copies 0.9171 spread 0.0075 | note: bias -0.0037 spread left 0.0027 r 0.932 worth 3541 inputs, its average alone 1076 | 63s
+       1 clean 0.8840 calculated 0.8813 | copies 0.8671 spread 0.0133 | note: bias -0.0036 spread left 0.0032 r 0.971 worth 4920 inputs, its average alone 607 | 66s
+       2 clean 0.8714 calculated 0.8679 | copies 0.8416 spread 0.0240 | note: bias -0.0052 spread left 0.0066 r 0.964 worth 1883 inputs, its average alone 220 | 65s
+       3 clean 0.8711 calculated 0.8696 | copies 0.8589 spread 0.0110 | note: bias -0.0013 spread left 0.0022 r 0.981 worth 19067 inputs, its average alone 985 | 66s
+       4 clean 0.8916 calculated 0.8888 | copies 0.8750 spread 0.0092 | note: bias -0.0024 spread left 0.0032 r 0.941 worth 6953 inputs, its average alone 1219 | 66s
+       5 clean 0.7695 calculated 0.7542 | copies 0.7463 spread 0.0143 | note: bias -0.0144 spread left 0.0045 r 0.954 worth 828 inputs, its average alone 459 | 64s
+       6 clean 0.8726 calculated 0.8701 | copies 0.8586 spread 0.0073 | note: bias -0.0025 spread left 0.0026 r 0.936 worth 9411 inputs, its average alone 2043 | 65s
+       7 clean 0.8869 calculated 0.8845 | copies 0.8719 spread 0.0085 | note: bias -0.0026 spread left 0.0025 r 0.957 worth 8550 inputs, its average alone 1406 | 64s
+       8 clean 0.8535 calculated 0.8489 | copies 0.8308 spread 0.0191 | note: bias -0.0038 spread left 0.0045 r 0.973 worth 4037 inputs, its average alone 370 | 63s
+       9 clean 0.8262 calculated 0.8150 | copies 0.7970 spread 0.0203 | note: bias -0.0103 spread left 0.0044 r 0.978 worth 1279 inputs, its average alone 312 | 63s
+      10 clean 0.8863 calculated 0.8850 | copies 0.8596 spread 0.0201 | note: bias -0.0014 spread left 0.0045 r 0.974 worth 5355 inputs, its average alone 298 | 63s
+      11 clean 0.9117 calculated 0.9104 | copies 0.8927 spread 0.0203 | note: bias -0.0007 spread left 0.0030 r 0.989 worth 10042 inputs, its average alone 231 | 63s
+      12 clean 0.8550 calculated 0.8492 | copies 0.8233 spread 0.0176 | note: bias -0.0065 spread left 0.0058 r 0.945 worth 1907 inputs, its average alone 414 | 64s
+      13 clean 0.8906 calculated 0.8880 | copies 0.8785 spread 0.0084 | note: bias -0.0035 spread left 0.0023 r 0.963 worth 6195 inputs, its average alone 1283 | 62s
+      14 clean 0.9372 calculated 0.9348 | copies 0.9209 spread 0.0108 | note: bias -0.0029 spread left 0.0027 r 0.969 worth 4648 inputs, its average alone 584 | 62s
+      15 clean 0.8842 calculated 0.8703 | copies 0.8672 spread 0.0091 | note: bias -0.0132 spread left 0.0042 r 0.888 worth 601 inputs, its average alone 449 | 62s
+      16 clean 0.8685 calculated 0.8579 | copies 0.8579 spread 0.0083 | note: bias -0.0115 spread left 0.0026 r 0.950 worth 870 inputs, its average alone 604 | 62s
+      17 clean 0.8118 calculated 0.7963 | copies 0.7688 spread 0.0276 | note: bias -0.0133 spread left 0.0068 r 0.974 worth 794 inputs, its average alone 188 | 62s
+      18 clean 0.8826 calculated 0.8799 | copies 0.8696 spread 0.0064 | note: bias -0.0022 spread left 0.0023 r 0.932 worth 10748 inputs, its average alone 2458 | 62s
+      19 clean 0.8445 calculated 0.8401 | copies 0.8312 spread 0.0123 | note: bias -0.0038 spread left 0.0033 r 0.963 worth 5456 inputs, its average alone 841 | 62s
+      20 clean 0.8753 calculated 0.8735 | copies 0.8635 spread 0.0104 | note: bias -0.0021 spread left 0.0016 r 0.988 worth 16518 inputs, its average alone 1047 | 62s
+      21 clean 0.9118 calculated 0.9031 | copies 0.9013 spread 0.0067 | note: bias -0.0085 spread left 0.0020 r 0.956 worth 1165 inputs, its average alone 760 | 63s
+      22 clean 0.9277 calculated 0.9261 | copies 0.9154 spread 0.0061 | note: bias -0.0026 spread left 0.0020 r 0.948 worth 7353 inputs, its average alone 1760 | 63s
+      23 clean 0.9288 calculated 0.9276 | copies 0.9117 spread 0.0127 | note: bias -0.0011 spread left 0.0024 r 0.982 worth 11363 inputs, its average alone 498 | 63s
+ example clean 0.9532 calculated 0.9515 | copies 0.8452 spread 0.0568 | note: bias -0.0046 spread left 0.0159 r 0.960 worth 466 inputs, its average alone 39 | 70s
+       0 clean 0.9319 calculated 0.9286 | copies 0.8768 spread 0.0241 | note: bias -0.0047 spread left 0.0085 r 0.937 worth 1149 inputs, its average alone 179 | 66s
+       1 clean 0.8840 calculated 0.8813 | copies 0.8264 spread 0.0278 | note: bias -0.0057 spread left 0.0093 r 0.944 worth 1206 inputs, its average alone 177 | 66s
+       2 clean 0.8714 calculated 0.8679 | copies 0.7751 spread 0.0456 | note: bias -0.0076 spread left 0.0158 r 0.942 worth 558 inputs, its average alone 81 | 66s
+       3 clean 0.8711 calculated 0.8696 | copies 0.8263 spread 0.0234 | note: bias -0.0011 spread left 0.0072 r 0.952 worth 2668 inputs, its average alone 260 | 65s
+       4 clean 0.8916 calculated 0.8888 | copies 0.8347 spread 0.0228 | note: bias -0.0014 spread left 0.0095 r 0.914 worth 1480 inputs, its average alone 265 | 65s
+       5 clean 0.7695 calculated 0.7542 | copies 0.6914 spread 0.0396 | note: bias -0.0116 spread left 0.0122 r 0.951 worth 749 inputs, its average alone 124 | 65s
+       6 clean 0.8726 calculated 0.8701 | copies 0.8229 spread 0.0202 | note: bias -0.0029 spread left 0.0080 r 0.920 worth 2010 inputs, its average alone 349 | 65s
+       7 clean 0.8869 calculated 0.8845 | copies 0.8345 spread 0.0197 | note: bias -0.0027 spread left 0.0074 r 0.929 worth 2199 inputs, its average alone 347 | 63s
+       8 clean 0.8535 calculated 0.8489 | copies 0.7782 spread 0.0370 | note: bias -0.0026 spread left 0.0119 r 0.948 worth 1148 inputs, its average alone 125 | 62s
+       9 clean 0.8262 calculated 0.8150 | copies 0.7328 spread 0.0464 | note: bias -0.0085 spread left 0.0139 r 0.954 worth 733 inputs, its average alone 87 | 63s
+      10 clean 0.8863 calculated 0.8850 | copies 0.8007 spread 0.0381 | note: bias -0.0025 spread left 0.0121 r 0.948 worth 1031 inputs, its average alone 109 | 63s
+      11 clean 0.9117 calculated 0.9104 | copies 0.8420 spread 0.0506 | note: bias +0.0011 spread left 0.0134 r 0.965 worth 724 inputs, its average alone 51 | 68s
+HELD   1. PRIMARY. Notes on fresh networks are worth thousands of inputs
+         median 5138 [1.91e+03, 7.35e+03], 24 of 24 worth 100 or more, lowest 601, highest 19067. predicted a median of at least 1,000 and at least 22 of 24
+HELD   2. They tell one noisy copy from another
+         r with the truth, median 0.963 [0.95, 0.973], 24 of 24 at .85 or more, lowest 0.888. predicted at least .93 and 21
+HELD   3. ARC's example
+         rms error 0.0050 at noise .002 (worth 2860 inputs, r 0.973) and 0.0166 at .004 (worth 466, r 0.960). predicted at most .007 and .021
+HELD   4. Double noise
+         median worth 1148 [741, 1.74e+03] on 12 networks, lowest 558, r median 0.946. predicted at least 200
+HELD   5. The calculation reads clean networks
+         rms error 0.0069, mean -0.0051, worst -0.0155, r 0.997. ARC's example 0.9515 for 0.9532. predicted at most .010 and at least .95
+HELD   6. Both new parts of the summary help
+         rms error on the fresh networks: 3 order and signs 0.0991, 3 and a term for every lower input 0.0243, 3 and how close neighbouring leaders are 0.0149, 4 order and signs 0.0442, 4 and a term for every lower input 0.0166, 4 and how close neighbouring leaders are 0.0069. predicted falling at four leaders, by at least a factor of three in all
+HELD   7. Run copy by copy on ARC's example
+         r 0.9997, rms error 0.0013, mean -0.0013 on 24 copies. predicted at least .99 and at most .004
+HELD   8. The rows carry the note, not its average
+         mean squared error of the note over that of its average alone, median 0.191 [0.123, 0.237]. predicted at most .4
+
+8 of 8 predictions held. SUPPORTED
+
+
+## AFTER THE SCORE, not registered. Whose damage is it? drive.py, networks run on inputs
+
+ example usual activity holds 0.75 of all activity. accuracy lost to all the noise 0.0307, without the usual drive 0.0094, that part alone 0.0215, without a random part 0.0306
+         that part alone, only into units 7 6 8 1 2: 0.0183, only into 4 10 11 12 14: 0.0024
+       0 usual activity holds 0.72 of all activity. accuracy lost to all the noise 0.0143, without the usual drive 0.0077, that part alone 0.0069, without a random part 0.0133
+       1 usual activity holds 0.81 of all activity. accuracy lost to all the noise 0.0164, without the usual drive 0.0069, that part alone 0.0100, without a random part 0.0149
+       2 usual activity holds 0.83 of all activity. accuracy lost to all the noise 0.0262, without the usual drive 0.0092, that part alone 0.0185, without a random part 0.0250
+       3 usual activity holds 0.74 of all activity. accuracy lost to all the noise 0.0118, without the usual drive 0.0045, that part alone 0.0074, without a random part 0.0110
+       4 usual activity holds 0.76 of all activity. accuracy lost to all the noise 0.0166, without the usual drive 0.0083, that part alone 0.0089, without a random part 0.0154
+       5 usual activity holds 0.82 of all activity. accuracy lost to all the noise 0.0231, without the usual drive 0.0053, that part alone 0.0184, without a random part 0.0227
+       6 usual activity holds 0.73 of all activity. accuracy lost to all the noise 0.0139, without the usual drive 0.0060, that part alone 0.0083, without a random part 0.0137
+       7 usual activity holds 0.75 of all activity. accuracy lost to all the noise 0.0162, without the usual drive 0.0078, that part alone 0.0089, without a random part 0.0157
+       8 usual activity holds 0.83 of all activity. accuracy lost to all the noise 0.0206, without the usual drive 0.0079, that part alone 0.0135, without a random part 0.0200
+       9 usual activity holds 0.80 of all activity. accuracy lost to all the noise 0.0321, without the usual drive 0.0057, that part alone 0.0275, without a random part 0.0298
+      10 usual activity holds 0.82 of all activity. accuracy lost to all the noise 0.0268, without the usual drive 0.0078, that part alone 0.0197, without a random part 0.0262
+      11 usual activity holds 0.74 of all activity. accuracy lost to all the noise 0.0198, without the usual drive 0.0042, that part alone 0.0154, without a random part 0.0196
+      12 usual activity holds 0.86 of all activity. accuracy lost to all the noise 0.0299, without the usual drive 0.0068, that part alone 0.0234, without a random part 0.0295
+      13 usual activity holds 0.78 of all activity. accuracy lost to all the noise 0.0122, without the usual drive 0.0025, that part alone 0.0097, without a random part 0.0116
+      14 usual activity holds 0.76 of all activity. accuracy lost to all the noise 0.0168, without the usual drive 0.0052, that part alone 0.0120, without a random part 0.0161
+      15 usual activity holds 0.73 of all activity. accuracy lost to all the noise 0.0172, without the usual drive 0.0082, that part alone 0.0090, without a random part 0.0162
+      16 usual activity holds 0.87 of all activity. accuracy lost to all the noise 0.0110, without the usual drive 0.0027, that part alone 0.0085, without a random part 0.0105
+      17 usual activity holds 0.85 of all activity. accuracy lost to all the noise 0.0404, without the usual drive 0.0110, that part alone 0.0315, without a random part 0.0402
+      18 usual activity holds 0.72 of all activity. accuracy lost to all the noise 0.0122, without the usual drive 0.0051, that part alone 0.0075, without a random part 0.0119
+      19 usual activity holds 0.80 of all activity. accuracy lost to all the noise 0.0112, without the usual drive 0.0042, that part alone 0.0068, without a random part 0.0109
+      20 usual activity holds 0.71 of all activity. accuracy lost to all the noise 0.0128, without the usual drive 0.0029, that part alone 0.0100, without a random part 0.0127
+      21 usual activity holds 0.56 of all activity. accuracy lost to all the noise 0.0097, without the usual drive 0.0038, that part alone 0.0060, without a random part 0.0091
+      22 usual activity holds 0.78 of all activity. accuracy lost to all the noise 0.0124, without the usual drive 0.0059, that part alone 0.0067, without a random part 0.0123
+      23 usual activity holds 0.71 of all activity. accuracy lost to all the noise 0.0164, without the usual drive 0.0047, that part alone 0.0123, without a random part 0.0161
+last 24 networks, share of the damage: without the usual drive 0.36 [0.18, 0.54], that part alone 0.68 [0.48, 0.86], without a random part 0.97 [0.90, 0.99]
+
+
+## AFTER THE SCORE, not registered. What two notes say. say.py, ARC's example and fresh network 1
+
+example: share of the damage by receiving unit 7: 0.38, 6: 0.16, 8: 0.13, 1: 0.12, 2: 0.11, 12: 0.02, 11: 0.02, 10: 0.02 | five units hold 0.90
+     directions, strongest first: share of the damage 0.54 0.18 0.10 0.09 0.05 0.03 0.02 | one drive 0.94 0.89 0.93 0.55 0.58 0.79 0.60 | its senders match the usual activity 0.99 0.96 1.00 0.73 0.93 0.11 0.11
+     receivers of the first two 7: +0.81, 1: -0.37, 6: -0.31, 8: -0.26, 10: -0.14 | 8: +0.63, 6: -0.54, 2: +0.41, 1: -0.25, 12: -0.15
+1: share of the damage by receiving unit 10: 0.14, 14: 0.11, 1: 0.10, 5: 0.10, 2: 0.10, 15: 0.08, 11: 0.07, 4: 0.07 | five units hold 0.54
+     directions, strongest first: share of the damage 0.26 0.19 0.18 0.16 0.08 0.07 0.06 | one drive 0.91 0.87 0.90 0.63 0.69 0.63 0.50 | its senders match the usual activity 0.96 0.99 0.98 0.90 0.96 0.96 0.84
+     receivers of the first two 1: +0.45, 11: +0.41, 14: -0.39, 10: -0.32, 5: +0.29 | 5: +0.54, 4: +0.52, 15: +0.41, 9: +0.23, 11: +0.23
+
+
+## Work. work.py
+
+one value: three leaders 1.5e+07 passes, four 3.5e+08. a note: 32 slopes at four times a value, 64 values, 4 values with four leaders: 4.2e+09
+training, batches of 1,024 at three passes an input: 4.0e+08 for 131,072 updates, 3.2e+09 for ARC's 1,048,576. one answer from a note: 0.71
+
+
+## BEFORE THE PLAN. How the parts were found, development networks of blind-spot, in ledger events 3036 to 3042
