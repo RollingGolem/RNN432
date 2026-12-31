@@ -58,7 +58,8 @@ Use `python -m az.swarm event` with these entries from the [experiment index](ev
 | [Can heat undo a settled end?](findings/fate.md#can-a-settled-end-be-undone) | 2996, 2997, 3000, 3004, 3007, 3008, 3009, 3010 |
 | [What must a calculation carry to see luck?](angles/leaders.md) | 3018, 3020, 3021, 3022, 3023, 3024, 3025, 3026, 3028, 3029 |
 | [Do a few arrival orders hold the errors?](angles/leaders.md#where-does-it-fail) | 3030, 3032, 3033 |
-| [Can a short note replace sampling?](angles/note.md) | 3034, 3036, 3037, 3038, 3039, 3040, 3041, 3042, 3043, 3044, 3045, 3046, 3047 |
+| [Can a short note replace sampling?](angles/note.md) | 3034, 3036, 3037, 3038, 3039, 3040, 3041, 3042, 3043, 3044, 3045, 3046, 3047, 3048, 3050, 3052, 3053, 3056, 3058, 3059, 3062, 3064, 3066, 3069, 3070, 3071 |
+| [Can a note be kept during training?](angles/note.md#can-it-be-kept-during-training) | 3049, 3051, 3054, 3055, 3057, 3060, 3061, 3063, 3065, 3067, 3068 |
 | [Does one clock predict every schedule?](findings/levers.md#one-clock-for-smooth-schedules) | 2966, 2980, 2981, 2982, 2984, 2989, 2990, 2994, 3002, 3003, 3005, 3012 |
 | [Does noise drive learning?](findings/levers.md#is-noise-the-engine-or-the-cost) | 2985, 2991 |
 | [What do other changes do?](findings/levers.md#what-do-other-changes-do) | 2973, 2974, 2979, 2988, 3013, 3016 |

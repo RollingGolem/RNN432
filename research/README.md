@@ -12,7 +12,7 @@
 | [integration](angles/integration.md) | active | Integrating the runner-up’s winning intervals beats warm float32 sampling at seven budgets on six familiar networks. One transfers. |
 | [leaders](angles/leaders.md) | active | The arrival order of the leading values and their signs. With four, the weights alone rank finished networks at r .73 to .88. |
 | [lines](angles/lines.md) | active | Following all nine rivals as the top two inputs separate beats random sampling at nine budgets on 192 trained networks. |
-| [note](angles/note.md) | active | Yes, up to thousands of samples. A note computed from a network's weights alone gives the accuracy of its noisy copies. |
+| [note](angles/note.md) | active | Yes, up to tens of thousands of samples. A note computed from a network's weights alone gives the accuracy of its noisy copies. |
 | [race](angles/race.md) | active | Local gate projections beat sampling on six networks in aggregate at all eight budgets. A secant control also wins at lower cost. |
 | [rank](angles/rank.md) | active | Tracking changes in all ten scores beats independent sampling at four arithmetic budgets. A fixed rule for the other inputs limits accuracy. |
 | [strata](angles/strata.md) | active | With cached grids, sharing prefixes gave 26–35% of warm float32 sampling’s MSE. Equal-mass cuts were competitive. |
