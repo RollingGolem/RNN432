@@ -5,11 +5,11 @@ network in the end. Slope and curvature are averages over the noise of the calcu
 rows of 256 numbers of BITS bits and 2 ROWS scalars, 1.6 kB against 1.7 kB for the weights."""
 import torch as th, calc
 D = calc.D; ROWS, BITS, CHANCE = 8, 6, .1
-def slopes(W, K=3, N=256, at_once=16):
+def slopes(W, K=3, N=256, last=512, at_once=4):
     """Calculated accuracy of each row and its derivative in the 432 weights."""
     v, g = [], []
     for w in W.split(at_once):
-        with th.enable_grad(): w = w.clone().requires_grad_(); a = calc.accuracy(w, K, N); g.append(th.autograd.grad(a.sum(), w)[0]); v.append(a.detach())
+        with th.enable_grad(): w = w.clone().requires_grad_(); a = calc.accuracy(w, K, N, last); g.append(th.autograd.grad(a.sum(), w)[0]); v.append(a.detach())
     return th.cat(v), th.cat(g)
 def short(x):
     """Rows rounded to BITS bits, each with the scale that loses least."""
@@ -17,7 +17,7 @@ def short(x):
 def write(W, sd, copies=32, checked=8, seed=0):
     """The note. Derivatives come from three leaders, the scale from the average gain of four leaders over three."""
     half = copies // 2; d = th.randn(half, 432, generator=th.Generator(device=D).manual_seed(seed), device=D) * sd; d = th.cat([d, -d]); v, g = slopes(W + d); pick = th.arange(copies, device=D) % half < checked // 2
-    with th.no_grad(): lift = th.cat([calc.accuracy(w, 4, 1024) for w in (W + d[pick]).split(1)]) - v[pick]
+    with th.no_grad(): lift = th.cat([calc.accuracy(w) for w in (W + d[pick]).split(1)]) - v[pick]
     d, g = d[:, 16:272].double(), (g / (v - CHANCE)[:, None])[:, 16:272].double(); odd = (g[:half] - g[half:]) / 2; U = th.linalg.svd(odd, full_matrices=False)[2][:ROWS - 1]; H = th.linalg.lstsq(d[:half] @ U.T, odd @ U.T).solution; e, V = th.linalg.eigh((H + H.T) / 2)
     note = [th.ones(1, device=D), short(th.cat([g.mean(0)[None], V.T @ U])), e]; note[0] = (v.mean() + lift.mean() - CHANCE) / (read(note, d) - CHANCE).mean(); return note
 def read(note, d):
