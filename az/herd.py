@@ -112,7 +112,7 @@ extern "C" __global__ void draw(u32 stream,u32 time,u32 panel,int n,float*X){
   float x[12]; for(int k=0;k<3;++k) normals(stream,time,row,k,panel,x+4*k);
   for(int t=0;t<10;++t) X[10*row+t]=x[t];
 }'''
-MODULE = cp.RawModule(code=SOURCE, options=("-ftz=true", "-prec-div=false", "-prec-sqrt=false"))
+MODULE = cp.RawModule(code=SOURCE, options=("-prec-div=false", "-prec-sqrt=false"))  # CuPy adds -ftz=true
 TRAIN, SCORE, DRAW = (MODULE.get_function(k) for k in ("train", "score", "draw"))
 
 
