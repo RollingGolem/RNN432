@@ -6,7 +6,7 @@ ten numbers one at a time and point to the position of the second-largest, publi
 This repository tracks what we can explain about the computation and where it still breaks down. The site
 explains the findings to a first-year student with figures computed live from those weights.
 
-**The site:** https://skyway1111.github.io/RNN432/
+**The site:** https://rollinggolem.github.io/RNN432/
 
 **[Read the research TLDR](research/TLDR.md)** · [Find a study](research/evidence.md) · [Browse the findings](research/README.md)
 
