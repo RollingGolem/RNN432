@@ -9,7 +9,7 @@ import numpy as np, torch as th
 D = "cuda"; NOISE = .0005, .001, .002, .004; EDITS = "rank one", "one unit's inputs", "one unit's outputs", "answers only", "a twentieth of the weights", "rounding", "gain"
 def network(panel, name):
     from az import model
-    return th.as_tensor(panel["W"][-1, int(name)] if panel is not None else np.concatenate([p.ravel() for p in model.load(name)]), device=D).float()
+    return th.as_tensor(panel["W"][int(name), -1] if panel is not None else np.concatenate([p.ravel() for p in model.load(name)]), device=D).float()
 def copies(W, seed, each=512, few=128):
     """Changes of all weights but the 16 input weights, (4 x each + edits x few, 432). An edit has the size of noise .001 on all of them."""
     g = th.Generator(device=D).manual_seed(seed); draw = lambda *n: th.randn(*n, generator=g, device=D); pick = lambda n: th.randint(n, (few,), generator=g, device=D); noise = th.cat([s * draw(each, 432) for s in NOISE]); noise[:, :16] = 0
@@ -33,7 +33,7 @@ def single(W, seed):
     from az import herd; from az.reading import reading
     X = W + .002 * th.randn(64, 432, generator=th.Generator(device=D).manual_seed(seed + 9), device=D); return dict(p=reading(X).cpu().numpy(), y=herd.accuracy(X, 2**30, seed + 10))
 if __name__ == "__main__":
-    panel, arm, rows = None if sys.argv[1] == "-" else np.load(sys.argv[1]), sys.argv[3], []; base = 12 * 10**7 + 100 * (0 if panel is None else int(panel["seeds"][0])); th.set_grad_enabled(False)
+    panel, arm, rows = None if sys.argv[1] == "-" else np.load(sys.argv[1]), sys.argv[3], []; base = 13 * 10**7 + 100 * (0 if panel is None else int(panel["seeds"][0])); th.set_grad_enabled(False)
     for name in sys.argv[4:]:
         W = network(panel, name); t = time.time(); rows.append(globals()[arm](W, base + 100 * (int(name) if name.isdigit() else 900 + sum(map(ord, name))))); print(arm, name, {k: (float("%.6g" % x) if np.ndim(x) == 0 else np.shape(x)) for k, x in rows[-1].items()}, f"{time.time() - t:.1f}s", flush=True)
     np.savez(sys.argv[2], names=sys.argv[4:], **{k: np.array([r[k] for r in rows]) for k in rows[0]})

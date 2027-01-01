@@ -1,5 +1,5 @@
 #!/bin/sh
-# usage: PY=python sh runs/bbf397e613a6266c/run.sh OUT   Replays the registered test on one GPU with 16 GB, about 20 minutes. From the repository root, at the commit of the plan. The earlier notes are written by the library of their study, d5232a87.
+# usage: PY=python sh runs/26a004521042bd8b/run.sh OUT   Replays the registered test on one GPU with 16 GB, about 20 minutes. From the repository root, at the commit of the plan. The earlier notes are written by the library of their study, d5232a87.
 set -e
 o=$1; r=$(dirname "$0"); mkdir -p "$o/old"; export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True; six="example s0 s1 s2 s3 s4"
 [ -f "$o/fresh.npz" ] || $PY runs/7e5263014253c0c0/grow.py "$o/fresh.npz" 24 1 7600000
