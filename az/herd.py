@@ -1,8 +1,10 @@
 """Train thousands of 432-weight learners at once on one GPU. Same update rule as az/learner.cpp.
 
-One block of 128 threads is one learner. Each has its own data stream and recipe. A batch is a pure function of
+One block of 128 threads is one learner, unless several share its batches. Each learner has its own data stream and recipe. A batch is a pure function of
 (stream, update, row), so any run can fork, join late or replay without storing data.
 """
+from functools import cache
+
 import cupy as cp
 import numpy as np
 
@@ -24,19 +26,28 @@ __device__ __forceinline__ void normals(u32 stream,u32 time,u32 row,u32 part,u32
   UN for(int i=0;i<4;i+=2){ float s,k; const float r=sqrtf(-2.f*logf(((float)c[i]+.5f)*2.3283064365386963e-10f));
     sincospif((float)c[i+1]*4.656612873077393e-10f,&s,&k); z[i]=r*k; z[i+1]=r*s; } }
 
-extern "C" __global__ void train(float*S,const u32*stream,const int*group,const float*C,const float*F,const float*L,int t0,int U,int N){
-  __shared__ float w[432],h[10][16][B],d[2][16][B],x[10][B],p[10][B]; __shared__ int y[B];
-  const int q=threadIdx.x,l=q&31,b=q>>5; float*W=S+(size_t)blockIdx.x*1728; const u32 key=stream[blockIdx.x];
-  const float*c=C+(size_t)group[blockIdx.x]*U*10;
-  float free[4]; UN for(int i=0;i<4;++i) free[i]= F && q+128*i<432 ? F[(size_t)blockIdx.x*432+q+128*i] : 1.f;
+// A processor issues eight times as many multiply-adds as loads, and a pair of floats loads as fast as one. So values go in
+// pairs. The order of every sum is part of the result, for a seed must give the same network whatever changes here.
+extern "C" __global__ void train(float*S,const u32*stream,const int*group,const float*C,const float*F,const float*L,const int*first,int t0,int count,int U,int N,int K,float*P,volatile int*tick){
+  __shared__ float w[432],x[10][B]; __shared__ float2 h[10][8][B],d[2][8][B],p[5][B]; __shared__ int y[B];
+  const int q=threadIdx.x,l=q&31,b=q>>5,me=blockIdx.x,net=me/K,part=me%K; float*W=S+(size_t)net*1728; const u32 key=stream[net];
+  const int start=first[net]; const float*c=C+((size_t)group[net]*count+start-t0)*10;
+#if SHARE  // K blocks take a part of every batch each. All hold the state and add up the parts of the gradient in the same order.
+  __shared__ float state[4][432]; for(int i=q;i<1728;i+=128) state[0][i]=W[i];
+  #define ROW(k) state[k]
+#else
+  #define ROW(k) (W+432*(k))
+#endif
+  const int out[3]={2*b,2*b+1,b<2?8+b:-1};  // the outputs of this warp, as it holds units 4b to 4b+3
+  float free[4]; UN for(int i=0;i<4;++i) free[i]= F && q+128*i<432 ? F[(size_t)net*432+q+128*i] : 1.f;
   // Bit t of open[k]: unit 4b+k is linear at step t.
-  int open[4]; UN for(int k=0;k<4;++k){ open[k]=0; if(L) for(int t=0;t<10;++t) open[k]|=(L[(size_t)blockIdx.x*160+10*(4*b+k)+t]>0)<<t; }
+  int open[4]; UN for(int k=0;k<4;++k){ open[k]=0; if(L) for(int t=0;t<10;++t) open[k]|=(L[(size_t)net*160+10*(4*b+k)+t]>0)<<t; }
   for(int i=q;i<432;i+=128) w[i]=W[i];
   SYNC
   for(int u=0;u<U;++u,c+=10){
     float G[4][16]={},Go[4][10]={},Ga[4]={}; const float smooth=c[7];
-    for(int row=0;row<N;row+=B){
-      if(b<3) UN for(int s=0;s<D;++s){ float z[4]; normals(key,t0+u,row+l+32*s,b,0,z); UN for(int k=0;k<4;++k) if(4*b+k<10) x[4*b+k][l+32*s]=z[k]; }
+    for(int row=part*(N/K);row<(part+1)*(N/K);row+=B){
+      if(b<3) UN for(int s=0;s<D;++s){ float z[4]; normals(key,start+u,row+l+32*s,b,0,z); UN for(int k=0;k<4;++k) if(4*b+k<10) x[4*b+k][l+32*s]=z[k]; }
       SYNC
       if(b<D){ const int r=q; float M=-1e30f,s=-1e30f; int a=0,e=0; UN for(int t=0;t<10;++t){ const float v=x[t][r]; if(v>M){s=M;e=a;M=v;a=t;} else if(v>s){s=v;e=t;} }
         // Extra practice: in the first c[8]*N rows the largest input moves to position c[9].
@@ -46,65 +57,82 @@ extern "C" __global__ void train(float*S,const u32*stream,const int*group,const 
       { float A[4],R[4][16]; UN for(int k=0;k<4;++k){ A[k]=w[4*b+k]; UN for(int j=0;j<16;++j) R[k][j]=w[16+16*(4*b+k)+j]; }
         for(int t=0;t<10;++t){
           UN for(int s=0;s<D;++s){ const int r=l+32*s; float z[4]; const float v=x[t][r]; UN for(int k=0;k<4;++k) z[k]=A[k]*v;
-            if(t) UN for(int j=0;j<16;++j){ const float e=h[t-1][j][r]; UN for(int k=0;k<4;++k) z[k]+=R[k][j]*e; }
-            UN for(int k=0;k<4;++k) h[t][4*b+k][r]= open[k]>>t&1 ? z[k] : fmaxf(z[k],0.f); }
+            if(t) UN for(int j=0;j<8;++j){ const float2 e=h[t-1][j][r]; UN for(int k=0;k<4;++k) z[k]+=R[k][2*j]*e.x; UN for(int k=0;k<4;++k) z[k]+=R[k][2*j+1]*e.y; }
+            UN for(int k=0;k<4;++k) z[k]= open[k]>>t&1 ? z[k] : fmaxf(z[k],0.f);
+            h[t][2*b][r]=make_float2(z[0],z[1]); h[t][2*b+1][r]=make_float2(z[2],z[3]); }
           SYNC } }
-      { float O[3][16]; UN for(int k=0;k<3;++k) UN for(int j=0;j<16;++j) O[k][j]= b+4*k<10 ? w[272+16*(b+4*k)+j] : 0.f;
-        UN for(int s=0;s<D;++s){ const int r=l+32*s; float z[3]={0,0,0}; UN for(int j=0;j<16;++j){ const float e=h[9][j][r]; UN for(int k=0;k<3;++k) z[k]+=O[k][j]*e; } UN for(int k=0;k<3;++k) if(b+4*k<10) p[b+4*k][r]=z[k]; } }
+      { float O[3][16]; UN for(int k=0;k<3;++k) UN for(int j=0;j<16;++j) O[k][j]= out[k]>=0 ? w[272+16*out[k]+j] : 0.f;
+        UN for(int s=0;s<D;++s){ const int r=l+32*s; float z[3]={0,0,0}; UN for(int j=0;j<8;++j){ const float2 e=h[9][j][r]; UN for(int k=0;k<3;++k) z[k]+=O[k][2*j]*e.x; UN for(int k=0;k<3;++k) z[k]+=O[k][2*j+1]*e.y; }
+          p[b][r]=make_float2(z[0],z[1]); if(b<2) ((float*)&p[4][r])[b]=z[2]; } }
       SYNC
-      { float z[D][3]; UN for(int s=0;s<D;++s){ const int r=l+32*s; float m=p[0][r],den=0; UN for(int o=1;o<10;++o) m=fmaxf(m,p[o][r]); UN for(int o=0;o<10;++o) den+=expf(p[o][r]-m);
-          UN for(int k=0;k<3;++k) z[s][k]= b+4*k<10 ? expf(p[b+4*k][r]-m)/den-(y[r]==b+4*k)*(1.f-smooth)-.1f*smooth : 0.f; }
+      { float z[D][3]; UN for(int s=0;s<D;++s){ const int r=l+32*s; float2 e[5]; UN for(int o=0;o<5;++o) e[o]=p[o][r]; float m=e[0].x,den=0; UN for(int o=0;o<5;++o) m=fmaxf(m,fmaxf(e[o].x,e[o].y)); float mine[3]={0,0,0};
+          UN for(int o=0;o<5;++o){ const float f=expf(e[o].x-m),g=expf(e[o].y-m); den+=f; den+=g; if(o==b){ mine[0]=f; mine[1]=g; } if(o==4) mine[2]= b==0?f:g; }
+          UN for(int k=0;k<3;++k) z[s][k]=mine[k]/den-(y[r]==out[k])*(1.f-smooth)-.1f*smooth; }
         SYNC
-        UN for(int s=0;s<D;++s) UN for(int k=0;k<3;++k) if(b+4*k<10) p[b+4*k][l+32*s]=z[s][k]; }
+        UN for(int s=0;s<D;++s){ const int r=l+32*s; p[b][r]=make_float2(z[s][0],z[s][1]); if(b<2) ((float*)&p[4][r])[b]=z[s][2]; } }
       SYNC
       { float P[4][10]; UN for(int k=0;k<4;++k) UN for(int o=0;o<10;++o) P[k][o]=w[272+16*o+4*b+k];
         float a[D][4];
-        UN for(int s=0;s<D;++s){ const int r=l+32*s; float g[4]; UN for(int k=0;k<4;++k){ g[k]=h[9][4*b+k][r]; a[s][k]=0; }
-          UN for(int o=0;o<10;++o){ const float e=p[o][r]; UN for(int k=0;k<4;++k){ a[s][k]+=P[k][o]*e; Go[k][o]+=g[k]*e; } }
+        UN for(int s=0;s<D;++s){ const int r=l+32*s; const float2 f=h[9][2*b][r],f2=h[9][2*b+1][r]; const float g[4]={f.x,f.y,f2.x,f2.y}; UN for(int k=0;k<4;++k) a[s][k]=0;
+          UN for(int o=0;o<5;++o){ const float2 e=p[o][r]; UN for(int k=0;k<4;++k){ a[s][k]+=P[k][2*o]*e.x; Go[k][2*o]+=g[k]*e.x; a[s][k]+=P[k][2*o+1]*e.y; Go[k][2*o+1]+=g[k]*e.y; } }
           UN for(int k=0;k<4;++k) a[s][k]= g[k]>0 || open[k]>>9&1 ? a[s][k] : 0.f; }
         float Q[4][16]; UN for(int k=0;k<4;++k) UN for(int j=0;j<16;++j) Q[k][j]=w[16+16*j+4*b+k];
         for(int t=9;;--t){
           UN for(int s=0;s<D;++s){ const int r=l+32*s; const float v=x[t][r]; UN for(int k=0;k<4;++k) Ga[k]+=a[s][k]*v;
-            if(t){ UN for(int j=0;j<16;++j){ const float e=h[t-1][j][r]; UN for(int k=0;k<4;++k) G[k][j]+=a[s][k]*e; }
-              UN for(int k=0;k<4;++k) d[t&1][4*b+k][r]=a[s][k]; } }
+            if(t){ UN for(int j=0;j<8;++j){ const float2 e=h[t-1][j][r]; UN for(int k=0;k<4;++k){ G[k][2*j]+=a[s][k]*e.x; G[k][2*j+1]+=a[s][k]*e.y; } }
+              d[t&1][2*b][r]=make_float2(a[s][0],a[s][1]); d[t&1][2*b+1][r]=make_float2(a[s][2],a[s][3]); } }
           if(!t) break;
           SYNC
-          UN for(int s=0;s<D;++s){ const int r=l+32*s; float z[4]={0,0,0,0}; UN for(int j=0;j<16;++j){ const float e=d[t&1][j][r]; UN for(int k=0;k<4;++k) z[k]+=Q[k][j]*e; }
-            UN for(int k=0;k<4;++k) a[s][k]= h[t-1][4*b+k][r]>0 || open[k]>>(t-1)&1 ? z[k] : 0.f; }
+          UN for(int s=0;s<D;++s){ const int r=l+32*s; float z[4]={0,0,0,0}; UN for(int j=0;j<8;++j){ const float2 e=d[t&1][j][r]; UN for(int k=0;k<4;++k) z[k]+=Q[k][2*j]*e.x; UN for(int k=0;k<4;++k) z[k]+=Q[k][2*j+1]*e.y; }
+            const float2 f=h[t-1][2*b][r],f2=h[t-1][2*b+1][r]; const float g[4]={f.x,f.y,f2.x,f2.y};
+            UN for(int k=0;k<4;++k) a[s][k]= g[k]>0 || open[k]>>(t-1)&1 ? z[k] : 0.f; }
         } }
       SYNC
     }
     // Sum each warp's lanes, leave the gradient in shared memory.
-    float*g=&h[0][0][0];
+    float*g=(float*)h;
     #define LANES(v) UN for(int e=16;e;e>>=1) v+=__shfl_xor_sync(0xffffffffu,v,e);
     UN for(int k=0;k<4;++k){ LANES(Ga[k]) if(!l) g[4*b+k]=Ga[k]; UN for(int j=0;j<16;++j){ LANES(G[k][j]) if(l==j) g[16+16*(4*b+k)+j]=G[k][j]; } UN for(int o=0;o<10;++o){ LANES(Go[k][o]) if(l==o) g[272+16*o+4*b+k]=Go[k][o]; } }
     SYNC
+#if SHARE  // Two buffers take turns, as a block may still be reading the last one.
+    float*parts=P+864*(size_t)(net*K)+432*(u&1); for(int i=q;i<432;i+=128) parts[864*part+i]=g[i];
+    __threadfence(); SYNC
+    if(!q){ tick[me]=u+1; for(int k=0;k<K;++k) while(tick[net*K+k]<=u); __threadfence(); }
+    SYNC
+    for(int i=q;i<432;i+=128){ float z=0; for(int k=0;k<K;++k) z+=((volatile float*)parts)[864*k+i]; g[i]=z; }
+    SYNC
+#endif
     UN for(int i=0;i<4;++i){ const int I=q+128*i; if(I>=432) break;
-      const float e=g[I]/N; float m=W[432+I],v=W[864+I]; m+=c[3]*(e-m); v=c[4]*v+(1.f-c[4])*e*e; W[432+I]=m; W[864+I]=v;
-      const float n=c[0]*w[I]-c[1]*m/(sqrtf(v)*c[2]+c[5]); w[I]+=free[i]*(n-w[I]); W[1296+I]+=c[6]*(w[I]-W[1296+I]); }
+      const float e=g[I]/N; float m=ROW(1)[I],v=ROW(2)[I]; m+=c[3]*(e-m); v=c[4]*v+(1.f-c[4])*e*e; ROW(1)[I]=m; ROW(2)[I]=v;
+      const float n=c[0]*w[I]-c[1]*m/(sqrtf(v)*c[2]+c[5]); w[I]+=free[i]*(n-w[I]); ROW(3)[I]+=c[6]*(w[I]-ROW(3)[I]); }
     SYNC
   }
+#if SHARE
+  if(!part) for(int i=q;i<1728;i+=128) if(i>=432) W[i]=state[0][i];
+  if(!part)
+#endif
   for(int i=q;i<432;i+=128) W[i]=w[i];
 }
 
-extern "C" __global__ void score(const float*S,const u32*stream,int which,u32 time,int n,int place,int*hits,float*loss){
+// Networks lie stride floats apart. Several blocks share one network's rows.
+extern "C" __global__ void score(const float*S,int stride,const u32*stream,u32 time,int n,int place,int parts,int*hits,float*loss){
   __shared__ float w[432]; __shared__ int H[128]; __shared__ float L[128];
-  const int q=threadIdx.x; const float*W=S+(size_t)blockIdx.x*1728+432*which; const u32 key=stream[blockIdx.x];
+  const int q=threadIdx.x,net=blockIdx.x/parts; const float*W=S+(size_t)net*stride; const u32 key=stream[net];
   for(int i=q;i<432;i+=128) w[i]=W[i];
   SYNC
   int c=0; float l=0;
-  for(int row=q;row<n;row+=128){
+  for(int row=128*(blockIdx.x%parts)+q;row<n;row+=128*parts){
     float x[12],h[16]; UN for(int k=0;k<3;++k) normals(key,time,row,k,1,x+4*k);
     float M=-1e30f,s=-1e30f; int a=0,y=0; UN for(int t=0;t<10;++t){ const float v=x[t]; if(v>M){s=M;y=a;M=v;a=t;} else if(v>s){s=v;y=t;} }
     if(place>=0 && place!=a){ x[a]=x[place]; x[place]=M; if(y==place) y=a; }
-    UN for(int i=0;i<16;++i) h[i]=0;
-    UN for(int t=0;t<10;++t){ float z[16]; UN for(int i=0;i<16;++i){ z[i]=w[i]*x[t]; UN for(int j=0;j<16;++j) z[i]+=w[16+16*i+j]*h[j]; } UN for(int i=0;i<16;++i) h[i]=fmaxf(z[i],0.f); }
+    UN for(int i=0;i<16;++i) h[i]=fmaxf(w[i]*x[0],0.f);
+    UN for(int t=1;t<10;++t){ float z[16]; UN for(int i=0;i<16;++i){ z[i]=w[i]*x[t]; UN for(int j=0;j<16;++j) z[i]+=w[16+16*i+j]*h[j]; } UN for(int i=0;i<16;++i) h[i]=fmaxf(z[i],0.f); }
     float z[10],m=-1e30f,den=0; int g=0; UN for(int o=0;o<10;++o){ z[o]=0; UN for(int j=0;j<16;++j) z[o]+=w[272+16*o+j]*h[j]; if(z[o]>m){m=z[o];g=o;} }
     float at=0; UN for(int o=0;o<10;++o){ den+=expf(z[o]-m); if(o==y) at=z[o]; }
     c+=g==y; l+=logf(den)+m-at;
   }
   H[q]=c; L[q]=l; SYNC
-  if(!q){ int e=0; float f=0; for(int k=0;k<128;++k){ e+=H[k]; f+=L[k]; } hits[blockIdx.x]=e; loss[blockIdx.x]=f/n; }
+  if(!q){ int e=0; float f=0; for(int k=0;k<128;++k){ e+=H[k]; f+=L[k]; } atomicAdd(hits+net,e); atomicAdd(loss+net,f/n); }
 }
 
 extern "C" __global__ void draw(u32 stream,u32 time,u32 panel,int n,float*X){
@@ -112,7 +140,7 @@ extern "C" __global__ void draw(u32 stream,u32 time,u32 panel,int n,float*X){
   float x[12]; for(int k=0;k<3;++k) normals(stream,time,row,k,panel,x+4*k);
   for(int t=0;t<10;++t) X[10*row+t]=x[t];
 }'''
-MODULE = cp.RawModule(code=SOURCE, options=("-prec-div=false", "-prec-sqrt=false"))  # CuPy adds -ftz=true
+MODULE, SHARED = (cp.RawModule(code=SOURCE, options=("-prec-div=false", "-prec-sqrt=false", f"-DSHARE={k}")) for k in (0, 1))  # CuPy adds -ftz=true
 TRAIN, SCORE, DRAW = (MODULE.get_function(k) for k in ("train", "score", "draw"))
 
 
@@ -158,33 +186,78 @@ def draw(stream, time, n, panel=0):
     return X
 
 
+@cache
+def slots():
+    """Learners that the card trains at the same time."""
+    return 2 * cp.cuda.runtime.getDeviceProperties(0)["multiProcessorCount"]
+
+
 def _split(n, part=8192):
     return [slice(k, min(k + part, n)) for k in range(0, n, part)]
 
 
-def advance(S, stream, t, count, recipes=(ARC,), group=None, rows=1024, free=None, linear=None):
+def advance(S, stream, t, count, recipes=(ARC,), group=None, rows=1024, free=None, linear=None, share=1):
     """Apply updates t..t+count-1 in place. S is a GPU array of (learners, 4, 432). rows is a multiple of 32.
 
-    free scales each weight's step (learners, 432). linear marks gates that skip the ReLU (learners, 16 units, 10 steps)."""
-    if rows % 32 or S.shape[1:] != (ROWS, 432):
-        raise ValueError("expected states of (learners, 4, 432) and batches in blocks of 32")
+    free scales each weight's step (learners, 432). linear marks gates that skip the ReLU (learners, 16 units, 10 steps).
+    share is how many blocks, a power of two, split the batch of each learner. With 8 up to 20 learners train five times as fast. Runs repeat
+    exactly for equal share only, as sums round differently."""
+    if rows % (32 * share) or S.shape[1:] != (ROWS, 432) or share > 1 and len(S) * share > slots():
+        raise ValueError(f"expected states of (learners, 4, 432), batches in blocks of 32 for each share, and at most {slots()} shares in all")
     C = cp.asarray(np.stack([r(np.arange(t, t + count)) for r in recipes]), cp.float32)
     group = cp.zeros(len(S), cp.int32) if group is None else cp.asarray(group, cp.int32)
     stream = cp.asarray(stream, cp.uint32)
-    some = lambda v, k: cp.uint64(0) if v is None else cp.ascontiguousarray(cp.asarray(v[k]), cp.float32)
-    for k in _split(len(S)):
-        TRAIN((k.stop - k.start,), (128,), (S[k], stream[k], group[k], C, some(free, k), some(linear, k), cp.int32(t), cp.int32(count), cp.int32(rows)))
+    some = lambda v, k: cp.uint64(0) if v is None else cp.ascontiguousarray(cp.asarray(v)[k], cp.float32)
+
+    def run(S, k, first, updates):
+        blocks = len(S) * share
+        parts, tick = (cp.zeros((blocks, 864), cp.float32), cp.zeros(blocks, cp.int32)) if share > 1 else (cp.uint64(0), cp.uint64(0))
+        (SHARED.get_function("train") if share > 1 else TRAIN)((blocks,), (128,), (S, stream[k], group[k], C, some(free, k), some(linear, k), cp.asarray(first, cp.int32),
+                                                                cp.int32(t), cp.int32(count), cp.int32(updates), cp.int32(rows), cp.int32(share), parts, tick))
+
+    N, room = len(S), slots()
+    if N <= room or N >= 8 * room or N % room == 0:
+        for k in _split(N):
+            run(S[k], k, np.full(k.stop - k.start, t), count)
+        return
+    # Launches of as many learners as fit take turns through all of them, a part of the updates each time, so that few processors wait for the last ones.
+
+    def cost(part):  # in updates, one more for every launch
+        q, r = divmod(count, part)
+        return -(-N * q // room) * (part + 1) + bool(r) * -(-N // room) * (r + 1)
+
+    part = min({-(-count // p) for p in range(1, 17)}, key=cost)
+    jobs = [(i, a) for a in range(0, count, part) for i in range(N)]
+    for size in sorted({min(part, count - a) for _, a in jobs}, reverse=True):
+        mine = [j for j in jobs if min(part, count - j[1]) == size]
+        for at in range(0, len(mine), room):
+            i, a = np.array(mine[at:at + room]).T
+            k = cp.asarray(i)
+            X = S[k]
+            run(X, k, t + a, size)
+            S[k] = X
+
+
+def _score(W, stream, time, n, place=-1):
+    """W is a GPU array of weights or a view of one whose networks lie further apart."""
+    N, hits, loss = len(W), cp.zeros(len(W), cp.int32), cp.zeros(len(W), cp.float32)
+    stream = cp.broadcast_to(cp.asarray(stream, cp.uint32), (N,)).copy()
+    parts = max(1, min(-(-n // 128), -(-2048 // N)))  # about 24 blocks for each of the card's 84 processors
+    for k in _split(N):
+        SCORE(((k.stop - k.start) * parts,), (128,), (W[k], cp.int32(W.strides[0] // 4), stream[k], cp.uint32(time), cp.int32(n), cp.int32(place), cp.int32(parts), hits[k], loss[k]))
+    return hits.get() / n, loss.get()
 
 
 def test(S, stream, time, n=16384, which=0, place=-1):
     """Accuracy and loss on a shared or own panel. which picks the weights (0) or their running average (3).
 
     place moves the largest input of every row to that position."""
-    hits, loss = cp.empty(len(S), cp.int32), cp.empty(len(S), cp.float32)
-    stream = cp.broadcast_to(cp.asarray(stream, cp.uint32), (len(S),)).copy()
-    for k in _split(len(S)):
-        SCORE((k.stop - k.start,), (128,), (S[k], stream[k], cp.int32(which), cp.uint32(time), cp.int32(n), cp.int32(place), hits[k], loss[k]))
-    return hits.get() / n, loss.get()
+    return _score(S[:, which], stream, time, n, place)
+
+
+def accuracy(W, n=2**22, seed=0):
+    """True accuracy of networks, rows of 432 weights (numpy, torch or CuPy), on the same n inputs, 2^30 at most. Some 5e9 forward passes a second."""
+    return _score(cp.ascontiguousarray(cp.asarray(W, cp.float32).reshape(-1, 432)), seed, 0, n)[0]
 
 
 def live(S, stream, begin=0, end=16384, checks=512, keep=(), n=16384, average=False, last=False, chunk=64, panel=None, **how):

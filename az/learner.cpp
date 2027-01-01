@@ -164,11 +164,12 @@ static inline void multiply(I a,unsigned m,I &hi,I &lo) {
     hi=_mm512_mask_blend_epi32(0xaaaa,_mm512_srli_epi64(even,32),odd);
     lo=_mm512_mask_blend_epi32(0xaaaa,even,_mm512_slli_epi64(odd,32));
 }
-extern "C" void rnn432_draw(unsigned stream,int t,int count,int n,unsigned panel,float *x) {
+// Sixteen rows from row on, x[input].
+static inline void normals(unsigned stream,unsigned t,int row,unsigned panel,V*x) {
     const I lanes=_mm512_setr_epi32(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15);
-    for(int u=0;u<count;++u,x+=N*n) for(int row=0;row<n;row+=16) for(int part=0;part<3;++part) {
+    for(int part=0;part<3;++part) {
         I c[4]={_mm512_add_epi32(lanes,_mm512_set1_epi32(row)),_mm512_set1_epi32(part),_mm512_set1_epi32(panel),_mm512_setzero_si512()};
-        unsigned a=stream, b=t+u;
+        unsigned a=stream, b=t;
         for(int i=0;i<10;++i) {
             I h0,l0,h1,l1;
             multiply(c[0],0xD2511F53u,h0,l0);
@@ -179,8 +180,38 @@ extern "C" void rnn432_draw(unsigned stream,int t,int count,int n,unsigned panel
         for(int i=0;i<4 && 4*part+i<N;i+=2) {
             V r=_mm512_sqrt_ps(scalar(-2)*_ZGVeN16v_logf((_mm512_cvtepu32_ps(c[i])+scalar(.5f))*scalar(0x1p-32f)));
             V angle=_mm512_cvtepu32_ps(c[i+1])*scalar(float(2*M_PI*0x1p-32));
-            _mm512_storeu_ps(x+(4*part+i)*n+row,r*_ZGVeN16v_cosf(angle));
-            _mm512_storeu_ps(x+(4*part+i+1)*n+row,r*_ZGVeN16v_sinf(angle));
+            x[4*part+i]=r*_ZGVeN16v_cosf(angle);
+            x[4*part+i+1]=r*_ZGVeN16v_sinf(angle);
+        }
+    }
+}
+extern "C" void rnn432_draw(unsigned stream,int t,int count,int n,unsigned panel,float *x) {
+    for(int u=0;u<count;++u,x+=N*n) for(int row=0;row<n;row+=16) {
+        V z[N];
+        normals(stream,t+u,row,panel,z);
+        for(int i=0;i<N;++i) _mm512_storeu_ps(x+i*n+row,z[i]);
+    }
+}
+
+// Right answers of each network on rows 0..n-1 of a test panel, the inputs of az/herd.py's accuracy.
+extern "C" void rnn432_score(const float *w,int nets,unsigned stream,int n,int threads,int *hits) {
+    #pragma omp parallel for num_threads(threads) schedule(static) reduction(+:hits[:nets])
+    for(int row=0;row<n;row+=16*B) {
+        Batch batch;
+        alignas(64) float x[N][16*B];
+        for(int k=0;k<B;++k) {
+            V z[N];
+            normals(stream,0,row+16*k,1,z);
+            for(int i=0;i<N;++i) _mm512_store_ps(x[i]+16*k,z[i]);
+        }
+        batch.inputs(x[0],16*B);
+        for(int net=0;net<nets;++net) {
+            batch.logits(*(const W*)(w+P*net));
+            for(int k=0;k<B;++k) {
+                V top=batch.p[0][k], at=scalar(0);
+                for(int i=1;i<N;++i) { __v16si m=batch.p[i][k]>top; at=where(m,scalar(i),at); top=bigger(top,batch.p[i][k]); }
+                hits[net]+=__builtin_popcount(_mm512_cmpeq_ps_mask(at,batch.label[k]));
+            }
         }
     }
 }
