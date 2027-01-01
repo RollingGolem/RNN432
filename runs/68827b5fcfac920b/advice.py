@@ -3,35 +3,38 @@
 1. Slopes of the three-place calculation (places.py) at 24 noisy copies, and at 23 points along the directions these give. Together they show the DIRECTIONS along which a copy's weights matter.
 2. The calculation at + and - 2 sd along each makes the gap of every last point a quadratic in the copy's DIRECTIONS numbers y. What that misses at the 47 points is smooth and taken out by one quadratic. This response answers any y for little.
 3. Folds and a curvature for every direction (folds.py) are fitted to its answers and slopes, rounded to whole numbers and coded (pack.py).
-4. The level is that of the calculation at the 24 copies, plus the mean step to the fine level (orders.py) at 12 of them, each on other arrival orders, plus the steps to its smallest cells at W."""
+4. The level is that of the calculation at 24 other copies, for the directions know the first ones too well, plus the mean step to the fine level (orders.py) at 8 of them, each on other arrival orders, plus the steps to its smaller cells at W."""
 import sys, numpy as np, torch as th
 import places, orders, folds, pack
-D = places.D; DIRECTIONS, FOLDS, PATTERNS, BYTES, SAMPLES, FAR, BEND = 24, 24, 8, 1728, 768, 3., 2.; BLOCKS = slice(0, 16), slice(16, 26); dd = dict(dtype=th.double, device=D)
+D = places.D; DIRECTIONS, FOLDS, PATTERNS, BYTES, SAMPLES, ALONG, FAR, BEND, REACH = 24, 24, 8, 1728, 768, 16, 3., 2., 4.; BLOCKS = slice(0, 16), slice(16, 26); dd = dict(dtype=th.double, device=D)
 STEP = dict(fold=.02, place=.025, height=2**-15, curve=2**-15, slope=2**-14, level=2**-15, pattern=1 / 63)
 def cloud(n, seed): d = th.randn(n // 2, 432, generator=th.Generator(device=D).manual_seed(seed), device=D); return th.cat([d, -d]).double()
 pad = lambda x: th.nn.functional.pad(x, (16, 0))
 def slopes(W, at_once=4):
-    """Accuracy by sign and its slopes in the recurrent and output weights, by soft gaps, with the curves they came from."""
+    """Accuracy by soft gaps and its slopes in the recurrent and output weights."""
     out = []
     for w in W.split(at_once):
-        with th.enable_grad(): w = w.clone().requires_grad_(); A = places.curves(w); hard, soft = places.read(w, A); g = th.autograd.grad(soft.sum(), w)[0][:, 16:]
-        out.append((hard.detach(), soft.detach().double(), g.double(), A.detach()))
+        with th.enable_grad(): w = w.clone().requires_grad_(); v = places.read(w, places.curves(w))[1]; g = th.autograd.grad(v.sum(), w)[0][:, 16:]
+        out.append((v.detach().double(), g.double()))
     return [th.cat(v) for v in zip(*out)]
 def explore(W, sd):
-    """Copies in units of sd, soft accuracy and slopes there, accuracy by sign and curves at the noisy ones, and the directions, the last being what the others leave of the mean slope."""
+    """Points in units of sd, soft accuracy and slopes there, and the directions along which slopes vary, the last being what the others leave of the mean slope."""
     def span(rows, m, k): U = th.linalg.svd(rows, full_matrices=False)[2][:k]; r = m - U.T @ (U @ m); return th.cat([U, r[None] / r.norm()])
-    e = cloud(24, 0)[:, 16:]; hard, v, g, A = slopes(W + pad(e * sd).float()); g = g * sd; m = g.mean(0); z = FAR * span(g - m, m, DIRECTIONS - 2); _, v2, g2, _ = slopes(W + pad(z * sd).float()); g2 = g2 * sd; return th.cat([e, z]), th.cat([v, v2]), th.cat([g, g2]), hard, A, span(th.cat([(g2 - m) / FAR, (g - m) / 24**.5]), m, DIRECTIONS - 1)
+    e = cloud(24, 0)[:, 16:]; v, g = slopes(W + pad(e * sd).float()); g = g * sd; m = g.mean(0); z = FAR * span(g - m, m, ALONG - 1); v2, g2 = slopes(W + pad(z * sd).float()); g2 = g2 * sd; return th.cat([e, z]), th.cat([v, v2]), th.cat([g, g2]), span(th.cat([(g2 - m) / FAR, (g - m) / 24**.5]), m, DIRECTIONS - 1)
 @th.no_grad()
 def response(W, sd, at, v, g, X, rivals=3):
     """A function that gives accuracy and slopes at any y."""
-    runs = [(w[None], places.curves(w[None])) for w in th.cat([W[None], W + pad(th.cat([X, -X]) * BEND * sd).float()])]; q = len(X); tab = []
+    runs = [(w[None], places.parts(w[None])[1] @ places.curves(w[None])) for w in th.cat([W[None], W + pad(th.cat([X, -X]) * BEND * sd).float()])]; q = len(X); tab = []; sure = 0  # gaps further than REACH sd from zero do not turn
     for i in places.blocks(size=10000):
-        g0, k, sp, w = places.gaps(*runs[0], i); G = th.cat([places.gaps(*r, i)[0] for r in runs[1:]]); g0 = g0[0]; L, H = (G[:q] - G[q:]) / 2 / BEND, (G[:q] + G[q:] - 2 * g0) / BEND**2; j = (g0 / (L.pow(2).sum(0).sqrt() + 1e-9)).scatter(1, k[:, None, None].expand(-1, 1, g0.shape[2]), th.inf).topk(rivals, 1, largest=False).indices; ok = w > 0
+        g0, k, sp, w = places.gaps(*runs[0], i); G = th.cat([places.gaps(*r, i)[0] for r in runs[1:]]); g0 = g0[0]; L, H = (G[:q] - G[q:]) / 2 / BEND, (G[:q] + G[q:] - 2 * g0) / BEND**2; z, j = (g0 / (L.pow(2).sum(0).sqrt() + 1e-9)).scatter(1, k[:, None, None].expand(-1, 1, g0.shape[2]), th.inf).topk(rivals, 1, largest=False); ok = (w > 0) & (abs(z[:, 0]) < REACH); sure = sure + (w * (z[:, 0] >= REACH)).sum().double()
         tab.append((g0.gather(1, j).mT[ok], *(x.gather(2, j[None].expand(q, -1, -1, -1)).permute(1, 3, 2, 0)[ok] for x in (L, H)), w[ok], places.SOFT * sp[0][ok]))
-    g0, L, H, w, width = (th.cat(x) for x in zip(*tab)); LH = th.cat([L, H], 2).flatten(0, 1); del tab
+    g0, L, H, w, width = (th.cat(x) for x in zip(*tab)); LH = th.cat([L, H], 2).flatten(0, 1); del tab, L, H
     def bent(y, part=16):
         out = []
-        for z in y.float().split(part): u = (LH @ th.cat([z, z * z / 2], 1).T).view(*g0.shape, -1) + g0[..., None]; t = u.min(1); e = t.values / width[:, None]; c = th.exp(-e * e / 2) * .3989423 / width[:, None] * w[:, None]; s = sum((c * (t.indices == r)).T @ th.cat([L[:, r], H[:, r]], 1) for r in range(rivals)); out.append((w @ th.special.ndtr(e), s[:, :q] + s[:, q:] * z))
+        for z in y.float().split(part):
+            t = ((LH @ th.cat([z, z * z / 2], 1).T).view(*g0.shape, -1) + g0[..., None]).min(1); e = t.values / width[:, None]; c = th.exp(-e * e / 2) * .3989423 / width[:, None] * w[:, None]; s = 0
+            for r in range(rivals): hit = c * (t.indices == r); i = (hit > 1e-3 * w[:, None]).any(1); s = s + hit[i].T @ LH.view(len(w), rivals, -1)[i, r]
+            out.append((sure + w @ th.special.ndtr(e), s[:, :q] + s[:, q:] * z))
         return [th.cat(x).double() for x in zip(*out)]
     y = at @ X.T; b, s = bent(y); i, j = th.triu_indices(q, q, device=D); n = len(y); half = th.where(i == j, .5, 1.); J = th.zeros(n, 1 + q, 1 + q + len(i), **dd); J[:, 0] = th.cat([y.new_ones(n, 1), y, y[:, i] * y[:, j] * half], 1); J[:, 1:, 1:1 + q] = th.eye(q, **dd); k = th.arange(q, device=D)[:, None]; J[:, 1:, 1 + q:] = y[:, None, j] * (i == k) + y[:, None, i] * ((j == k) & (i != j)); J = J.flatten(0, 1)
     c = th.linalg.solve(J.T @ J + th.diag(th.cat([y.new_full((1 + q,), 1e-6), y.new_full((len(i),), 30.)])), J.T @ th.cat([(v - b)[:, None], g @ X.T - s], 1).flatten()); Q = th.zeros(q, q, **dd); Q[i, j] = c[1 + q:]; Q = Q + Q.T - th.diag(Q.diagonal())
@@ -69,9 +72,13 @@ def shape(F, X, seed=3):
         for i, free in ((0, (1, 2, 3, 4, 5)), (1, (2, 3, 4, 5)), (2, (3, 4, 5)), (4, (3, 5)), (3, (5,))): r[i] = (r[i] / STEP[NAMES[i]]).round() * STEP[NAMES[i]]; r = folds.fitted(r, *t, free, 8)
         if whole(Z, r) <= BYTES: return Z, Qi, snap(r), r[5].item()
         high *= 1.02; Z = ints(Y, high)
+ROUGH = (6, 6, 1); FINER = (8, 8, 1), (6, 6, 4), (6, 6, 3, 1)
 @th.no_grad()
-def lifted(W, sd, e, hard, A):
-    """Steps to the fine level: their mean at twelve of the noisy copies, and the last ones at W."""
-    half = len(e) // 2; pick = [*range(6), *range(half, half + 6)]; rough = [(orders.by_lines(w, 6, orders.ROUGH, k) - orders.by_places(w, 6, A[i], 3, k)).mean().item() for k, i in enumerate(pick) for w in [(W + sd * pad(e[i])).float()]]; last = orders.by_lines(W, 6, orders.DEEP) + orders.by_lines(W, 6, orders.THIRD) - orders.by_lines(W, 6, orders.MAIN) - orders.by_lines(W, 6, orders.ROUGH); return float(np.mean(rough)) + last.mean().item()
-def write(W, sd):
-    at, v, g, hard, A, X = explore(W, sd); F = response(W, sd, at, v, g, X); Z, Q, rest, level = shape(F, X); e = at[:24]; flat = read(coded(Z, Q, rest, level), pad(e)); return coded(Z, Q, rest, level + (hard - flat).mean().item() + lifted(W, sd, e, hard, A))
+def level(W, sd, data):
+    """What the note must be raised by."""
+    d = cloud(24, 9); up, steps = [], []
+    for k, w in enumerate((W + sd * d).float()):
+        A = places.curves(w[None]); up.append(places.read(w[None], A)[0].item())
+        if k % 12 < 4: steps.append((orders.by_lines(w, 6, ROUGH, k) - orders.by_places(w, 6, A[0], 3, k)).mean().item())
+    rough = orders.by_lines(W, 6, ROUGH); return np.mean(up) - read(data, d).mean().item() + np.mean(steps) + sum((orders.by_lines(W, 6, B) - rough).mean().item() for B in FINER)
+def write(W, sd): X = explore(W, sd); Z, Q, rest, c = shape(response(W, sd, *X), X[-1]); return coded(Z, Q, rest, c + level(W, sd, coded(Z, Q, rest, c)))

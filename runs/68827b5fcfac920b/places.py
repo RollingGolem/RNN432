@@ -61,12 +61,12 @@ def curves(W, K=3, part=5e7):
         A = M @ inverse[which]
     return A
 def blocks(K=3, size=40000): return th.arange(len(ways(10, K, POINTS[K][1])[0]), device=D).split(size)
-def gaps(W, A, i, K=3):
-    """At a block of last points the gap of the right answer to all ten, and the spread of the scores."""
-    child, par, table, f0, x, _, w, _, _, second = ways(10, K, POINTS[K][1]); a, R, O = parts(W); s = O @ th.relu((R @ A)[:, par[i]] @ f0[table[i]].mT + a * x[table[i]][:, None]); k = second[child[i] % len(second)]; return s.gather(2, k[None, :, None, None].expand(len(W), -1, 1, s.shape[3])) - s, k, s.std(2), w[table[i]]
+def gaps(W, B, i, K=3):
+    """At a block of last points the gap of the right answer to all ten, and the spread of the scores. B = R A."""
+    child, par, table, f0, x, _, w, _, _, second = ways(10, K, POINTS[K][1]); a, _, O = parts(W); s = O @ th.relu(B[:, par[i]] @ f0[table[i]].mT + a * x[table[i]][:, None]); k = second[child[i] % len(second)]; return s.gather(2, k[None, :, None, None].expand(len(W), -1, 1, s.shape[3])) - s, k, s.std(2), w[table[i]]
 def nearest(g, k): return g.scatter(2, k[None, :, None, None].expand(len(g), -1, 1, g.shape[3]), th.inf).amin(2)
 def read(W, A, K=3):
     """Accuracy, counting a gap by its sign, and by Phi(gap / (SOFT x spread of the scores)), which has slopes."""
-    hard = soft = 0
-    for i in blocks(K, int(1e5 // len(W))): g, k, sd, w = gaps(W, A, i, K); g = nearest(g, k); hard = hard + ((g > 0) * w).sum((1, 2)).double(); soft = soft + (th.special.ndtr(g / (SOFT * sd.detach() + 1e-9)) * w).sum((1, 2))
+    hard = soft = 0; B = parts(W)[1] @ A
+    for i in blocks(K, int(1e5 // len(W))): g, k, sd, w = gaps(W, B, i, K); g = nearest(g, k); hard = hard + ((g > 0) * w).sum((1, 2)).double(); soft = soft + (th.special.ndtr(g / (SOFT * sd.detach() + 1e-9)) * w).sum((1, 2))
     return hard, soft

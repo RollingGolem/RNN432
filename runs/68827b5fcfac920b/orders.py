@@ -92,7 +92,7 @@ def by_places(w, full, A, K, shift=0):
     g, column = group(full, shift, K); RA = (w[16:272].reshape(16, 16) @ A).view(places.KINDS, -1, 16, A.shape[-1])[:, g].gather(3, column[None, :, None].expand(places.KINDS, -1, 16, -1))
     def curve(mine, c, r, U, s, _): f = T(places.functions(9, U[:, :K], [U[:, q] for q in range(K, 9)], s.cpu().numpy())); return th.einsum("poiq,pq->oip", RA[:, mine][s], f)
     curve.B = None; return share(w, full, curve, shift)
-MAIN, DEEP, THIRD, ROUGH = (8, 8, 1), (8, 8, 6), (8, 8, 3, 1), (6, 6, 1)
+MAIN, DEEP, THIRD = (8, 8, 1), (8, 8, 6), (8, 8, 3, 1)
 @th.no_grad()
 def reading(w):
     """Accuracy of one network: four places over all groups, the step to small cells on 5,040 orders, and on 720 one more step for depth and one for the third ratio."""
