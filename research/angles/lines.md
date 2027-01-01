@@ -9,6 +9,8 @@
 [Experiment](../../experiments/gap_lines.py) · [Measurements](../../results/experiments/gap_lines.npz) ·
 [Results](../../results/experiments/gap_lines.txt) · [Standard benchmark](../../results/bench/line_sigma0.002.json)
 
+[Reading next to ties](reading.md) moves one input instead of two, follows every switch exactly and draws lines as often as they tell.
+
 ## What does a correct answer depend on?
 
 Let $M>S>T$ be the largest three of ten independent standard normals. Keep their positions

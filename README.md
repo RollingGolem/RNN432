@@ -35,12 +35,13 @@ In a [held comparison](research/evidence/arc.md) on perturbations of 192 new net
 sampling’s mean squared error at equal arithmetic across 13 budgets. With grids
 ready, weighted points gave 32.0% at equal CPU time across four budgets. Building
 a new grid for each model lost the advantage. The hybrid still samples nine
-inputs. A [calculation that runs none](research/angles/note.md) reads ARC’s example
-at 95.311%, true 95.312%, and errs by .0001 on new networks. From the weights it
-writes a note no longer than they are. The accuracy after any small change of the
-weights then costs 2.4 forward passes. With noise .002 on the recurrent and output
-weights that is as good as sampling 95,248 inputs in the median of 24 new networks,
-with .0005 as good as 4 million. Writing the note costs a 27th of ARC’s training.
+inputs. A [reading](research/angles/reading.md) looks only next to ties of the leading
+inputs, where the errors are, and follows the network from there by algebra. At equal
+arithmetic it has .08 of sampling’s squared error on 68 new networks. It gives ARC’s example
+95.310%, true 95.312%. From such readings comes a [note](research/angles/note.md) no
+longer than the weights. The accuracy after any small change of them then costs 2.4
+forward passes. With noise .002 that is as good as sampling 108,144 inputs in the median
+of 24 new networks, with .0005 as good as 6 million. Writing it costs a 31st of ARC’s training.
 
 ## Recover the measurements
 

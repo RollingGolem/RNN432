@@ -45,7 +45,8 @@ Use CDF coordinates normalized on this truncated interval.
 
 The sweep pays 24,000 for setup, 650 per planned line, used matrix columns, tests,
 crossings, clipping and Gaussian probabilities. It stops and renormalizes completed lines if
-the next line exhausts the cap. That truncation can introduce bias.
+the next line exhausts the cap. That truncation can introduce bias. At 6e9 operations it has .21 of sampling's squared error
+on 68 new networks, [reading next to ties](reading.md) .078. Below 1e8 it is the better one.
 
 ## Spend less on large gaps
 

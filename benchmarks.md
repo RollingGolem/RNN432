@@ -3,7 +3,8 @@
 ## Accuracy
 Ratios below 1 beat independent sampling on mean squared error. Match arithmetic unless a row specifies time. The standard suite uses 32 Gaussian perturbations (σ = 0.002) of six networks and 2²⁴ float64 reference inputs per copy.
 
-- [A note deduced from the weights](research/angles/note.md) answers for 2.4 forward passes with rms error .0017 on ARC’s example, where it is worth 24,805 sampled inputs. On 24 new learners it is worth 95,248 in the median (σ = .002 on the recurrent and output weights). Writing it costs 1.1e8 forward passes and is not counted in that.
+- [Reading next to ties](research/angles/reading.md) scored .078 at 6.8e9 operations on 68 new learners without noise (2³² reference inputs), [refine](research/angles/integration.md) .21. On the standard suite it scores .15 at 4e8 and .20 at 1e8 operations. Below that refine is better, .17 to .31 against .23 to .55.
+- [A note deduced from the weights](research/angles/note.md) answers for 2.4 forward passes with rms error .0015 on ARC’s example, where it is worth 30,310 sampled inputs. On 24 new learners it is worth 108,144 in the median (σ = .002 on all weights). Writing it costs 9.8e7 forward passes and is not counted in that.
 - [Held ARC comparison](research/evidence/arc.md) on perturbations of 192 new learners. The hybrid scored .258 [.246, .270] at equal arithmetic over 13 budgets. With resident grids, [weighted points](research/angles/strata.md) scored .320 [.293, .346] against fresh iid and .392 [.360, .424] against banked iid at equal CPU time. Building a grid for a single query lost. [Exploratory results](results/experiments/strata.txt)
 - [Sweeping the last arrival among the leaders](research/angles/integration.md#a-faster-sweep-over-all-nine-rivals) beat warm float32 sampling at seven of nine budgets on an expanded panel. [Timing and transfer](results/experiments/rival_sweep.txt) use 192 directions per base and two noise levels.
 - [Following straight gaps](research/angles/lines.md) gives [standard ratios](results/bench/line_sigma0.002.json) from .220 to .503 over nine budgets. At 230.4M the ratio is .287.
@@ -89,8 +90,7 @@ In the [extended comparison](results/experiments/tie_controls.txt)
 the family lattice achieves a lower MSE ratio at all eleven budgets, each time spending fewer operations.
 At n = 7, tie projection’s strongest result, the lattice scores 0.323 at 518 million ops.
 Tie projection beats sampling at n = 3–12, 14 and 16. It loses at 2, 13, 15, 17–20 and 24.
-The table below covers the original nine budgets.
-[**Tie projection**](research/angles/tie.md) integrates over the runner-up exactly with lattice-based outer integration.
+The table covers the original nine budgets. [**Tie projection**](research/angles/tie.md) integrates over the runner-up exactly with lattice-based outer integration.
 
 | Grid n | Million ops | RMSE | Sampling RMSE | MSE ratio | 95% interval |
 |---:|---:|---:|---:|---:|---:|

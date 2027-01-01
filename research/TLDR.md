@@ -136,12 +136,12 @@ a grid for one use lost the advantage.
 Weighted hits are sampling. The hybrid deduces one conditional probability
 for late arrivals but samples histories for the other nine inputs.
 
-**Without running an input.** Group the inputs by arrival order and how many are above zero. In a group most switches of the network are settled, and its
-scores follow from a [formula that keeps the undecided ones](angles/note.md#what-must-the-calculation-carry). The weights alone then give the accuracy of 34 new
-networks with an error of .0001, and the error falls as the formula is read at more points. No number is fitted to a true accuracy.
-From that comes a [note no longer than the weights](angles/note.md). It answers for any small change of them in 2.4 forward passes. With noise .002 on the
-recurrent and output weights that is as good as sampling 95,248 inputs in the median of 24 new networks, 24,805 on ARC’s example and 8,759 on the weakest of 40,
-with noise .0005 as good as 4 million. ARC’s matching sampling principle asks for this at any budget. Writing a note costs a 27th of ARC’s full training run.
+**Only next to ties.** A network errs where two of its three leading inputs are close. [A reading](angles/reading.md) draws such ties instead of inputs and follows
+the network away from each by algebra, from one flip of a switch to the next. For the same arithmetic it has .078 of the squared error of independent samples on 68 new
+networks. No number is fitted to a true accuracy. The network still runs at every tie, and none of the 3.7 bends of a line can be spared, so nothing shorter explains it yet.
+From such readings comes a [note no longer than the weights](angles/note.md). It answers for any small change of all 432 in 2.4 forward passes. With noise .002
+that is as good as sampling 108,144 inputs in the median of 24 new networks, 30,310 on ARC’s example and 3,909 on the weakest of 40, with noise .0005 as good as
+6 million. ARC’s matching sampling principle asks for this at any budget. Writing a note costs a 31st of ARC’s full training run.
 
 [Why does integration help?](findings/variance.md) Averaging one input removes
 almost the same absolute variance before and after training. The part arising

@@ -1,4 +1,4 @@
-"""A note of at most 1,728 bytes on a network W that gives the accuracy of W + d for any small change d of its 432 weights in 2.5 forward passes, written in 3 s.
+"""A note of at most 1,728 bytes on a network W that gives the accuracy of W + d for any small change d of its 432 weights in 2.5 forward passes, written in 1.4 s.
 
 It comes from the weights alone and nothing is fitted to a truth. What it says and how well it holds is in research/angles/note.md.
 python -m az.note NAME writes one for ARC's network NAME and grades it at four noise levels.

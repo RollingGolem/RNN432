@@ -1,7 +1,7 @@
-"""Accuracy of a second-argmax network from its weights alone, in 0.01 s on a GPU. Nothing is fitted to a truth.
+"""Accuracy of a second-argmax network from its weights alone, in 0.02 s on a GPU. Nothing is fitted to a truth.
 
 Such a network errs where two of the three largest inputs are close. How far apart they must be before it sees which one is larger is its blind gap, and the chance
-to fall into one is the error. What it means is in research/angles/note.md.
+to fall into one is the error. What it means is in research/angles/reading.md.
 
 1. TIES. Every input has a closest leading tie, first with second or second with third, whichever gap is smaller. Ties are drawn as often as they occur, times how
    much a line through them tells.
