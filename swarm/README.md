@@ -46,15 +46,34 @@ If the shared interpreter is missing, install once with uv. Choose `cpu` in plac
 ```sh
 uv venv --python 3.12 "${SCIENCE%/bin/python}"
 uv pip install --python "$SCIENCE" --torch-backend cu128 numpy==2.5.5 scipy==1.18.1 torch==2.11.0
+uv pip install --python "$SCIENCE" --no-deps cupy-cuda12x==14.3.0  # for a GPU
 ```
-
-Runs that grow networks on the GPU also need `cupy-cuda12x==14.3.0`.
 
 Workers use `export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=''`.
 For the one GPU allocation, leave CUDA visible and use `flock -n "$RNN432_DB.gpu" "$SCIENCE" ...`.
 A busy lock means defer GPU work. Git worktrees share the database, interpreter and pinned commits.
 Avoid network filesystems. An empty ledger imports the [reviewed snapshot](seed.jsonl).
 Clones then have independent histories. All workers must share the conductor’s Git common directory.
+
+## Fast paths
+
+Plain torch loops run these networks at 1 to 3% of what the hardware can do. Start from the library, on one RTX 5080 and a Ryzen 9950X3D.
+
+| Need | Call | Speed |
+|---|---|---|
+| True accuracy of networks | `az.herd.accuracy(W, n, seed)` | 5.5e9 forward passes a second |
+| The same without a GPU, equal inputs | `az.learner.accuracy(W, n, seed)` | 5e7 a thread, 8e8 on all 32 |
+| Train networks | `az.herd.advance`, `live` | 1.4e6 updates a second from 168 networks up. Ten to twenty with `share=8`, 6e5 to 8e5 |
+| Accuracy from the weights | `az.reading.reading(w)`, or its parts `curves`, `read`, `slopes`, `by_lines` | .08 s, 2.3 s more in a new process |
+| A note and its worth | `az.note.write(W, sd)`, `grade` | .6 s and .8 s, 4 s more in a new process |
+| Work in forward passes | `az.reading.counted(f, ...)` | Torch’s counters miss compiled kernels |
+
+* **Import these, do not copy them from a run.** Frozen runs keep their own slow code. To vary the calculation change its tables, the kernels take any.
+* **Before a run of more than a minute** compare its multiply-adds with the hardware, 3e13 a second on the GPU and 2e12 on the CPU. Below 5% the time goes to memory,
+  launches or Python. One kernel that does all steps at a point fixes that.
+* **Kernels.** A GPU processor issues 3.9 multiply-adds a clock but .45 loads, whether of one float or two. Use every loaded number several times. Double precision is
+  faster on the CPU.
+* **One GPU job at a time.** Put several questions in one script, so that they share one start.
 
 ## Ledger
 

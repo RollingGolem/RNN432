@@ -9,4 +9,5 @@ Start in the RNN432 checkout. The [research protocol](swarm/README.md) defines t
 
 Workers use separate Git worktrees. Append live plans, observations, negatives and corrections through
 `python -m az.swarm`. Only the conductor integrates verified findings into shared files.
+Before you sample, train or calculate anything, see the [fast paths](swarm/README.md#fast-paths).
 For ordinary library changes run `"$SCIENCE" -m az.check` using the protocol environment. For the ledger run `python -m swarm.check`.

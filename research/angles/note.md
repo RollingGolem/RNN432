@@ -9,6 +9,7 @@
 **Status:** active
 
 [Output](../../runs/49bd54fe54eb23f4/result.txt) · [Plan](../../runs/49bd54fe54eb23f4/plan.txt) · Calculation, [all groups](../../runs/49bd54fe54eb23f4/places.py) and [fine](../../runs/49bd54fe54eb23f4/orders.py) · [Note](../../runs/49bd54fe54eb23f4/advice.py) · [Replay](../../runs/49bd54fe54eb23f4/run.sh)
+The same numbers 50 times faster: [calculation](../../az/reading.py) · [note](../../az/note.py)
 Earlier notes: [for 21 times the work](../../runs/0b1132909459b528/result.txt) · [kept in training](../../runs/8f514a5b0de170d1/result.txt) · [the first](../../runs/d7583415b3a6bbb9/result.txt)
 
 ARC [asks for advice](../prior-work.md) about a network that is deduced from its weights, takes no more room than they do, can be built alongside training and lets

@@ -62,7 +62,8 @@ The [size comparison](research/findings/sizes.md) covers all five seeds at 10, 3
   card.
 - `research/` holds the account: `research/README.md` indexes the findings, one topic per file, each fact linked to
   its raw output.
-- `az/` is the model's library: weights, batched forward pass, traces, the rare-event yardstick. `python -m az.check`
+- `az/` is the model's library: weights, sampling, training, the [calculation from the weights](az/reading.py), the
+  [note](az/note.py) and the rare-event yardstick, with [what runs fast](swarm/README.md#fast-paths). `python -m az.check`
   runs its gate.
 - `experiments/` holds one script per measurement, each opening with the question it answers; `results/` holds their
   committed outputs, which every number on the site is read from.
