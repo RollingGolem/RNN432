@@ -21,7 +21,7 @@ import cupy as cp  # after torch, which loads the CUDA libraries CuPy needs
 from scipy.stats import qmc
 
 D, F64 = "cuda", dict(dtype=th.float64, device="cuda")
-LINES, STEP = 2**20, 0.01  # lines of a reading, and half the width of the smooth step that slopes see, as a share of the length of the scores
+LINES, STEP = 2**20, 0.007  # lines of a reading, and half the width of the smooth step that slopes see, as a share of the length of the scores
 WORK = th.zeros(1, dtype=th.int64, device=D)  # multiply-adds so far, the kernel counts as it runs
 Phi, density = th.special.ndtr, lambda y: th.exp(-y * y / 2) / math.sqrt(2 * math.pi)
 
