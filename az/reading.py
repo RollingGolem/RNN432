@@ -3,7 +3,8 @@
 Such a network errs where two of the three largest inputs are close. How far apart they must be before it sees which one is larger is its blind gap, and the chance
 to fall into one is the error. What it means is in research/angles/note.md.
 
-1. TIES. Every input has a closest leading tie, first with second or second with third, whichever gap is smaller. Ties are drawn from the law of ties.
+1. TIES. Every input has a closest leading tie, first with second or second with third, whichever gap is smaller. Ties are drawn as often as they occur, times how
+   much a line through them tells.
 2. LINES. From a tie the later of the two inputs moves down and up, as far as the tie stays the closest. The kernel (reading.cu) follows the network along this line
    by algebra, from one flip of a switch to the next, and adds up where it names the wrong place.
 3. SLOPES in all weights come from where the lead of the right answer changes sign.
@@ -20,7 +21,7 @@ import cupy as cp  # after torch, which loads the CUDA libraries CuPy needs
 from scipy.stats import qmc
 
 D, F64 = "cuda", dict(dtype=th.float64, device="cuda")
-LINES, STEP = 2**20, 0.015  # lines of a reading, and half the width of the smooth step that slopes see, as a share of the length of the scores
+LINES, STEP = 2**20, 0.01  # lines of a reading, and half the width of the smooth step that slopes see, as a share of the length of the scores
 WORK = th.zeros(1, dtype=th.int64, device=D)  # multiply-adds so far, the kernel counts as it runs
 Phi, density = th.special.ndtr, lambda y: th.exp(-y * y / 2) / math.sqrt(2 * math.pi)
 
@@ -55,51 +56,50 @@ def sobol(n, d, seed):
 
 @lru_cache(4)
 def ties(lines, sets=1, salt=0):
-    """Sets of lines through ties, runs of one Sobol sequence. A case is the places a < b of the tied inputs and the place c of the first if it is above them, else -1.
-
-    Cases come as often as they tie, times b, for late ones are cheap. The other inputs are as likely anywhere below the tie, and the first anywhere above."""
-    case = np.array([(b, c, a) for b in range(1, 10) for c in range(-1, 10) for a in range(b) if c not in (a, b)])
-    above, y = (case[:, 1] >= 0).astype(int), th.linspace(-7, 7, 2**17 + 1, **F64)
-    law = [th.cat([th.zeros(1, **F64), th.cumulative_trapezoid(density(y) ** 2 * Phi(y) ** (8 - k) * Phi(-y) ** k, y)]) for k in (0, 1)]  # of the height of a tie
-    total = th.stack([x[-1] for x in law])
-    share = total.cpu().numpy()[above] * (case[:, 0] + 1)
+    """Sets of lines through ties, runs of one Sobol sequence. A case is a tie of the second with the first (k = 0) or the third at places a < b, the place c of the
+    other leader and d of the fourth. How much a line tells for its work was learned from the spread of lines on other networks. Any law converges to the same accuracy."""
+    case = th.as_tensor([(k, b, c, a, d) for k in (0, 1) for b in range(1, 10) for c in range(10) for a in range(b) for d in range(10) if len({a, b, c, d}) == 4], device=D)
+    k, b, c = case[:, :3].unbind(1)
+    tells = lambda y: th.exp(0.65 * y) + th.exp(0.93 - 4.39 * y)
+    y = th.linspace(-7, 7, 2**17 + 1, **F64)
+    law = th.stack([th.cat([th.zeros(1, **F64), th.cumulative_trapezoid(tells(y) * density(y) ** 2 * f, y)]) for f in (Phi(y) ** 8 / 56, Phi(y) ** 7 * Phi(-y) / 7)])  # of the height of a tie
+    often = th.as_tensor((1, 1.4, 2), **F64)[k * (1 + (c > b))] / (11.5 - b)
+    share = law[k, -1] * often
     u = sobol(lines * sets, 10, salt).view(sets, lines, 10)
     u = u.gather(1, u[:, :, :1].argsort(1).expand(-1, -1, 10)).flatten(0, 1)  # neighbours do the same work
-    i = th.searchsorted(th.as_tensor(share.cumsum() / share.sum(), device=D), u[:, 0].contiguous()).clamp(max=len(case) - 1)
-    b, c, a = th.as_tensor(case, device=D)[i].unbind(1)
-    k = (c >= 0).long()
-    at = th.stack([(th.searchsorted(x, v * x[-1]).clamp(1, len(y) - 1)) for x, v in zip(law, u[:, 1].expand(2, -1).contiguous())]).gather(0, k[None])[0]
-    low, high = (th.stack(law)[k, at - j] for j in (1, 0))
-    y = y[at - 1] + (u[:, 1] * total[k] - low) / (high - low) * (y[1] - y[0])
-    place = th.arange(10, device=D).expand(len(u), -1)
-    rest = place[(place != a[:, None]) & (place != b[:, None])].view(-1, 8)
-    first = rest == c[:, None]
-    x = th.special.ndtri(th.where(first, 1 - Phi(-y)[:, None] * u[:, 2:], Phi(y)[:, None] * u[:, 2:]))
-    m, f = x.masked_fill(~first, -math.inf).amax(1), x.masked_fill(first, -math.inf).amax(1)  # the first, and the largest below the tie
-    down, up = th.where(k > 0, th.minimum(m - y, y - f), (y - f) / 2), th.where(k > 0, (m - y) / 2, y - f)
-    weight = total[k] / density(y) / (lines * th.as_tensor(share / share.sum(), device=D)[i])
+    i = th.searchsorted(share.cumsum(0) / share.sum(), u[:, 0].contiguous()).clamp(max=len(case) - 1)
+    k, b, c, a, d = case[i].unbind(1)
+    at = th.stack([th.searchsorted(x, v * x[-1]).clamp(1, len(y) - 1) for x, v in zip(law, u[:, 1].expand(2, -1).contiguous())]).gather(0, k[None])[0]
+    low, high = (law[k, at - j] for j in (1, 0))
+    y = y[at - 1] + (u[:, 1] * law[k, -1] - low) / (high - low) * (y[1] - y[0])
+    near = u[:, 2] ** (1 / 1.3)  # the chance that the other leader is closer to the tie
+    t = th.where(k > 0, -th.special.ndtri(Phi(-y) * (1 - near)), th.special.ndtri(Phi(y) * (1 - near) ** 0.125))
+    under = Phi(th.minimum(t, y)) * u[:, 3] ** (1 / 7)  # the chance to be below the fourth
+    f, leaders = th.special.ndtri(under), th.stack([a, b, c, d], 1)
+    rest = th.ones(len(u), 10, dtype=th.bool, device=D).scatter_(1, leaders, False).nonzero()[:, 1].view(-1, 6)
+    down, up = th.where(k > 0, th.minimum(t - y, y - f), (y - t) / 2), (t - y).abs() / (1 + k)
+    weight = share.sum() / (lines * often[i] * tells(y) * 1.3 * near**0.3 * density(y))
     out = th.empty(len(u), 16, device=D)
-    out[:, :10] = th.empty(len(u), 10, **F64).scatter_(1, rest, x).scatter_(1, a[:, None], y[:, None]).scatter_(1, b[:, None], y[:, None])
+    out[:, :10] = th.empty(len(u), 10, **F64).scatter_(1, leaders, th.stack([y, y, t, f], 1)).scatter_(1, rest, th.special.ndtri(under[:, None] * u[:, 4:]))
     out[:, 10:14] = th.stack([down, up, Phi(y + up) - Phi(y - down), weight], 1)
     out.view(th.int32)[:, 14:] = th.stack([b, th.where(k > 0, a | b << 8, b | a << 8)], 1)  # the right answer is the place of the second
     return out.view(sets, lines, 16)
 
 
-def follow(W, lines, which=None, slopes=False, bends=999):
-    """Accuracy of networks (networks, 432) on a set of lines, each on its own if which says so, and its slopes in all weights. After a number of bends a side the
-    verdict stands."""
+def follow(W, lines, which=None, slopes=False):
+    """Accuracy of networks (networks, 432) on a set of lines, each on its own if which says so, and its slopes in all weights."""
     W, n, pointer = W.detach().float().reshape(-1, 432).contiguous(), lines.shape[1], lambda t: np.uint64(0 if t is None else t.data_ptr())
     wrong, g = th.zeros(len(W), dtype=th.int64, device=D), th.zeros(len(W), 432, dtype=th.int64, device=D) if slopes else None
     which = None if which is None else th.as_tensor(which, dtype=th.int32, device=D).contiguous()
-    for part in th.arange(len(W)).split(max(1, 2**25 // n)):  # no launch takes long
+    for part in th.arange(len(W)).split(min(max(1, 2**25 // n), 65535)):  # no launch takes long
         mine = [None if x is None else x[part[0]:] for x in (W, which, wrong, g)]
-        kernel(f"follow<{str(slopes).lower()}>")((-(-n // 4096), len(part)), (128,), (*map(pointer, (*mine[:2], lines)), np.int32(n), np.int32(bends), np.float32(STEP), *map(pointer, (*mine[2:], WORK))))
+        kernel(f"follow<{str(slopes).lower()}>")((-(-n // 4096), len(part)), (128,), (*map(pointer, (*mine[:2], lines)), np.int32(n), np.float32(STEP), *map(pointer, (*mine[2:], WORK))))
     return 1 - wrong.double() / 2**52, g.double() / 2**40 if slopes else None
 
 
-def reading(W, lines=LINES, salt=0, bends=999):
+def reading(W, lines=LINES, salt=0):
     """Accuracy of networks (networks, 432). Ever more lines converge, another salt changes them all."""
-    return follow(W, ties(lines, 1, salt), bends=bends)[0]
+    return follow(W, ties(lines, 1, salt))[0]
 
 
 if __name__ == "__main__":

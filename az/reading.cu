@@ -5,7 +5,7 @@ typedef unsigned int u32; typedef long long i64; typedef unsigned long long u64;
 struct Net{ float a[16],r[16][16],o[10][16]; };
 struct Line{ float x[10],reach[2],mass,weight; int place,right; };  // how far the window reaches down and up, its mass, and the right answers there, one byte each
 template<bool SLOPES>
-__global__ void follow(const Net*nets,const int*which,const Line*lines,int n,int bends,float step,u64*wrong,u64*slopes,u64*work){
+__global__ void follow(const Net*nets,const int*which,const Line*lines,int n,float step,u64*wrong,u64*slopes,u64*work){
   __shared__ Net w; const int q=threadIdx.x,me=blockIdx.y; for(int i=q;i<432;i+=128) ((float*)&w)[i]=((const float*)(nets+me))[i]; __syncthreads();
   lines+= which?(size_t)which[me]*n:0; float G[SLOPES?432:1]={}; i64 c=0,sum=0;
   for(int p=blockIdx.x*128+q;p<n;p+=gridDim.x*128){ const Line L=lines[p]; const int B=L.place; float z0[10][16],v0[10][16],s0[10],e0[10],wide=0,good=0; u32 on0[10];
@@ -24,12 +24,12 @@ __global__ void follow(const Net*nets,const int*which,const Line*lines,int n,int
         float l[16],h[16]; UN for(int i=0;i<16;++i){ const bool o=on[9]>>i&1; h[i]= o?a*z[9][i]+b*v[9][i]:0.f; l[i]= o?w.o[r][i]-w.o[k][i]:0.f; G[272+16*r+i]+=h[i]; G[272+16*k+i]-=h[i]; } c+=32;
         for(int t=9;;--t){ const float x= t==B?(side?a*spot(at)+b:a*spot(at)-b):a*L.x[t]; UN for(int i=0;i<16;++i) G[i]+=l[i]*x; c+=17; if(!t) break; const bool moves=t>B; const u32 m= moves?on[t-1]:on0[t-1];
           UN for(int j=0;j<16;++j) h[j]= m>>j&1?(moves?a*z[t-1][j]+b*v[t-1][j]:a*z0[t-1][j]):0.f; float y[16]; UN for(int j=0;j<16;++j) y[j]=0; UN for(int i=0;i<16;++i) UN for(int j=0;j<16;++j){ G[16+16*i+j]+=l[i]*h[j]; y[j]+=w.r[i][j]*l[i]; } UN for(int j=0;j<16;++j) l[j]= m>>j&1?y[j]:0.f; c+= moves?544:528; } };
-      for(int met=0;;++met){ float d=end-at; int ft=-1,fi=0; for(int t=B;t<10;++t) UN for(int i=0;i<16;++i) if(on[t]>>i&1?v[t][i]<0:v[t][i]>0){ const float x=fmaxf(-z[t][i]/v[t][i],0.f); ++c; if(x<d){ d=x; ft=t; fi=i; } }  // the piece from at to the next flip
+      for(;;){ float d=end-at; int ft=-1,fi=0; for(int t=B;t<10;++t) UN for(int i=0;i<16;++i) if(on[t]>>i&1?v[t][i]<0:v[t][i]>0){ const float x=fmaxf(-z[t][i]/v[t][i],0.f); ++c; if(x<d){ d=x; ft=t; fi=i; } }  // the piece from at to the next flip
         float from=0,to=d; bool lost=false,near=true,all=true; UN for(int k=0;k<10;++k) if(k!=r){ const float m=s[r]-s[k],g=e[r]-e[k],m1=m+g*d; if(m<=0&&m1<=0) lost|= m<0||m1<0||k<r; else if(m<0||m1<0){ const float x=-m/g; ++c; if(g>0) from=fmaxf(from,x); else to=fminf(to,x); } near&= !(m<-wide&&m1<-wide); all&= m>wide&&m1>wide; } c+=9;
         if(lost||to<=from) close(at); else{ if(from>0){ close(at); open=at+from; } else if(open<0) open=at; if(to<d) close(at+to); }
         if(SLOPES && near && !all){ int k=-1; UN for(int j=0;j<10;++j) if(j!=r && (k<0||s[j]>s[k]||s[j]==s[k]&&e[j]>e[k])) k=j;
           for(float x=0;;){ float next=d; int j1=-1; UN for(int j=0;j<10;++j) if(j!=r && e[j]>e[k]){ const float a=(s[k]-s[j])/(e[j]-e[k]); ++c; if(a>x&&a<next){ next=a; j1=j; } } turn(x,next,k); if(j1<0) break; x=next; k=j1; } }
-        if(ft<0||met==bends){ close(end); break; }  // with no more bends to follow the verdict stands
+        if(ft<0){ close(end); break; }
         at+=d; for(int t=B;t<10;++t) UN for(int i=0;i<16;++i) z[t][i]+=d*v[t][i]; UN for(int k=0;k<10;++k) s[k]+=d*e[k]; c+=16*(10-B)+10; z[ft][fi]=0; on[ft]^=1u<<fi; lean(ft,v,on,e); } }
     sum+=(i64)((double)(L.weight*(L.mass-good))*(1ll<<52)); ++c; }
   auto add=[&](i64 x,u64*to){ UN for(int i=16;i;i>>=1) x+=__shfl_xor_sync(~0u,x,i); if(!(q&31)) atomicAdd(to,(u64)x); }; add(sum,wrong+me); add(c,work);
