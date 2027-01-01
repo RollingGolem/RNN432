@@ -1,0 +1,231 @@
+Raw output of the study gain-read, the test of tie-lines (runs/b5df477574934fff) on other networks. run.sh replays it, plan.txt is what was registered.
+Machine: one RTX 5080, torch 2.11.0, numpy 2.5.5, scipy 1.18.1, CuPy 14.3.0. No network, note or arm was dropped. No interim look at outcomes. 17 minutes, growing included.
+
+
+## REGISTERED, scored once. Ledger event 3123, code frozen at a412fa91, starts 8000000 to 8000023 and 8100000 to 8100009
+
+HELD   1. PRIMARY. One reading beats as much sampling fivefold on new networks
+         squared error 0.088 [0.038, 0.151] of that of independent samples, rms^2 x passes / mean p (1 - p) 0.090. rms error 0.000062, mean -0.000013, worst 0.000169, for 2.33e+06 passes in the median. All four salts 0.094. The registered reading 1.37, rms 0.000072 for 2.78e+07 passes. predicted at most .2
+HELD   2. And on networks trained a million steps
+         squared error 0.051 [0.016, 0.095] of that of independent samples, rms^2 x passes / mean p (1 - p) 0.053. rms error 0.000039, mean -0.000014, worst 0.000096, for 2.43e+06 passes in the median. All four salts 0.077. The registered reading 0.44, rms 0.000037 for 2.17e+07 passes. predicted at most .2
+HELD   3. It converges, and beats sampling at every size
+         lines 2^16, 2^18, 2^20, 2^22, four salts: rms error 0.000314, 0.000145, 0.000064, 0.000024 on the 24, 0.000206, 0.000103, 0.000047, 0.000015 on the ten, 0.000295, 0.000092, 0.000051, 0.000017 on ARC's six. Over sampling on the 34 0.135, 0.115, 0.090, 0.048, for 1.53e+05, 5.94e+05, 2.36e+06, 9.42e+06 passes. predicted falling at every step, at most .00008 at 2^20 and .00004 at 2^22, and at most .25 of sampling at every size
+HELD   4. Copy by copy
+         64 new copies of each of ARC's six, noise .002 on all weights, one reading each: squared error 0.079 of sampling's. rms error example 0.000043 (0.07), s0 0.000070 (0.06), s1 0.000099 (0.12), s2 0.000040 (0.06), s3 0.000054 (0.08), s4 0.000076 (0.07). predicted at most .25, and .0001 on the example
+HELD   5. It beats the best earlier estimator for the same work
+         refine with four layouts on the 34: squared error 0.206 of sampling's for 2.08e+06 passes, 0.220 if its products with zeros count like the reading's, rms 0.000095. The reading with four salts 0.090, rms 0.000060. predicted at most .7 of refine's
+FAILED 6. A line bends three to four times, and every bend is needed
+         3.64 bends a line on the 34, rms error 0.000056. At most 1, 2, 4, 8 bends a side, 1.43, 2.30, 3.10, 3.51 a line: 0.04566, 0.02120, 0.00637, 0.00127. Without the bends that tell least 3.39, 3.23, 2.96, 2.44, 1.90, 1.30, 0.77, 0.40 a line: 0.000086, 0.000198, 0.000643, 0.002732, 0.006380, 0.012932, 0.022803, 0.035477. predicted 3 to 4 bends, at least .0005, .002 and .008 with eight, four and two a side, and at least four times the error wherever a tenth of the bends is gone
+HELD   7. What a note takes
+         40 notes: written for 8.21e+07 to 1.19e+08 forward passes, median 9.81e+07, 1606 to 1723 bytes, an answer 2.34 to 2.50 passes. Registered notes 1.13e+08 in the median, at most 1.42e+08, and 2.39 passes. predicted at most 1.5e8, 1,728 and 2.5, and in the median no dearer than the registered notes
+HELD   8. Noise on all 432 weights, 24 new
+         worth in the median 6,350,128, 1,009,181, 108,144, 9,928 inputs at .0005, .001, .002 and .004, lowest 1,658,839, 221,313, 31,010, 3,519. Registered notes 4,357,245, 859,424, 104,780, 8,745. On the 416 weights 6,594,353, 993,833, 106,895, 10,007. predicted at least 3,000,000, 600,000, 70,000, 6,500
+HELD   9. Noise on all 432 weights, 10 new, a million steps
+         worth in the median 1,222,588, 201,367, 24,779, 3,490 inputs at .0005, .001, .002 and .004, lowest 44,033, 15,462, 3,909, 762. Registered notes 1,082,719, 157,396, 23,787, 3,381. On the 416 weights 1,234,269, 204,160, 24,803, 3,496. predicted at least 250,000, 55,000, 10,000, 1,800
+HELD   10. Nothing the registered notes did gets worse
+         squared error over the registered notes', same copies, median over 34 new networks: noise on all 432 0.90, 0.86, 0.90, 0.93, on the 416 0.87, 0.90, 0.93, 0.95, rank one 0.78, one unit's inputs 0.66, one unit's outputs 0.97, answers only 0.08, a twentieth of the weights 0.84, rounding 0.96, gain 0.01. Lower on 22, 29, 31, 26, 21, 30, 29, 22, 30, 33, 18, 34, 31, 19, 34 of 34. predicted below 1 in each
+HELD   11. The 16 input weights
+         squared error over the registered notes', which ignore them, median over 34: noise on them 0.096, one of them 0.105. Correlation of answers and truth 0.987 and 0.985 in the median, 0.933 and 0.908 at the lowest, at least .8 on 34 and 34. With noise on them a note is worth 22,601,314 inputs on the 24 and 7,916,603 on the ten. Copies change by 0.00037 and 0.00038 rms. A gain of all 16 changes the truth by 7.2e-07 and an answer by 1.5e-10 at most. predicted at most .3, at least .95 in the median and .8 on 32 of 34, worth 8,000,000 and 3,000,000, and 1e-6
+FAILED 12. Fragile networks
+         the three of the ten that lose most at .002, then ARC's s0 to s4, squared error over the registered notes': 1.25, 1.08, 1.08, 0.98, 0.88, 0.48, 1.15, 0.70 | 0.90, 0.98, 1.02, 0.75, 1.03, 0.53, 0.79, 0.69 | 0.99, 0.82, 0.97, 1.02, 1.07, 0.87, 0.86, 0.90 | 1.08, 1.03, 1.05, 0.93, 0.98, 0.88, 1.02, 1.00 at the four levels. Worth of s0 to s4 at .002 12,559, 10,376, 35,367, 52,702, 14,813, registered notes 12,866, 11,106, 30,610, 45,148, 13,292. predicted a median below 1 at each level, none above 1.25, at .0005 none above 1.6
+HELD   13. The count, product by product
+         kernel and plain Python 502,491 502,491, 1,032,422 1,032,422, 380,362 380,362, 843,242 843,242. The fit and a build that counts itself 960,337,854 960,163,008, 960,337,854 960,163,008. predicted equal, and within .1%
+
+11 of 13 predictions held. SUPPORTED
+
+A note's answer for no change, rms error by panel 0.00006, 0.00007, 0.00009, registered notes 0.00007, 0.00014, 0.00022
+ARC's example: worth on all 432 2,540,851, 355,430, 30,310, 2,626, registered note 1,772,060, 211,631, 22,400, 2,536
+
+24 new: medians over networks, new | registered note
+  noise 0.0005 on all 432    copies lose 0.0011, rms error 0.00013 [0.00009, 0.00028] | 0.00015, r 0.9985 | 0.9982, worth 6,350,128 | 4,357,245, squared error over registered 0.836 [0.240, 2.404]
+  noise 0.001 on all 432     copies lose 0.0046, rms error 0.00032 [0.00017, 0.00068] | 0.00033, r 0.9977 | 0.9976, worth 1,009,181 | 859,424, squared error over registered 0.853 [0.522, 1.215]
+  noise 0.002 on all 432     copies lose 0.0167, rms error 0.00095 [0.00057, 0.00201] | 0.00099, r 0.9955 | 0.9953, worth 108,144 | 104,780, squared error over registered 0.907 [0.840, 1.115]
+  noise 0.004 on all 432     copies lose 0.0576, rms error 0.00356 [0.00200, 0.00720] | 0.00387, r 0.9893 | 0.9891, worth 9,928 | 8,745, squared error over registered 0.932 [0.700, 1.057]
+  noise 0.0005 on 416        copies lose 0.0011, rms error 0.00013 [0.00008, 0.00028] | 0.00015, r 0.9985 | 0.9984, worth 6,594,353 | 4,636,275, squared error over registered 0.837 [0.177, 2.075]
+  noise 0.001 on 416         copies lose 0.0046, rms error 0.00032 [0.00016, 0.00067] | 0.00033, r 0.9977 | 0.9977, worth 993,833 | 841,197, squared error over registered 0.910 [0.437, 1.120]
+  noise 0.002 on 416         copies lose 0.0166, rms error 0.00096 [0.00056, 0.00202] | 0.00096, r 0.9955 | 0.9954, worth 106,895 | 108,508, squared error over registered 0.950 [0.852, 1.118]
+  noise 0.004 on 416         copies lose 0.0575, rms error 0.00355 [0.00199, 0.00721] | 0.00378, r 0.9893 | 0.9892, worth 10,007 | 8,811, squared error over registered 0.956 [0.739, 1.072]
+  rank one                   copies lose 0.0063, rms error 0.00059 [0.00029, 0.00129] | 0.00069, r 0.9971 | 0.9967, worth 272,149 | 153,318, squared error over registered 0.782 [0.336, 1.348]
+  one unit's inputs          copies lose 0.0041, rms error 0.00052 [0.00029, 0.00103] | 0.00068, r 0.9973 | 0.9959, worth 311,032 | 188,400, squared error over registered 0.643 [0.434, 0.853]
+  one unit's outputs         copies lose 0.0046, rms error 0.00048 [0.00025, 0.00107] | 0.00049, r 0.9972 | 0.9973, worth 381,115 | 495,965, squared error over registered 0.971 [0.709, 1.989]
+  answers only               copies lose 0.0002, rms error 0.00018 [0.00007, 0.00043] | 0.00056, r 0.9874 | 0.9878, worth 3,150,243 | 292,333, squared error over registered 0.078 [0.033, 0.302]
+  a twentieth of the weights copies lose 0.0046, rms error 0.00035 [0.00019, 0.00070] | 0.00043, r 0.9976 | 0.9972, worth 795,361 | 549,596, squared error over registered 0.839 [0.612, 1.245]
+  rounding                   copies lose 0.0046, rms error 0.00031 [0.00014, 0.00077] | 0.00034, r 0.9977 | 0.9976, worth 968,357 | 853,909, squared error over registered 0.984 [0.337, 2.478]
+  gain                       copies lose 0.0019, rms error 0.00006 [0.00001, 0.00016] | 0.00050, r 1.0000 | 1.0000, worth 35,803,701 | 442,950, squared error over registered 0.015 [0.001, 0.324]
+  input weights, noise       copies lose 0.0001, rms error 0.00007 [0.00003, 0.00013] | 0.00028, r 0.9925 | 0.0000, worth 22,601,314 | 1,371,908, squared error over registered 0.072 [0.007, 0.659]
+  one input weight           copies lose 0.0001, rms error 0.00007 [0.00003, 0.00013] | 0.00029, r 0.9901 | 0.0000, worth 18,994,732 | 1,378,554, squared error over registered 0.070 [0.005, 0.565]
+  input weights, gain        copies lose 0.0000, rms error 0.00003 [0.00000, 0.00017] | 0.00005, r 0.0000 | 0.0000, worth 91,742,717 | 45,115,754, squared error over registered 0.565 [0.000, 204.890]
+
+10 new, a million steps: medians over networks, new | registered note
+  noise 0.0005 on all 432    copies lose 0.0031, rms error 0.00022 [0.00014, 0.00178] | 0.00023, r 0.9941 | 0.9933, worth 1,222,588 | 1,082,719, squared error over registered 1.010 [0.503, 1.254]
+  noise 0.001 on all 432     copies lose 0.0113, rms error 0.00057 [0.00036, 0.00339] | 0.00063, r 0.9945 | 0.9942, worth 201,367 | 157,396, squared error over registered 0.856 [0.561, 1.018]
+  noise 0.002 on all 432     copies lose 0.0390, rms error 0.00186 [0.00120, 0.00764] | 0.00197, r 0.9939 | 0.9934, worth 24,779 | 23,787, squared error over registered 0.883 [0.794, 0.989]
+  noise 0.004 on all 432     copies lose 0.1122, rms error 0.00625 [0.00461, 0.01774] | 0.00651, r 0.9886 | 0.9882, worth 3,490 | 3,381, squared error over registered 0.929 [0.793, 1.313]
+  noise 0.0005 on 416        copies lose 0.0031, rms error 0.00022 [0.00012, 0.00178] | 0.00022, r 0.9940 | 0.9932, worth 1,234,269 | 1,122,726, squared error over registered 0.999 [0.480, 1.265]
+  noise 0.001 on 416         copies lose 0.0113, rms error 0.00057 [0.00035, 0.00339] | 0.00062, r 0.9945 | 0.9945, worth 204,160 | 159,531, squared error over registered 0.874 [0.562, 1.030]
+  noise 0.002 on 416         copies lose 0.0390, rms error 0.00186 [0.00119, 0.00764] | 0.00195, r 0.9939 | 0.9935, worth 24,803 | 24,269, squared error over registered 0.903 [0.825, 1.009]
+  noise 0.004 on 416         copies lose 0.1122, rms error 0.00625 [0.00462, 0.01776] | 0.00648, r 0.9887 | 0.9884, worth 3,496 | 3,412, squared error over registered 0.935 [0.816, 1.338]
+  rank one                   copies lose 0.0171, rms error 0.00128 [0.00067, 0.00585] | 0.00171, r 0.9975 | 0.9972, worth 42,671 | 28,147, squared error over registered 0.742 [0.520, 1.020]
+  one unit's inputs          copies lose 0.0113, rms error 0.00131 [0.00070, 0.00482] | 0.00154, r 0.9981 | 0.9974, worth 34,948 | 26,959, squared error over registered 0.705 [0.531, 1.314]
+  one unit's outputs         copies lose 0.0112, rms error 0.00101 [0.00055, 0.00419] | 0.00107, r 0.9970 | 0.9969, worth 56,427 | 59,972, squared error over registered 1.021 [0.629, 1.289]
+  answers only               copies lose 0.0003, rms error 0.00024 [0.00014, 0.00202] | 0.00156, r 0.8714 | 0.8966, worth 942,066 | 21,488, squared error over registered 0.053 [0.011, 0.537]
+  a twentieth of the weights copies lose 0.0102, rms error 0.00072 [0.00042, 0.00372] | 0.00083, r 0.9963 | 0.9962, worth 128,134 | 96,213, squared error over registered 0.831 [0.692, 1.071]
+  rounding                   copies lose 0.0106, rms error 0.00060 [0.00021, 0.00457] | 0.00066, r 0.9922 | 0.9938, worth 184,027 | 149,841, squared error over registered 0.842 [0.171, 1.950]
+  gain                       copies lose 0.0027, rms error 0.00007 [0.00002, 0.00019] | 0.00098, r 1.0000 | 1.0000, worth 12,780,397 | 63,983, squared error over registered 0.003 [0.001, 0.199]
+  input weights, noise       copies lose 0.0002, rms error 0.00009 [0.00003, 0.00019] | 0.00020, r 0.9708 | 0.0000, worth 7,916,603 | 1,399,955, squared error over registered 0.158 [0.057, 0.644]
+  one input weight           copies lose 0.0001, rms error 0.00010 [0.00003, 0.00023] | 0.00020, r 0.9605 | 0.0000, worth 7,060,091 | 1,480,920, squared error over registered 0.169 [0.079, 0.792]
+  input weights, gain        copies lose -0.0000, rms error 0.00003 [0.00000, 0.00017] | 0.00013, r 0.0000 | 0.0000, worth 84,887,245 | 4,629,491, squared error over registered 0.050 [0.000, 4430.758]
+
+ARC's six: medians over networks, new | registered note
+  noise 0.0005 on all 432    copies lose 0.0049, rms error 0.00035 [0.00014, 0.00072] | 0.00041, r 0.9951 | 0.9946, worth 1,167,444 | 792,849, squared error over registered 0.794 [0.484, 1.146]
+  noise 0.001 on all 432     copies lose 0.0189, rms error 0.00094 [0.00038, 0.00160] | 0.00105, r 0.9952 | 0.9947, worth 204,490 | 128,608, squared error over registered 0.721 [0.531, 1.029]
+  noise 0.002 on all 432     copies lose 0.0585, rms error 0.00240 [0.00127, 0.00403] | 0.00261, r 0.9943 | 0.9941, worth 22,562 | 17,846, squared error over registered 0.881 [0.739, 1.070]
+  noise 0.004 on all 432     copies lose 0.1509, rms error 0.00759 [0.00465, 0.01022] | 0.00767, r 0.9865 | 0.9862, worth 2,963 | 2,672, squared error over registered 0.973 [0.878, 1.022]
+  noise 0.0005 on 416        copies lose 0.0049, rms error 0.00036 [0.00013, 0.00071] | 0.00040, r 0.9950 | 0.9946, worth 1,062,613 | 941,279, squared error over registered 0.849 [0.619, 1.245]
+  noise 0.001 on 416         copies lose 0.0189, rms error 0.00094 [0.00038, 0.00159] | 0.00103, r 0.9952 | 0.9948, worth 210,111 | 140,023, squared error over registered 0.728 [0.592, 1.022]
+  noise 0.002 on 416         copies lose 0.0585, rms error 0.00240 [0.00128, 0.00404] | 0.00260, r 0.9943 | 0.9941, worth 22,454 | 18,188, squared error over registered 0.887 [0.765, 1.071]
+  noise 0.004 on 416         copies lose 0.1509, rms error 0.00757 [0.00463, 0.01022] | 0.00761, r 0.9866 | 0.9863, worth 2,967 | 2,679, squared error over registered 0.979 [0.882, 1.028]
+  rank one                   copies lose 0.0234, rms error 0.00161 [0.00089, 0.00279] | 0.00196, r 0.9971 | 0.9971, worth 45,993 | 25,249, squared error over registered 0.727 [0.448, 1.008]
+  one unit's inputs          copies lose 0.0146, rms error 0.00196 [0.00100, 0.00352] | 0.00199, r 0.9965 | 0.9964, worth 31,469 | 27,688, squared error over registered 0.853 [0.537, 1.170]
+  one unit's outputs         copies lose 0.0185, rms error 0.00131 [0.00062, 0.00237] | 0.00143, r 0.9974 | 0.9970, worth 66,688 | 52,386, squared error over registered 0.878 [0.529, 1.739]
+  answers only               copies lose 0.0020, rms error 0.00053 [0.00008, 0.00136] | 0.00150, r 0.9656 | 0.9664, worth 911,789 | 37,229, squared error over registered 0.062 [0.013, 0.292]
+  a twentieth of the weights copies lose 0.0185, rms error 0.00106 [0.00043, 0.00177] | 0.00119, r 0.9952 | 0.9950, worth 107,593 | 81,432, squared error over registered 0.760 [0.625, 0.939]
+  rounding                   copies lose 0.0189, rms error 0.00074 [0.00026, 0.00193] | 0.00077, r 0.9931 | 0.9909, worth 271,885 | 171,578, squared error over registered 0.614 [0.359, 1.606]
+  gain                       copies lose 0.0016, rms error 0.00008 [0.00002, 0.00016] | 0.00162, r 1.0000 | 1.0000, worth 18,531,572 | 31,363, squared error over registered 0.003 [0.000, 0.026]
+  input weights, noise       copies lose 0.0001, rms error 0.00008 [0.00005, 0.00024] | 0.00017, r 0.9586 | 0.0000, worth 11,645,401 | 2,465,449, squared error over registered 0.403 [0.049, 0.588]
+  one input weight           copies lose 0.0001, rms error 0.00008 [0.00005, 0.00023] | 0.00020, r 0.9521 | 0.0000, worth 10,612,609 | 1,746,136, squared error over registered 0.277 [0.054, 0.646]
+  input weights, gain        copies lose -0.0000, rms error 0.00005 [0.00000, 0.00018] | 0.00013, r 0.0000 | 0.0000, worth 47,581,704 | 4,399,796, squared error over registered 0.164 [0.000, 0.638]
+
+ROWS   truth | readings at 2^16, 2^18, 2^20, 2^22 lines, passes at 2^20 | refine | registered reading, passes | note: bytes, passes an answer, passes to write, answer for no change | registered note: the same
+fresh       0 0.856810 | 0.856777 0.856688 0.856818 0.856823 2.29e+06 | 0.856778 | 0.856725 2.32e+07 | 1718 2.47 9.7e+07 0.856812 | 1716 2.43 1.09e+08 0.856735
+fresh       1 0.859592 | 0.859268 0.859383 0.859423 0.859557 2.2e+06 | 0.859493 | 0.859569 2.42e+07 | 1711 2.46 9.46e+07 0.859421 | 1723 2.43 1.14e+08 0.859543
+fresh       2 0.846629 | 0.846450 0.846436 0.846530 0.846602 1.93e+06 | 0.846651 | 0.846666 2.29e+07 | 1716 2.44 8.57e+07 0.846527 | 1719 2.39 1.16e+08 0.846664
+fresh       3 0.855389 | 0.855674 0.855399 0.855391 0.855350 2.17e+06 | 0.855438 | 0.855300 2.34e+07 | 1715 2.41 9.01e+07 0.855392 | 1715 2.38 1.13e+08 0.855362
+fresh       4 0.855266 | 0.855208 0.855250 0.855194 0.855301 1.98e+06 | 0.855277 | 0.855154 1.99e+07 | 1719 2.43 8.61e+07 0.855179 | 1723 2.40 1.06e+08 0.855148
+fresh       5 0.869769 | 0.869470 0.869559 0.869787 0.869766 2.3e+06 | 0.869892 | 0.869902 2.89e+07 | 1716 2.42 9.63e+07 0.869797 | 1725 2.39 1.22e+08 0.869934
+fresh       6 0.866321 | 0.866090 0.866352 0.866335 0.866335 2.17e+06 | 0.866381 | 0.866379 3.07e+07 | 1663 2.50 8.88e+07 0.866333 | 1721 2.48 1.19e+08 0.866425
+fresh       7 0.890366 | 0.890985 0.890562 0.890387 0.890357 2.62e+06 | 0.890344 | 0.890363 4.45e+07 | 1711 2.43 9.93e+07 0.890396 | 1728 2.38 1.42e+08 0.890305
+fresh       8 0.909297 | 0.909201 0.909220 0.909242 0.909257 2.3e+06 | 0.909373 | 0.909266 1.51e+07 | 1716 2.45 9.74e+07 0.909241 | 1722 2.41 8.47e+07 0.909286
+fresh       9 0.914691 | 0.914610 0.914753 0.914728 0.914709 2.36e+06 | 0.914592 | 0.914637 2.49e+07 | 1718 2.47 9.83e+07 0.914734 | 1717 2.42 1.06e+08 0.914688
+fresh      10 0.935816 | 0.935773 0.935818 0.935725 0.935823 2.81e+06 | 0.935867 | 0.935823 3.33e+07 | 1713 2.45 1.14e+08 0.935730 | 1712 2.43 1.32e+08 0.935806
+fresh      11 0.835733 | 0.835458 0.835147 0.835599 0.835656 2.53e+06 | 0.835774 | 0.835678 3.15e+07 | 1711 2.40 1.09e+08 0.835602 | 1727 2.39 1.22e+08 0.835709
+fresh      12 0.855036 | 0.854773 0.854956 0.855049 0.855047 2.33e+06 | 0.855035 | 0.854858 3.33e+07 | 1702 2.48 9.35e+07 0.855042 | 1713 2.42 1.29e+08 0.854874
+fresh      13 0.899390 | 0.899671 0.899480 0.899424 0.899396 2.31e+06 | 0.899350 | 0.899390 2.07e+07 | 1717 2.48 9.34e+07 0.899414 | 1725 2.43 1e+08 0.899338
+fresh      14 0.916434 | 0.916363 0.916388 0.916420 0.916419 2.7e+06 | 0.916478 | 0.916399 2.76e+07 | 1705 2.48 1.04e+08 0.916428 | 1718 2.42 1.12e+08 0.916443
+fresh      15 0.895392 | 0.895648 0.895445 0.895409 0.895388 2.7e+06 | 0.895542 | 0.895391 3.01e+07 | 1705 2.49 1.02e+08 0.895416 | 1720 2.45 1.14e+08 0.895401
+fresh      16 0.924842 | 0.924942 0.924883 0.924874 0.924839 2.59e+06 | 0.924898 | 0.924892 3.47e+07 | 1708 2.49 1.02e+08 0.924881 | 1715 2.41 1.21e+08 0.924896
+fresh      17 0.901132 | 0.901137 0.901065 0.901179 0.901119 2.38e+06 | 0.901217 | 0.901149 2.79e+07 | 1709 2.49 9.08e+07 0.901184 | 1728 2.43 1.13e+08 0.901077
+fresh      18 0.845667 | 0.845658 0.845745 0.845744 0.845669 2.33e+06 | 0.845786 | 0.845645 3.7e+07 | 1606 2.49 9.03e+07 0.845749 | 1654 2.49 1.33e+08 0.845642
+fresh      19 0.855031 | 0.854423 0.854890 0.854992 0.855008 2.59e+06 | 0.855076 | 0.855036 4.76e+07 | 1691 2.50 1.01e+08 0.854996 | 1711 2.45 1.41e+08 0.855057
+fresh      20 0.899261 | 0.899234 0.899257 0.899310 0.899274 2.23e+06 | 0.899294 | 0.899357 2.06e+07 | 1721 2.40 9.42e+07 0.899307 | 1716 2.36 1.13e+08 0.899246
+fresh      21 0.911820 | 0.911933 0.912008 0.911848 0.911830 2.28e+06 | 0.911692 | 0.911818 2.08e+07 | 1715 2.46 9.69e+07 0.911850 | 1728 2.42 1e+08 0.911774
+fresh      22 0.904127 | 0.904124 0.904159 0.904133 0.904114 2.65e+06 | 0.904128 | 0.904253 3.12e+07 | 1712 2.44 1.09e+08 0.904129 | 1723 2.40 1.29e+08 0.904205
+fresh      23 0.905899 | 0.906189 0.905891 0.905863 0.905890 2.47e+06 | 0.905957 | 0.905984 2.29e+07 | 1705 2.42 9.82e+07 0.905869 | 1728 2.40 1.08e+08 0.905945
+long        0 0.963879 | 0.963883 0.963872 0.963862 0.963872 2.75e+06 | 0.963928 | 0.963909 2.61e+07 | 1709 2.39 1.13e+08 0.963867 | 1717 2.35 1.09e+08 0.963730
+long        1 0.955827 | 0.955821 0.955823 0.955824 0.955823 2.36e+06 | 0.955887 | 0.955815 2.3e+07 | 1709 2.43 9.81e+07 0.955826 | 1728 2.40 1.01e+08 0.955597
+long        2 0.899411 | 0.899220 0.899408 0.899377 0.899436 2.01e+06 | 0.899594 | 0.899361 1.72e+07 | 1714 2.38 9.02e+07 0.899338 | 1721 2.35 1.04e+08 0.899338
+long        3 0.907699 | 0.907826 0.907771 0.907668 0.907704 2.45e+06 | 0.907948 | 0.907740 2.16e+07 | 1712 2.41 9.89e+07 0.907654 | 1719 2.38 1.09e+08 0.907700
+long        4 0.864662 | 0.864467 0.864484 0.864567 0.864634 2.01e+06 | 0.864695 | 0.864650 2.18e+07 | 1715 2.34 8.21e+07 0.864487 | 1721 2.28 1.13e+08 0.864471
+long        5 0.915382 | 0.915335 0.915485 0.915428 0.915379 2.63e+06 | 0.915443 | 0.915435 3.5e+07 | 1708 2.40 9.94e+07 0.915436 | 1728 2.34 1.31e+08 0.915375
+long        6 0.947823 | 0.947594 0.947870 0.947802 0.947820 2.53e+06 | 0.947876 | 0.947812 1.85e+07 | 1721 2.42 1.03e+08 0.947800 | 1726 2.38 9.57e+07 0.947662
+long        7 0.926772 | 0.926853 0.926803 0.926751 0.926784 2.25e+06 | 0.926713 | 0.926766 2.04e+07 | 1718 2.44 9.8e+07 0.926743 | 1723 2.38 1.07e+08 0.926666
+long        8 0.949197 | 0.949250 0.949172 0.949217 0.949208 2.62e+06 | 0.949213 | 0.949237 2.56e+07 | 1704 2.40 1.1e+08 0.949219 | 1715 2.35 1.13e+08 0.949005
+long        9 0.926469 | 0.926467 0.926521 0.926480 0.926472 2.42e+06 | 0.926586 | 0.926532 1.95e+07 | 1712 2.42 1.04e+08 0.926468 | 1725 2.40 9.93e+07 0.926422
+arc   example 0.953118 | 0.953526 0.953178 0.953098 0.953119 2.75e+06 | 0.953188 | 0.953107 2.42e+07 | 1717 2.37 1.05e+08 0.953094 | 1716 2.32 1.03e+08 0.953018
+arc        s0 0.910009 | 0.910086 0.910047 0.909967 0.909978 2.02e+06 | 0.910179 | 0.910018 1.82e+07 | 1723 2.40 9.28e+07 0.910004 | 1722 2.37 1e+08 0.909561
+arc        s1 0.880220 | 0.879765 0.880353 0.880364 0.880216 2.12e+06 | 0.880177 | 0.880379 2.22e+07 | 1718 2.40 9.44e+07 0.880402 | 1718 2.36 1.13e+08 0.880447
+arc        s2 0.948520 | 0.948285 0.948456 0.948510 0.948529 2.77e+06 | 0.948443 | 0.948590 3.41e+07 | 1710 2.43 1.19e+08 0.948517 | 1719 2.39 1.27e+08 0.948502
+arc        s3 0.932077 | 0.931961 0.932003 0.931995 0.932065 2.48e+06 | 0.932071 | 0.932076 2.41e+07 | 1714 2.43 1.03e+08 0.932007 | 1721 2.39 1.09e+08 0.931976
+arc        s4 0.889631 | 0.890155 0.889759 0.889701 0.889644 1.91e+06 | 0.889519 | 0.889577 1.67e+07 | 1720 2.42 9.06e+07 0.889709 | 1697 2.37 9.99e+07 0.889481
+
+HELD   14. A gain of the recurrent matrix, read at the network itself
+         squared error over that of the note of own-bends 0.0121 in the median of the 34, at most 0.32, lower on 34. rms error in the median 0.00006, that note 0.00055. predicted at most .1, and lower on 32
+
+12 of 14 predictions held, among them all that the verdict of this plan needs. SUPPORTED. 6 and 12 failed.
+
+
+## COUNTS
+
+example, a reading: on 60 lines the kernel counts 502491, plain Python 502491, lines that differ 0. Largest gap of a line's error 3.0e-09
+example, with slopes: on 60 lines the kernel counts 1032422, plain Python 1032422, lines that differ 0. Largest gap of a line's error 3.0e-09, of its slopes 2.9e-03
+example, an evaluation of the fit: the note counts 960337854, numbers that count themselves 960163008, +0.018%. Gap of the matrix 2e-17, of the gradient 2e-15
+s1, a reading: on 60 lines the kernel counts 380362, plain Python 380362, lines that differ 0. Largest gap of a line's error 1.4e-09
+s1, with slopes: on 60 lines the kernel counts 843242, plain Python 843242, lines that differ 0. Largest gap of a line's error 1.4e-09, of its slopes 3.4e-02
+s1, an evaluation of the fit: the note counts 960337854, numbers that count themselves 960163008, +0.018%. Gap of the matrix 1e-16, of the gradient 8e-15
+
+
+## AFTERWARDS, exploratory. Scripts of these parts are not kept, they call az/reading.py and az/note.py as committed here
+
+Checks. Separate code gives the same ratios and medians for both tests. The 40 notes read from their stored bytes alone in a new process give the registered answers, largest difference 0.
+
+Why prediction 6 failed. With 3.23 bends a line in place of 3.64 the error is .000198, 3.5 times .000056. In tie-lines it was 5.5 times. Over the 68 networks of both tests 4.5 times, .00023 over .00005,
+and sampling with the work of a reading errs by .00021.
+
+Two tests of the same reading pooled, 48 networks with 131,072 updates and 20 with 1,048,576: with four salts .117, .095, .078 and .048 of sampling's squared error at 2^16, 2^18, 2^20 and 2^22 lines.
+Salt 0 alone .071 [.042, .105] on the 48 and .046 [.023, .073] on the 20. refine with four layouts .212, by layout .225, .189, .158 and .278.
+
+How often lines are drawn, 64 development networks, eight salts. Variance of a random line times its passes, then one Sobol sequence
+ties as often as they occur | random: 2.08 passes a line, variance times passes 0.602 | 2^16 0.177 (0.125-0.231) rms 0.000348 | 2^18 0.130 (0.075-0.177) rms 0.000149 | 2^20 0.121 (0.092-0.208) rms 0.000072 
+library | random: 2.14 passes a line, variance times passes 0.418 | 2^16 0.104 (0.082-0.132) rms 0.000263 | 2^18 0.080 (0.056-0.115) rms 0.000115 | 2^20 0.066 (0.042-0.088) rms 0.000052 
+
+Ties and blind gaps, 24 development networks (12 with 131,072 updates, 6 with 1,048,576, ARC's six)
+density of all ties 2.040184325172933
+first and second tie                     ties 0.768 (0.376), share of error 0.298, blind gap short 0.045, long 0.030, arc 0.034
+  the third came before the later one    ties 0.513 (0.252), share of error 0.220, blind gap short 0.048, long 0.032, arc 0.038
+  the third comes after                  ties 0.254 (0.125), share of error 0.078, blind gap short 0.033, long 0.026, arc 0.026
+second and third tie                     ties 1.272 (0.624), share of error 0.702, blind gap short 0.058, long 0.040, arc 0.042
+  the first came before the later one    ties 0.846 (0.415), share of error 0.439, blind gap short 0.054, long 0.038, arc 0.039
+  the first comes after both             ties 0.426 (0.209), share of error 0.263, blind gap short 0.067, long 0.041, arc 0.047
+later place 2: ties 0.022, error 0.017, blind gap 0.029
+later place 3: ties 0.045, error 0.043, blind gap 0.043
+later place 4: ties 0.066, error 0.059, blind gap 0.043
+later place 5: ties 0.090, error 0.082, blind gap 0.043
+later place 6: ties 0.112, error 0.100, blind gap 0.044
+later place 7: ties 0.133, error 0.124, blind gap 0.043
+later place 8: ties 0.156, error 0.154, blind gap 0.046
+later place 9: ties 0.178, error 0.188, blind gap 0.047
+later place 10: ties 0.200, error 0.233, blind gap 0.049
+
+What is left in a note, error over that of the note as written at noise .0005, .001, .002 and .004, geometric means over the 34 new networks of tie-lines, fragile are the 9 that lose .03 or more at .002
+half    2,048 copies.  twice  8,192 copies.  lines  2^14 lines to a copy.  round  2,600 bytes.  small  24 folds in 12 directions, 864 bytes.  big  48 folds in 24 directions, 3,456 bytes
+half    ordinary 1.012 1.025 1.038 1.057 | fragile 1.024 1.027 1.057 1.078 | work 5.25e+07, 0.538 of it
+twice   ordinary 0.984 0.985 0.978 0.964 | fragile 0.974 0.966 0.981 0.967 | work 1.88e+08, 1.918 of it
+lines   ordinary 0.975 0.959 0.964 0.973 | fragile 0.958 0.970 0.972 0.971 | work 3.34e+08, 3.453 of it
+round   ordinary 0.952 0.927 0.934 0.958 | fragile 0.958 0.938 0.943 0.974 | work 9.66e+07, 1.000 of it
+small   ordinary 1.324 1.431 1.472 1.343 | fragile 1.356 1.381 1.399 1.276 | work 8.99e+07, 0.929 of it
+big     ordinary 0.905 0.834 0.829 0.873 | fragile 0.847 0.833 0.843 0.913 | work 1.38e+08, 1.414 of it
+
+Speed, one RTX 5080 and a Ryzen 9950X3D
+first reading in a new process 1.6 s
+a reading 20.4 ms
+with slopes 48.1 ms
+a copy on 4,096 lines with slopes 0.346 ms
+first note 1.5 s
+a note 1.4 s
+
+Where the passes of a note go, ten networks each of the 24 and the ten
+medians: readings of the network itself 5.65e+06, copies 7.62e+07, evaluations of the fit 1.2e+07, the rest 1.53e+06, all 9.52e+07 passes, 1.26 s
+medians: readings of the network itself 6.01e+06, copies 7.94e+07, evaluations of the fit 1.27e+07, the rest 1.61e+06, all 9.92e+07 passes, 1.28 s
+
+Standard suite, 32 copies of each of ARC's six, noise .002, eight salts (four from 2^15 on), and the stored scores of other estimators
+2^7 lines, 7.91e+05 ops: squared error over sampling's 0.547 (salts 0.373 to 1.029) | nearest stored refine 0.312 at 7e+05 line 0.289 at 8.2e+05 flow 0.365 at 7.9e+05 gap 0.275 at 7.6e+05 rank 0.246 at 7.2e+05 race_local 0.457 at 8.5e+05
+2^8 lines, 1.58e+06 ops: squared error over sampling's 0.471 (salts 0.262 to 0.816) | nearest stored refine 0.231 at 1.4e+06 line 0.243 at 1.6e+06 flow 0.343 at 1.6e+06 gap 0.295 at 1.8e+06 rank 0.257 at 1.4e+06 race_local 0.550 at 1.6e+06
+2^9 lines, 3.14e+06 ops: squared error over sampling's 0.407 (salts 0.277 to 0.579) | nearest stored refine 0.277 at 2.8e+06 line 0.394 at 3.3e+06 flow 0.287 at 3.2e+06 gap 0.266 at 3.2e+06 rank 0.255 at 2.8e+06 race_local 0.540 at 3.2e+06
+2^10 lines, 6.27e+06 ops: squared error over sampling's 0.487 (salts 0.294 to 1.080) | nearest stored refine 0.236 at 5.5e+06 line 0.503 at 6.9e+06 flow 0.196 at 6.4e+06 gap 0.278 at 6.8e+06 rank 0.279 at 5.6e+06 race_local 0.575 at 6.2e+06
+2^11 lines, 1.26e+07 ops: squared error over sampling's 0.413 (salts 0.239 to 0.701) | nearest stored refine 0.169 at 1.1e+07 line 0.324 at 1.3e+07 flow 0.266 at 1.3e+07 gap 0.278 at 6.8e+06 race_local 0.575 at 6.2e+06
+2^12 lines, 2.53e+07 ops: squared error over sampling's 0.311 (salts 0.256 to 0.388) | nearest stored refine 0.233 at 2.2e+07 line 0.356 at 2.6e+07 flow 0.496 at 2.5e+07
+2^13 lines, 5.06e+07 ops: squared error over sampling's 0.233 (salts 0.190 to 0.279) | nearest stored refine 0.187 at 4.4e+07 line 0.220 at 4.6e+07 flow 0.611 at 5.1e+07
+2^14 lines, 1.01e+08 ops: squared error over sampling's 0.205 (salts 0.141 to 0.335) | nearest stored refine 0.228 at 8.9e+07 line 0.280 at 1e+08 flow 1.438 at 1e+08
+2^15 lines, 2.03e+08 ops: squared error over sampling's 0.178 (salts 0.150 to 0.219) | nearest stored refine 0.135 at 1.8e+08 line 0.287 at 2e+08 flow 2.831 at 2e+08
+2^16 lines, 4.05e+08 ops: squared error over sampling's 0.148 (salts 0.129 to 0.164) | nearest stored line 0.287 at 2e+08 flow 2.831 at 2e+08
+2^17 lines, 8.1e+08 ops: squared error over sampling's 0.140 (salts 0.100 to 0.206)
+
+Ages, 24 networks of an earlier study, 2^20 lines
+age 8192: accuracy 0.599, rms error 1.21e-04 (truth's own 3.0e-05), 1.77e+06 passes, ratio 0.109
+age 16384: accuracy 0.732, rms error 7.28e-05 (truth's own 2.7e-05), 2.03e+06 passes, ratio 0.059
+age 32768: accuracy 0.821, rms error 6.35e-05 (truth's own 2.3e-05), 2.20e+06 passes, ratio 0.057
+age 65536: accuracy 0.865, rms error 5.97e-05 (truth's own 2.1e-05), 2.31e+06 passes, ratio 0.067
+age 131072: accuracy 0.888, rms error 5.00e-05 (truth's own 1.9e-05), 2.35e+06 passes, ratio 0.056
+
+The 192 networks of run 7e5263014253c0c0 grown again: readings err by .00007 rms (.00004 of it the truth's own), correlate with the truth by .999998. Start 6700191, whose recurrent matrix has an eigenvalue
+of 2.03 and which defeated earlier calculations, reads .88026, true .88015.
