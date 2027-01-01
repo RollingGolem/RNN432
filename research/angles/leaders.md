@@ -3,7 +3,7 @@
 > The arrival order of the leading values and their signs. With four, the weights alone rank finished networks at r .73 to .88.
 > The .88 is the registered test on 96 networks, the .73 all 192, one of which defeats it. Ordinary deduction gets −.23 and −.18.
 > No input is run and nothing is fitted. An estimate costs about 5e7 forward passes, so sampling is far better at equal work.
-> [What else to carry](note.md) brings the error down to .0009.
+> [What else to carry](note.md) brings the error down to .0008.
 
 **Status:** active
 

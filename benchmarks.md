@@ -3,7 +3,7 @@
 ## Accuracy
 Ratios below 1 beat independent sampling on mean squared error. Match arithmetic unless a row specifies time. The standard suite uses 32 Gaussian perturbations (σ = 0.002) of six networks and 2²⁴ float64 reference inputs per copy.
 
-- [A note deduced from the weights](research/angles/note.md) answers for two forward passes with rms error .0019 on ARC’s example, where it is worth 19,220 sampled inputs. On 16 new learners it is worth 38,733 in the median (σ = .002). Writing it costs 6e9 forward passes and is not counted in that.
+- [A note deduced from the weights](research/angles/note.md) answers for 2.3 forward passes with rms error .0019 on ARC’s example, where it is worth 20,788 sampled inputs. On 16 new learners it is worth 38,914 in the median (σ = .002). Writing it costs 2.9e8 forward passes and is not counted in that.
 - [Held ARC comparison](research/evidence/arc.md) on perturbations of 192 new learners. The hybrid scored .258 [.246, .270] at equal arithmetic over 13 budgets. With resident grids, [weighted points](research/angles/strata.md) scored .320 [.293, .346] against fresh iid and .392 [.360, .424] against banked iid at equal CPU time. Building a grid for a single query lost. [Exploratory results](results/experiments/strata.txt)
 - [Sweeping the last arrival among the leaders](research/angles/integration.md#a-faster-sweep-over-all-nine-rivals) beat warm float32 sampling at seven of nine budgets on an expanded panel. [Timing and transfer](results/experiments/rival_sweep.txt) use 192 directions per base and two noise levels.
 - [Following straight gaps](research/angles/lines.md) gives [standard ratios](results/bench/line_sigma0.002.json) from .220 to .503 over nine budgets. At 230.4M the ratio is .287.

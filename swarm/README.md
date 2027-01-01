@@ -48,6 +48,8 @@ uv venv --python 3.12 "${SCIENCE%/bin/python}"
 uv pip install --python "$SCIENCE" --torch-backend cu128 numpy==2.5.5 scipy==1.18.1 torch==2.11.0
 ```
 
+Runs that grow networks on the GPU also need `cupy-cuda12x==14.3.0`.
+
 Workers use `export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=''`.
 For the one GPU allocation, leave CUDA visible and use `flock -n "$RNN432_DB.gpu" "$SCIENCE" ...`.
 A busy lock means defer GPU work. Git worktrees share the database, interpreter and pinned commits.

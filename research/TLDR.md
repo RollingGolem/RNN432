@@ -137,10 +137,11 @@ Weighted hits are sampling. The hybrid deduces one conditional probability
 for late arrivals but samples histories for the other nine inputs.
 
 **Without running an input.** Carry the [arrival order of four leading values](angles/leaders.md), a term for every lower one and
-how close neighbours are, and drop the rest. The weights alone then give the accuracy of 24 new networks with an error of .0009.
-From that comes a [note no longer than the weights](angles/note.md). It answers for a noisy copy in two forward passes, as well as
-sampling 38,733 inputs in the median, 19,220 on ARC’s example and 4,574 on the weakest of 22. ARC’s matching sampling principle asks for this at any budget.
-Writing a note costs twice ARC’s full training run. Kept while the network trains it costs .8 of the training and errs little more.
+how close neighbours are, and correct it on a few thousand complete arrival orders. The weights alone then give the accuracy of 24 new networks with an
+error of .0008. No number is fitted to a true accuracy, but how finely the calculation divides the inputs was chosen by its errors.
+From that comes a [note no longer than the weights](angles/note.md). It answers for a noisy copy in 2.3 forward passes, as well as
+sampling 38,914 inputs in the median, 20,788 on ARC’s example and 3,694 on the weakest of 32. ARC’s matching sampling principle asks for this at any budget.
+Writing a note costs a tenth of ARC’s full training run.
 
 [Why does integration help?](findings/variance.md) Averaging one input removes
 almost the same absolute variance before and after training. The part arising
