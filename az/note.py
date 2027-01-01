@@ -1,6 +1,7 @@
-"""A note of at most 1,728 bytes on a network W that gives the accuracy of W + d for any small change d in two forward passes, written in 3 s.
+"""A note of at most 1,728 bytes on a network W that gives the accuracy of W + d for any small change d in 2.4 forward passes, written in 3 s.
 
-It comes from the weights alone, no input is run and nothing is fitted to a truth. What it says and how well it holds is in research/angles/note.md.
+It comes from the weights alone, no input is run and nothing is fitted to a truth. Changes of the 16 input weights hardly matter and are ignored. What it says
+and how well it holds is in research/angles/note.md.
 python -m az.note NAME writes one for ARC's network NAME and grades it at four noise levels.
 
 1. The calculation (reading.py) gives the accuracy of COPIES noisy copies and its slopes in all weights, at noise levels from LOW to HIGH.

@@ -136,12 +136,12 @@ a grid for one use lost the advantage.
 Weighted hits are sampling. The hybrid deduces one conditional probability
 for late arrivals but samples histories for the other nine inputs.
 
-**Without running an input.** Carry the [arrival order of four leading values](angles/leaders.md), a term for every lower one and
-how close neighbours are, and correct it on a few thousand complete arrival orders. The weights alone then give the accuracy of 24 new networks with an
-error of .0008. No number is fitted to a true accuracy, but how finely the calculation divides the inputs was chosen by its errors.
-From that comes a [note no longer than the weights](angles/note.md). It answers for a noisy copy in 2.3 forward passes, as well as
-sampling 38,914 inputs in the median, 20,788 on ARC’s example and 3,694 on the weakest of 32. ARC’s matching sampling principle asks for this at any budget.
-Writing a note costs a tenth of ARC’s full training run.
+**Without running an input.** Group the inputs by arrival order and how many are above zero. In a group most switches of the network are settled, and its
+scores follow from a [formula that keeps the undecided ones](angles/note.md#what-must-the-calculation-carry). The weights alone then give the accuracy of 34 new
+networks with an error of .0001, and the error falls as the formula is read at more points. No number is fitted to a true accuracy.
+From that comes a [note no longer than the weights](angles/note.md). It answers for any small change of them in 2.4 forward passes. With noise .002 on the
+recurrent and output weights that is as good as sampling 95,248 inputs in the median of 24 new networks, 24,805 on ARC’s example and 8,759 on the weakest of 40,
+with noise .0005 as good as 4 million. ARC’s matching sampling principle asks for this at any budget. Writing a note costs a 27th of ARC’s full training run.
 
 [Why does integration help?](findings/variance.md) Averaging one input removes
 almost the same absolute variance before and after training. The part arising

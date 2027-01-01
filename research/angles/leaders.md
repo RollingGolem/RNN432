@@ -3,7 +3,7 @@
 > The arrival order of the leading values and their signs. With four, the weights alone rank finished networks at r .73 to .88.
 > The .88 is the registered test on 96 networks, the .73 all 192, one of which defeats it. Ordinary deduction gets −.23 and −.18.
 > No input is run and nothing is fitted. An estimate costs about 5e7 forward passes, so sampling is far better at equal work.
-> [What else to carry](note.md) brings the error down to .0008.
+> [What else to carry](note.md) brings the error down to .0001.
 
 **Status:** active
 
@@ -81,7 +81,7 @@ Training adds switches thrown by arrival order and nothing else. The decided par
 
 * **An unstable network.** On the other 96 networks r is .64 [.47, .88], on all 192 .73 [.58, .88]. Start 6700191 is right on .88 of inputs and is given .50. Its recurrent
   matrix has an eigenvalue of 2.03, the others at most 1.52. Real switches keep that growth in check, a small error of the summary doubles at every step.
-  The [later version](note.md) gives .85.
+  The [later version](note.md) gives .880, as is true.
 * **It knows when it fails.** The jump from three to four leaders ranks the error at −.86. It is .28 for that network and .045 at the median (exploratory).
 * **It exaggerates.** Networks with many units always on are read too low. Its spread between networks is .048 against .036.
 * **Cost.** Two, three and four leaders take 7e4, 2e6 and 5e7 forward passes. Sampling with as many inputs errs by 5e-5.

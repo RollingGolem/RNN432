@@ -1,88 +1,101 @@
 # Can a short note replace sampling?
 
-> Yes, up to tens of thousands of samples. A note computed from a network's weights alone gives the accuracy of its noisy copies.
-> It takes 1.7 kB, the size of the weights. An answer costs 2.3 forward passes, writing the note a tenth of ARC's full training. On 16 new networks the median note
-> errs by .0017, as good as sampling 38,914 inputs, and the worst is as good as 15,248 (**R**). On ARC's example it errs by .0019.
-> The calculation behind it holds no number fitted to a true accuracy and errs by .0008 on clean networks (**R**). It has not converged, and how finely it divides
-> the inputs was chosen with errors in view. Run on its own it is far dearer than sampling.
+> Yes, up to 4 million samples. A note computed from a network's weights alone gives the accuracy after any small change of them.
+> It takes 1.7 kB, the size of the weights, and serves every noise level at once. An answer costs 2.4 forward passes, writing the note a 27th of ARC's full training.
+> On 24 new networks the median note is as good as sampling 4,222,350 inputs at noise .0005 and 95,248 at .002 (**R**).
+> The calculation behind it holds no number fitted to a true accuracy. It converges and errs by .00008 on clean networks (**R**). Sampling with its work would err by .00006.
 
 **Status:** active
 
-[Output](../../runs/49bd54fe54eb23f4/result.txt) · [Plan](../../runs/49bd54fe54eb23f4/plan.txt) · Calculation, [all groups](../../runs/49bd54fe54eb23f4/places.py) and [fine](../../runs/49bd54fe54eb23f4/orders.py) · [Note](../../runs/49bd54fe54eb23f4/advice.py) · [Replay](../../runs/49bd54fe54eb23f4/run.sh)
-The same numbers 50 times faster: [calculation](../../az/reading.py) · [note](../../az/note.py)
-Earlier notes: [for 21 times the work](../../runs/0b1132909459b528/result.txt) · [kept in training](../../runs/8f514a5b0de170d1/result.txt) · [the first](../../runs/d7583415b3a6bbb9/result.txt)
+[Output](../../runs/26a004521042bd8b/result.txt) · [Plan](../../runs/26a004521042bd8b/plan.txt) · [Replay](../../runs/26a004521042bd8b/run.sh) · [Calculation](../../az/reading.py) · [Note](../../az/note.py)
+Earlier notes: [for one noise level](../../runs/49bd54fe54eb23f4/result.txt) · [for 50 times the work](../../runs/0b1132909459b528/result.txt) · [kept in training](../../runs/8f514a5b0de170d1/result.txt) · [the first](../../runs/d7583415b3a6bbb9/result.txt)
 
 ARC [asks for advice](../prior-work.md) about a network that is deduced from its weights, takes no more room than they do, can be built alongside training and lets
-a cheap estimate match sampling. The question here is the test it suggests, noise on every weight. **R** marks predictions registered before networks were scored,
+a cheap estimate match sampling. The question here is the test it suggests, noise on the weights. **R** marks predictions registered before networks were scored,
 once. On new networks they had not been seen before. ARC's own networks also served to develop the notes.
 
 ## How good is a note?
 
-A note is worth as many sampled inputs as would err as much. Noise of sd .002 on every weight. Medians with the lowest and highest network, the earlier note on the same copies.
+A note is worth as many sampled inputs as would err as much. Medians over networks, the best earlier note, written for noise .002 alone, on the same copies.
 
-| Networks (**R**) | Copies lose | r with the truth | rms error | Worth, inputs | Earlier note |
-|---|---:|---:|---:|---:|---:|
-| 16 new | .020 | .994 [.970, .997] | .0017 [.0007, .0033] | 38,914 [15,248, 277,420] | 29,905 on 8 of them |
-| 10 new, trained a million steps | .059 | .992 [.961, .998] | .0031 [.0018, .0076] | 10,715 [3,694, 30,808] | 8,368 |
-| ARC's example | .033 | .997 | .0019 | 20,788 | 20,806 |
-| ARC's five others | .086 | .992 [.981, .994] | .0038 [.0014, .0055] | 10,720 [5,670, 41,014] | 6,409 |
+| Noise on the weights | 24 new (**R**) | Earlier note | 10 new, a million steps (**R**) | Earlier note | ARC's example | Earlier note |
+|---|---:|---:|---:|---:|---:|---:|
+| .0005 | 4,222,350 | 32,270 | 487,499 | 1,410 | 1,697,353 | 16,263 |
+| .001 | 823,911 | 53,335 | 103,710 | 3,781 | 235,393 | 39,927 |
+| .002 | 95,248 | 59,332 | 20,984 | 14,033 | 24,805 | 24,891 |
+| .004 | 8,223 | 3,328 | 3,642 | 575 | 2,238 | 460 |
 
-Its squared error is .70 [.55, .76] of the earlier note's on 8 new networks and .87 [.69, 1.13] on the ten, lower on 7 of the 8 and on 7 of the ten (**R**).
+Its rms error on the 24 is .0001, .0003, .0010 and .0040 where copies lose .001, .005, .019 and .066 on average. At .002 the networks reach from 8,759 to 237,843 inputs.
+It errs less than the earlier note on each of the 34 new networks at each level. At .002 its squared error is .72 [.62, .77] of that one's on the 24 and .70 [.63, .79] on
+the ten. The noise is on the 416 recurrent and output weights, for a note ignores the 16 input weights. With noise on them too it is worth 3,873,682, 764,065, 88,691 and
+8,224 inputs in the median of the 24 (exploratory).
+
+* **Edits.** On changes the size of noise .001 that are not noise at all, its squared error is .06 to .34 of the earlier note's in the median of 34 new networks: rank one,
+  the inputs or outputs of one unit, the answers only, a twentieth of the weights, rounding, a gain of the whole recurrent matrix (**R**).
+* **Fragile networks.** On the three of the ten that lose most at .002, 8 to 13 points, it errs by .0034 to .0044, with .69, .79 and .90 of the earlier squared error.
+  ARC's s0 to s4 lose 2 to 11 points, there it is worth 9,952 to 44,430 inputs, the earlier one 5,419 to 33,753 (**R**).
 
 ## How is it written?
 
-| Step | Forward passes |
+| Step | Forward passes, median |
 |---|---:|
-| Slopes of the calculation at 200 noisy copies, 192 with two known places and 8 with three, show the 24 directions along which noise matters | 5.0e7 |
-| Runs with three places at 55 points along them make every curve of a group a polynomial in the noise | 5.3e7 |
-| These give the accuracy and its slopes at 1,024 copies. The last input is exact, on points drawn where answers turn | 4.0e7 |
-| 24 folds and a curvature for every direction are fitted to them, rounded and coded | 1.2e7 |
-| The [fine calculation](#what-must-the-calculation-carry) at a few other copies gives tilt and level | 1.3e8 |
-| All, every multiply-add counted | 2.9e8 |
+| The [calculation](#what-must-the-calculation-carry) on the network itself gives the level, and for every group of inputs the switches that matter | 3.0e7 |
+| Up to 2,048 noisy copies, noise .0004 to .0048, follow these choices by algebra. Each gives its change of accuracy and the slopes in all weights | 7.0e7 |
+| 32 folds and 16 curvatures in 16 directions are fitted to them, rounded and coded | 1.5e7 |
+| All, every multiply-add counted | 1.1e8 |
 
-* **Folds.** Accuracy = level + slope · y − Σ curvature · y² / 2 − Σ height · √(1 + (fold · y + place)²). A boundary of the network that shifts costs in proportion to the shift.
-* **Room.** A direction mixes 26 receivers, 16 units and 10 answers, by ten activity patterns. Every number is rounded in steps worth the same accuracy and coded by the
-  spread of its direction, pattern and receiver.
-* **Own points.** Every copy behind the level has points and arrival orders of its own. A shared set puts up to .001 into the level, however many copies there are.
+* **The sum.** 1 / (accuracy - .1)² = level + slope · y + Σ curvature · y² + Σ height · (√(1 + (fold · y + place)²) - √(1 + place²)) + two terms in the size of the change,
+  up to signs and factors. Damage adds up there, and accuracy falls to chance as it grows. The y are what the change has in the 16 directions.
+* **Few classes, many orders.** How a change acts depends on the arrival places of the three largest inputs (86 to 94% of its spread over orders, exploratory) and hardly on
+  how many inputs are above zero. So a copy sees 504 orders with one class each, 2.5 times sharper than 72 orders with all ten for half the work.
+* **Room.** A direction mixes 26 receivers by ten activity patterns. Every number is rounded in steps worth the same and coded by the spread of its direction, pattern and receiver.
 
 ## What must the calculation carry?
 
-Inputs are grouped by the arrival places of the four largest, how many of these are above zero and how close they lie. In a group the units are curves in the input
-values, calculated from the curves one step before. What the curves miss is the leftover. With [order and signs](leaders.md) alone the calculation errs by .044.
+The network's own bends. Nine inputs arrive in some order, c of them above zero. In such a group most of the 144 switches are settled, 23 on average are not. The scores are
+then a formula in the nine sorted values v with nested bends t = W v + G max(t, 0), calculated from the formula one input before.
 
-| Reading of clean networks, rms error | 24 new (**R**) | 10 new, a million steps (**R**) | ARC's six | Forward passes |
+| Points to a group | 32 | 64 | 128 | 256 |
 |---|---:|---:|---:|---:|
-| Nothing fitted | **.0008** | **.0006** | .0007 | 1.1e8 |
-| Two shares fitted to the true accuracy of 86 other networks | .0028 | .0034 | .0012 | 9e7 |
+| rms error, 24 new (**R** to 128) | .00027 | .00009 | **.00008** | .00010 |
+| 10 new, a million steps (**R** to 128) | .00040 | .00015 | **.00009** | .00007 |
+| The earlier calculation, points to a cell (exploratory, 72 networks) | .0007 | .0010 | .0011 | |
+| Forward passes | 1.0e7 | 1.5e7 | 2.6e7 | 5.2e7 |
 
-* **Dropped, the leftover reads high.** Near a tie errors grow with the size of the tie's offset, whatever its sign. A curve that misses part of the offset shrinks it.
-* **Carried as noise, it reads low.** Noise blurs the gaps to all nine rivals where the nearest decides, and the leftover's calculated size is 1.07 to 1.89 times the true
-  one, because new bends undo part of an old leftover. Even handed on unchanged, from one input to another of its small cell, it reads .003 to .027 low, which
-  suggests that it is smaller near a tie than elsewhere (exploratory).
-* **So it is made small.** On 5,040 of the 362,880 arrival orders of nine inputs a fine calculation runs besides, straight lines in 64 cells of how close neighbouring
-  values are. Only the difference of the two counts, at the same points. On 720 orders come steps for the depth of the lowest value and for the third pair.
-* **It has not converged.** The lines of a cell go through 32 points. With 64 the reading is .0005 higher and errs by .0012 and .0009 in place of .0008 and .0006
-  (exploratory). Few points scatter the lines, which reads low and hides part of what dropping adds. No number is fitted, but this one was picked with errors in view.
-* **It follows single copies.** On 64 noisy copies of ARC's example it errs by .0002, the fitted rule by .0007 (**R**).
+| Bends to a group (exploratory, 98 networks) | 8 | 16 | 24 | 32 | 40 |
+|---|---:|---:|---:|---:|---:|
+| rms error at 128 points | .0024 | .0006 | .00014 | .00009 | .00009 |
+| Groups after nine inputs with more undecided | .87 | .69 | .36 | .13 | .04 |
+
+* **Settled switches are exact.** Off ones leave the formula, on ones become their argument. One network has an eigenvalue of 13.7 and multiplies any miss. Start 6700191,
+  which [defeated](leaders.md#where-does-it-fail) earlier calculations, reads .8802 where .8801 is true (exploratory).
+* **The 32 bends with the most news stay**, what lines and earlier bends leave open about a bend, by what it moves later. Those that go become lines and earlier bends by
+  regression.
+* **Noise sets the ridge of that regression.** Without it near twins stand in for a bend as large opposing multiples. These cancel in the network and not in a copy, whose
+  reading falls by up to .004. With the ridge that noise .002 implies the clean reading gains too, from .0009 to .0004 at 32 points (exploratory).
+* **Orders are balanced, not drawn.** 30 cosets of the 504 maps (a x + b) / (c x + d) over the field of eight have any places of the five largest exactly once. Their 15,120 orders
+  err by .00009, 5,040 evenly spread ones by .0009 (exploratory).
+* **What does not work** (exploratory). Carrying what is left as noise, even of its exact local size, for it is no noise near a tie. Splitting groups along the network's planes.
+  Straight hinges and products of values instead of bends. All level off at 2 to 20 times the error of 24 bends.
 
 ## What is left in a note?
 
-What every step adds to the error of a note, in 1e-4, its level aside. Medians of seven ordinary networks and of six where the noise costs 7 to 21 points (exploratory).
+Error over that of the note as written at noise .002, geometric means of five ordinary networks and of six that lose 9 points or more (exploratory).
 
-| In place of the truth | Ordinary | Fragile |
+| Change | Ordinary | Fragile |
 |---|---:|---:|
-| Three known places and the tilt | 8 | 15 |
-| 24 directions | 8 | 19 |
-| Curves that are polynomials in the noise | 6 | 27 |
-| 24 folds | 6 | 33 |
-| 1,728 bytes | 10 | 34 |
-| All | 19 | 53 |
+| The truth in place of the calculation | .96 | .94 |
+| Twice the copies, half of them | .96, 1.08 | .95, 1.11 |
+| No rounding | 1.00 | .99 |
+| Half the room, 16 folds in 12 directions | 1.31 | 1.35 |
+| Twice the room, 64 folds in 24 directions | .84 | .81 |
 
-In ordinary networks nothing stands out. Fragile ones bend more often than 24 folds can. Four times the samples gain 2 to 11%.
+**Room is what limits a note now**, above all on fragile networks, which bend in more places than 32 folds can follow. It is not the calculation: notes fitted to the truth
+err by the same 1.35 and .79 with half and twice the room. At this rate half the error takes ten times the room.
 
 ## Can it be kept during training?
 
-It need not be. At any age a new one costs .09 of ARC's full training. An earlier note fed with slopes during the second half cost .8 and had 1.23 [1.16, 1.58] times the
+It need not be. At any age a new one costs .04 of ARC's full training. An earlier note fed with slopes during the second half cost .8 and had 1.23 [1.16, 1.58] times the
 squared error of one written afterwards (**R**), left alone since half time 5.0 [2.1, 10.3] times.
 
 **Training moves the network, not what is fragile in it.** In the second half the weights move 20 times as far as the noise. Twelve directions found at half time still hold
@@ -99,15 +112,14 @@ Get right how hard the network's usual activity drives each unit. The strongest 
 
 ## Where does it stop?
 
-* **Above its worth sampling wins.** With the work of one reading sampling errs by .00003. The calculation pays only because one note answers any number of questions.
-* **The level.** A note inherits the error of the fine calculation as a wrong level, .0012 rms on the new networks. That costs the sharpest notes most.
-* **Fragile networks.** Where the noise costs 8 points or more, notes err by .004 to .008. On the three most fragile of the ten trained a million steps the squared error is
-  1.13 to 1.49 times the earlier note's (**R**).
-* **One noise level.** A note serves the noise it was written for.
-* **Fixed points stand for the input values.** The network never runs on them, every step starts from the curves of the groups. With ever more orders and ever smaller
-  cells the fine calculation would turn into running inputs.
+* **Above its worth sampling wins.** With the work of one reading sampling errs by .00006, with that of one copy by .002. The calculation pays only because one note answers
+  any number of questions.
+* **Large noise.** At .004 a note errs by .004 to .007 and is worth 8,223 and 3,642 inputs.
+* **Fixed points stand for the input values.** The network never runs on them, every step starts from the formulas of the groups. But most groups have at most 32 undecided
+  switches, and there the formula is the network on that order. With every bend kept the calculation would be a way of running inputs by order.
+* **Chosen with errors in view.** No number is fitted to a true accuracy, but how many bends, points, orders, directions and folds there are was picked on development networks.
 
 ## What is open
 
-* A calculation that converges. The truth lies 8 to 44% of the way from the leftover dropped to the leftover handed on, and the share differs by network (exploratory).
-* A note for every noise level, and other sizes of network.
+* Fewer bends. Something shorter than the network's own undecided switches would be an explanation, 32 of them are only a calculation.
+* Other sizes of network.

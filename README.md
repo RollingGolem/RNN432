@@ -36,10 +36,11 @@ sampling’s mean squared error at equal arithmetic across 13 budgets. With grid
 ready, weighted points gave 32.0% at equal CPU time across four budgets. Building
 a new grid for each model lost the advantage. The hybrid still samples nine
 inputs. A [calculation that runs none](research/angles/note.md) reads ARC’s example
-at 95.34%, true 95.30%. From the weights it writes a note no longer than they are,
-and then the accuracy of a noisy copy costs 2.3 forward passes and is as good as
-sampling 38,914 inputs in the median of 16 new networks, 20,788 on ARC’s example.
-Writing the note costs a tenth of ARC’s training.
+at 95.311%, true 95.312%, and errs by .0001 on new networks. From the weights it
+writes a note no longer than they are. The accuracy after any small change of the
+weights then costs 2.4 forward passes. With noise .002 on the recurrent and output
+weights that is as good as sampling 95,248 inputs in the median of 24 new networks,
+with .0005 as good as 4 million. Writing the note costs a 27th of ARC’s training.
 
 ## Recover the measurements
 

@@ -66,9 +66,10 @@ __global__ void grow(const Net*nets,const float*metric,const Form<K>*from,int be
     SYNC
     if(!q){ float y=0; UN for(int u=0;u<16;++u) y+=size[f.n+u]; blur=noise*y; }  // what noise on the weights adds to the square of an argument
     SYNC
-    { float worth=0; if(q<f.n){ __align__(16) float b[16]; UN for(int i=0;i<16;++i) b[i]=f.B[i][q]; UN for(int i=0;i<16;++i) worth+=b[i]*dot(w.E[i],b,16); ops+=272; }
-      for(int j=f.n-1;j>0;--j){ const float y=__shfl_sync(ALL,worth,j); if(q<j){ worth+=f.G[j][q]*f.G[j][q]*y*(on[j]*per); ops+=4; } }
-      if(q<f.n) score[q]=worth; SYNC if(q<16){ score[f.n+q]=metric[17*q]; ops+=32; } }
+    for(int j=q;j<f.n;j+=32){ __align__(16) float b[16]; float worth=0; UN for(int i=0;i<16;++i) b[i]=f.B[i][j]; UN for(int i=0;i<16;++i) worth+=b[i]*dot(w.E[i],b,16); score[j]=worth; ops+=272; }
+    SYNC
+    for(int j=f.n-1;j>0;--j){ for(int i=q;i<j;i+=32){ score[i]+=f.G[j][i]*f.G[j][i]*score[j]*(on[j]*per); ops+=4; } SYNC }
+    if(q<16){ score[f.n+q]=metric[17*q]; ops+=32; }
     // Lines taken out of the products, then elimination in order of birth: what is left of each bend is its news.
     for(int i=q;i<N;i+=32) for(int j=i&~3;j<J;j+=4){ float4 y=*(float4*)&S[i][j]; UN for(int x=0;x<4;++x) ((float*)&y)[x]-=dot(Sv[i],Sv[j+x],4*MB); *(float4*)&w.E[i][j]=y; ops+=16*MB; }
     SYNC

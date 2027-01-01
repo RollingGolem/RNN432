@@ -59,6 +59,7 @@ Use `python -m az.swarm event` with these entries from the [experiment index](ev
 | [What must a calculation carry to see luck?](angles/leaders.md) | 3018, 3020, 3021, 3022, 3023, 3024, 3025, 3026, 3028, 3029 |
 | [Do a few arrival orders hold the errors?](angles/leaders.md#where-does-it-fail) | 3030, 3032, 3033 |
 | [Can a short note replace sampling?](angles/note.md) | 3034, 3036, 3037, 3038, 3039, 3040, 3041, 3042, 3043, 3044, 3045, 3046, 3047, 3048, 3050, 3052, 3053, 3056, 3058, 3059, 3062, 3064, 3066, 3069, 3070, 3071 |
+| [Does it converge, and can one note serve every noise level?](angles/note.md#what-must-the-calculation-carry) | 3103, 3105, 3107, 3108, 3109, 3111, 3112, 3113, 3114 |
 | [Without a fitted number, for a tenth of ARC’s training?](angles/note.md#what-must-the-calculation-carry) | 3072, 3074, 3075, 3076, 3077, 3078, 3079, 3080, 3081, 3082, 3083, 3084, 3085, 3086, 3087, 3089, 3091, 3092, 3094, 3097, 3098, 3099, 3100, 3101, 3102 |
 | [Can a note be kept during training?](angles/note.md#can-it-be-kept-during-training) | 3049, 3051, 3054, 3055, 3057, 3060, 3061, 3063, 3065, 3067, 3068 |
 | [Does one clock predict every schedule?](findings/levers.md#one-clock-for-smooth-schedules) | 2966, 2980, 2981, 2982, 2984, 2989, 2990, 2994, 3002, 3003, 3005, 3012 |

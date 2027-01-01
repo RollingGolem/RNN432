@@ -284,7 +284,8 @@ class Copies:
 if __name__ == "__main__":
     from az import model
 
-    for name, seen in dict(example=0.95301, s0=0.91004, s1=0.88014, s2=0.94848, s3=0.93206, s4=0.88974).items():
+    seen = dict(example=(0.95311, 0.95312), s0=(0.91002, 0.90999), s1=(0.88038, 0.88021), s2=(0.94859, 0.94851), s3=(0.93208, 0.93208), s4=(0.88958, 0.88963))
+    for name, (registered, true) in seen.items():
         W = th.as_tensor(np.concatenate([p.ravel() for p in model.load(name)]), device=D)
         got, work = counted(lambda: reading(W).item())
-        print(f"{name}: {got:.5f} by the calculation, {seen:.5f} on 2^24 inputs, {work:.2e} passes")
+        print(f"{name}: {got:.5f} by the calculation, registered {registered:.5f}, true {true:.5f}, {work:.2e} passes")
