@@ -31,7 +31,7 @@ from az.native import F64, I32, INT, kernel
 D = R.D
 COPIES, SETS, LINES, LOW, HIGH, UNIT, CLEAN = 4096, 128, 2**12, 3.3e-4, 4.8e-3, 0.002, 1024  # changes count in UNITs, and W itself as CLEAN copies
 DIRECTIONS, FOLDS, PATTERNS, FINE, GROW, LEAN = 16, 32, 10, 4.0, 2.0 ** -np.array([17, 20]), 2.0**-17  # GROW and LEAN are the steps of grow and lean
-BYTES, ANSWER, BUDGET, FITTING = 1728, 2.5, 1.45e8, 1e4  # room, and passes to answer, to write and to fit a copy. A dear network gets fewer copies
+BYTES, ANSWER, BUDGET, FITTING = 1728, 2.5, 1.45e8, 7e3  # room, and passes to answer, to write and to fit a copy. A dear network gets fewer copies
 AXES = 0, 1, 2
 _grid = np.block([[np.arange(16, 272).reshape(16, 16), np.arange(16)[:, None]], [np.arange(272, 432).reshape(10, 16), np.full((10, 1), -1)]]).ravel()  # weights by receiver and sender
 KEEP = np.flatnonzero(_grid >= 0)  # an answer has no input
@@ -307,7 +307,7 @@ def shape(W, d, v, s, sd, level, local):
 
     every = FOLD, PLACE, HEIGHT, SLOPE, CURVE, REST, LEVEL
     Z = np.rint(Y / grain(400)).astype(int)
-    x = data(Z)[0]
+    x = [np.ascontiguousarray(a[::-4]) for a in data(Z)[0]]  # a quarter of the copies leads near, W itself is the last
     z = fitted(start(*x), x, every, 50, 10, 3e-4)
     for _ in range(2):
         low, high, more = 0, 1023, bits(lean(Z, z), ())  # the finest step that fits
