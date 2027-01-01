@@ -15,7 +15,7 @@ def orders(full, shift=0):
     for n in range(2, 10):
         m = len(P)
         if n <= full: par, r = np.repeat(np.arange(m), n), np.tile(np.arange(n), m)
-        else: par = np.arange(m); r = ((par * (math.sqrt({7: 3, 8: 5, 9: 2}[n]) % 1) + par * math.pi + shift * math.e) % 1 * n).astype(int)
+        else: par = np.arange(m); u, v = {6: (7, 11), 7: (3, 13), 8: (5, 17), 9: (2, 19)}[n]; r = ((par * (math.sqrt(u) % 1) + par * math.pi + shift * math.sqrt(v)) % 1 * n).astype(int)
         Q = np.zeros((len(par), n), int)
         for q in range(n): i = r == q; Q[np.ix_(i, [j for j in range(n) if j != q])] = P[par[i]]; Q[i, q] = n - 1
         steps[n] = par, r; P = Q
@@ -77,7 +77,7 @@ def share(w, full, curve, shift=0):
     for turn in range(places.SETS):
         mine = slice(turn, None, places.SETS); P = orders_[mine]
         for c in range(11):
-            for r in range(10): U, v, s, f0, x = final(c, r, curve.B, turn); second = P[:, 0] if r == 0 else 0 * P[:, 0] + 9 if r == 1 else P[:, 1]; out[mine] += ((O @ th.relu(curve(mine, c, r, U, s, f0) + a[:, None] * x)).argmax(1) == second[:, None]).float() @ v
+            for r in range(10): U, v, s, f0, x = final(c, r, curve.B, turn + places.SETS * shift); second = P[:, 0] if r == 0 else 0 * P[:, 0] + 9 if r == 1 else P[:, 1]; out[mine] += ((O @ th.relu(curve(mine, c, r, U, s, f0) + a[:, None] * x)).argmax(1) == second[:, None]).float() @ v
     return out
 def by_lines(w, full, B, shift=0):
     RA = turned(w[16:272].reshape(16, 16), fine(w, full, B, shift))
@@ -94,6 +94,6 @@ def by_places(w, full, A, K, shift=0):
     curve.B = None; return share(w, full, curve, shift)
 MAIN, DEEP, THIRD = (8, 8, 1), (8, 8, 6), (8, 8, 3, 1)
 @th.no_grad()
-def reading(w):
-    """Accuracy of one network: four places over all groups, the step to small cells on 5,040 orders, and on 720 one more step for depth and one for the third ratio."""
-    A = places.curves(w[None], 4); steps = by_lines(w, 7, MAIN) - by_places(w, 7, A[0], 4); more = by_lines(w, 6, DEEP) + by_lines(w, 6, THIRD) - 2 * by_lines(w, 6, MAIN); return places.read(w[None], A, 4)[0].item() + steps.mean().item() + more.mean().item()
+def reading(w, salt=0):
+    """Accuracy of one network: four places over all groups, the step to small cells on 5,040 orders, and on 720 one more step for depth and one for the third ratio. Every salt has points and orders of its own, so that the mean over several errs less."""
+    A = places.curves(w[None], 4, salt); steps = by_lines(w, 7, MAIN, salt) - by_places(w, 7, A[0], 4, salt); more = by_lines(w, 6, DEEP, salt) + by_lines(w, 6, THIRD, salt) - 2 * by_lines(w, 6, MAIN, salt); return places.read(w[None], A, 4, salt)[0].item() + steps.mean().item() + more.mean().item()
