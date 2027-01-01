@@ -1,17 +1,19 @@
-"""A note of at most 1,728 bytes on a network W that gives the accuracy of W + d for any small change d in 2.4 forward passes, written in 3 s.
+"""A note of at most 1,728 bytes on a network W that gives the accuracy of W + d for any small change d of its 432 weights in 2.5 forward passes, written in 3 s.
 
-It comes from the weights alone, no input is run and nothing is fitted to a truth. Changes of the 16 input weights hardly matter and are ignored. What it says
-and how well it holds is in research/angles/note.md.
+It comes from the weights alone and nothing is fitted to a truth. What it says and how well it holds is in research/angles/note.md.
 python -m az.note NAME writes one for ARC's network NAME and grades it at four noise levels.
 
-1. The calculation (reading.py) gives the accuracy of COPIES noisy copies and its slopes in all weights, at noise levels from LOW to HIGH.
-2. The principal axes of the slopes are the DIRECTIONS along which a copy's weights matter. d has the numbers y along them.
+1. The calculation (reading.py) gives the accuracy of COPIES noisy copies and its slopes in all weights, at noise levels from LOW to HIGH. Each sees one of SETS sets of
+   LINES and counts its change from W there.
+2. The principal axes of the slopes are the DIRECTIONS along which a copy's weights matter. d has the numbers y along them. A direction says for each of 26 receivers, the
+   units and the answers, how much of every one of PATTERNS patterns of its senders it takes. Senders are the units one input before and, for a unit, the input itself.
 3. Folds and curvatures are fitted to values and slopes, rounded to whole numbers and coded:
 
    accuracy = .1 + 1 / (2 sqrt(-F))
-   F = level + slope . y - sum_k curve_k y_k^2 / 2 - sum_j height_j (sqrt(1 + (fold_j . y + place_j)^2) - sqrt(1 + place_j^2)) - rest_1 m / 2 - rest_2 (sqrt(1 + m) - 1)
+   F = level + slope . y - sum_k curve_k y_k^2 / 2 - sum_j height_j (sqrt(1 + (fold_j . y + place_j)^2) - sqrt(1 + place_j^2)) - rest_1 m / 2 - rest_2 (sqrt(1 + m) - 1) + grow_1 g + grow_2 g^2 / 2
 
-with m = mean(d^2), for what lies outside the directions.
+g is how far d only makes the recurrent weights of W grow, and m the size of what else it does to them, for what lies outside the directions. Both are taken in the
+patterns. A network has no constants, so a gain of its input weights changes nothing and is taken out of d first.
 
 Damage adds up in F, and accuracy falls to chance as it grows. Near .9 a step of F is a step of accuracy.
 """
@@ -25,10 +27,15 @@ from az import reading as R
 from az.native import F64, I32, INT, kernel
 
 D = R.D
-COPIES, LOW, HIGH, UNIT, CLEAN = 2048, 4e-4, 4.8e-3, 0.002, 64  # changes count in UNITs, and W itself as CLEAN copies
-DIRECTIONS, FOLDS, PATTERNS, FINE = 16, 32, 10, 4.0
+COPIES, SETS, LINES, LOW, HIGH, UNIT, CLEAN = 4096, 128, 2**12, 4e-4, 4.8e-3, 0.002, 1024  # changes count in UNITs, and W itself as CLEAN copies
+DIRECTIONS, FOLDS, PATTERNS, FINE, GROW = 16, 32, 10, 4.0, 2.0 ** -np.array([17, 20])  # GROW are the steps of grow
 BYTES, ANSWER, BUDGET, FITTING = 1728, 2.5, 1.45e8, 1e4  # room, and passes to answer, to write and to fit a copy. A dear network gets fewer copies
 AXES = 0, 1, 2
+_grid = np.block([[np.arange(16, 272).reshape(16, 16), np.arange(16)[:, None]], [np.arange(272, 432).reshape(10, 16), np.full((10, 1), -1)]]).ravel()  # weights by receiver and sender
+KEEP = np.flatnonzero(_grid >= 0)  # an answer has no input
+ORDER = _grid[KEEP]
+INPUT, UNITS = np.flatnonzero(KEEP % 17 == 16), np.flatnonzero((KEEP < 16 * 17) & (KEEP % 17 < 16))  # weights from the input, and from unit to unit
+SCALE = np.where(KEEP % 17 == 16, 4.0, 1.0)  # input weights matter less and are kept finer
 FLAGS = "-march=native", "-mprefer-vector-width=512", "-ffast-math", "-fopenmp"
 
 
@@ -38,8 +45,8 @@ SIZES = FOLDS * DIRECTIONS, FOLDS, FOLDS, DIRECTIONS, DIRECTIONS, 2, 1
 ENDS = np.cumsum((0, *SIZES))
 PRIOR = np.repeat((1e-8, 1e-8, 1e-6, 0, 0, 0, 0), SIZES)  # a small cost on size keeps far folds from going wild
 FOLD, PLACE, HEIGHT, SLOPE, CURVE, REST, LEVEL = (slice(*x) for x in zip(ENDS, ENDS[1:]))
-rest = lambda d, stack: stack([(d * d).mean(1), 2 * (1 + (d * d).mean(1)) ** 0.5 - 2], 1)
 accuracy = lambda F: 0.1 + 0.5 * (-F.clip(max=-0.3087)) ** -0.5
+sizes = lambda m: (np.stack if isinstance(m, np.ndarray) else th.stack)([m, 2 * (1 + m) ** 0.5 - 2], 1)
 
 
 def normal(z, data, H):
@@ -190,8 +197,23 @@ coarse = lambda a: np.clip(np.rint(-4 * np.log2(np.maximum(abs(a), 1e-9) / 16)),
 
 
 def directions(Z, Q):
-    B = (Z @ (Q / 63).T).reshape(len(Z), -1)
+    B = (Z @ (Q / 63).T).reshape(len(Z), -1)[:, KEEP] / SCALE
     return B / np.maximum(np.linalg.norm(B, axis=1, keepdims=True), 1e-9)
+
+
+def settled(d, W):
+    """Changes d without the gain of the input weights."""
+    a = W[INPUT] / (W[INPUT] ** 2).sum() ** 0.5
+    d = d + 0
+    d[:, INPUT] -= (d[:, INPUT] @ a)[:, None] * a
+    return d
+
+
+def growth(d, W, Q):
+    """g and m of changes d. W and Q are arrays like d, here in numpy and in torch."""
+    w, x = W[UNITS].reshape(16, 16) @ Q[:16], d[:, UNITS].reshape(-1, 16, 16) @ Q[:16]
+    g = (x * w).sum((1, 2)) / (w * w).sum() ** 0.5
+    return g, ((x * x).sum((1, 2)) - g * g) / 256
 
 
 def units(n, m):
@@ -200,41 +222,44 @@ def units(n, m):
     return a, FINE * grain(n) / abs(a), FINE * grain(n)
 
 
-def coded(n, Q, Z, m, w, b, h, s, level):
+def coded(n, Q, Z, m, w, b, h, s, grow, level):
     return encode([(None, n, 1024), (Q, ()), (Z, AXES), *((None, x, 128) for x in m), (w, AXES[:2]), (b >> 6, ()), *((None, x & 63, 64) for x in b),
-                   (h, ()), (s, ()), (None, round(level * 2**16), 1 << 16)])
+                   (h, ()), (s, ()), *((x[None], ()) for x in grow), (None, round(level * 2**16), 1 << 16)])
 
 
 def decoded(data):
-    """Directions, parameters and the whole numbers of the directions."""
+    """Patterns, directions in their whole numbers, parameters and grow."""
     r = Reader(data)
-    n, Q, Z, m = r.number(1024), r.array((16, PATTERNS)), r.array((DIRECTIONS, 26, PATTERNS), AXES), np.array([r.number(128) for _ in range(FOLDS)])
+    n, Q, Z, m = r.number(1024), r.array((17, PATTERNS)), r.array((DIRECTIONS, 26, PATTERNS), AXES), np.array([r.number(128) for _ in range(FOLDS)])
     a, fold, step = units(n, m)
     w, b = r.array((FOLDS, DIRECTIONS), AXES[:2]) * fold[:, None], r.array(FOLDS) * 64
     b = (b + [r.number(64) for _ in range(FOLDS)]) * fold
-    h, s, level = r.array(DIRECTIONS + 2) * step, r.array(DIRECTIONS) * step, r.number(1 << 16) / 2**16
-    return directions(Z, Q), np.concatenate([w.ravel(), b, a, s, h, [-0.25 / (level - 0.1) ** 2]]), Z
+    h, s, grow, level = r.array(DIRECTIONS + 2) * step, r.array(DIRECTIONS) * step, np.concatenate([r.array(1), r.array(1)]) * GROW, r.number(1 << 16) / 2**16
+    return Q, Z, np.concatenate([w.ravel(), b, a, s, h, [-0.25 / (level - 0.1) ** 2]]), grow
 
 
-def read(data, d):
-    """Accuracy of the copies W + d (copies, 432), from the bytes."""
-    B, z, _ = decoded(data)
-    d, B, z = d[:, 16:].double() / UNIT, th.as_tensor(B, device=d.device), th.as_tensor(z, device=d.device)
-    y, b = d @ B.T, z[PLACE]
+def read(data, W, d):
+    """Accuracy of the copies W + d (copies, 432) of the network W (432), from the bytes."""
+    Q, Z, z, grow = decoded(data)
+    W, d = W.view(-1)[ORDER].double(), d[:, ORDER].double() / UNIT
+    B, Q, z = (th.as_tensor(x, device=d.device) for x in (directions(Z, Q), Q / 63, z))
+    d = settled(d, W)
+    (g, m), y, b = growth(d, W, Q), d @ B.T, z[PLACE]
     t = y @ z[FOLD].view(FOLDS, -1).T + b
-    return accuracy(z[LEVEL] + y @ z[SLOPE] - y * y @ z[CURVE] / 2 - rest(d, th.stack) @ z[REST] / 2 - ((1 + t * t).sqrt() - (1 + b * b).sqrt()) @ z[HEIGHT])
+    return accuracy(z[LEVEL] + y @ z[SLOPE] - y * y @ z[CURVE] / 2 - sizes(m) @ z[REST] / 2 - ((1 + t * t).sqrt() - (1 + b * b).sqrt()) @ z[HEIGHT] + (grow[0] + grow[1] * g / 2) * g)
 
 
-answering = lambda Z: (416 * PATTERNS + np.count_nonzero(Z) + FOLDS * (DIRECTIONS + 3) + 3 * DIRECTIONS + 416 + 8) / 2880  # passes
+# Passes to answer. The gain of the input weights, every drive of a pattern, g and m from the drives, y, folds, slopes and curvatures, and the rest
+answering = lambda Z: (32 + 432 * PATTERNS + 32 * PATTERNS + 2 + np.count_nonzero(Z) + FOLDS * (DIRECTIONS + 3) + 3 * DIRECTIONS + 12) / 2880
 
 
 def cost(data):
     """Forward passes an answer."""
-    return answering(decoded(data)[2])
+    return answering(decoded(data)[1])
 
 
-def shape(d, v, s, sd, level):
-    """The bytes, from values v and slopes s at copies d with noise sd, all in UNITs.
+def shape(W, d, v, s, sd, level):
+    """The bytes, from values v and slopes s at copies d of W with noise sd, all in UNITs, weights in ORDER.
 
     Directions are the principal axes of the slopes, as long as the slopes along them are large. Every number is rounded in steps worth the same F, as
     small as the room allows."""
@@ -243,28 +268,39 @@ def shape(d, v, s, sd, level):
     weight = 3 ** np.maximum(1 - abs(octave), 0) / np.exp(np.interp(octave, near_, np.log(spread)))  # each noise level counts by the spread of its values, UNIT three times
     weight = np.append(weight, CLEAN * weight[octave < -1.7].mean()) / weight.mean()
     real = np.append(np.ones(len(d)), 0)[:, None]
-    d, v, s = d[at] * real, np.append(v, level).clip(0.15, 0.999), s[at] * real
+    d, v, s = settled(d, W)[at] * real, np.append(v, level).clip(0.15, 0.999), s[at] * real
     steep = 0.5 * (v - 0.1) ** -3  # of F in the accuracy
     F, s, one = -0.25 * (v - 0.1) ** -2, s * steep[:, None], weight / steep**2
     two = one * np.append(sd, 0) ** 2
-    e, V = np.linalg.eigh((s * two[:, None]).T @ s / len(d))
-    Y = (e[:-DIRECTIONS - 1:-1, None] ** 0.5 * V[:, :-DIRECTIONS - 1:-1].T).reshape(-1, 26, 16)
+    e, V = np.linalg.eigh((s * two[:, None]).T @ s / len(d) * SCALE[:, None] * SCALE)
+    Y = np.zeros((DIRECTIONS, 26 * 17))
+    Y[:, KEEP] = e[:-DIRECTIONS - 1:-1, None] ** 0.5 * V[:, :-DIRECTIONS - 1:-1].T
+    Y = Y.reshape(-1, 26, 17)
     Q = np.rint(np.linalg.eigh(np.einsum("qij,qil->jl", Y, Y))[1][:, -PATTERNS:][:, ::-1] * 63).astype(int)
-    Y = Y @ (Q / 63) @ np.linalg.inv((Q / 63).T @ (Q / 63))
-    R.WORK.add_(len(d) * (416 * 416 + 4 * 416) + 10 * 416**3 + 10 * 16**3 + DIRECTIONS * 416 * (16 + 2 * PATTERNS))
+    Y = np.concatenate([y @ np.linalg.pinv(q / 63).T for y, q in ((Y[:, :16], Q), (Y[:, 16:, :16], Q[:16]))], 1)
+    g, m = growth(d, W, Q / 63)
+    along = np.zeros(432)  # the slope of g in d
+    along[UNITS] = (lambda w: w / np.linalg.norm(w) @ (Q[:16] / 63).T)(W[UNITS].reshape(16, 16) @ Q[:16]).ravel()
+    R.WORK.add_(len(d) * (432 * 432 + 4 * 432 + 272 * PATTERNS + 64 + 32 * PATTERNS) + 12 * 432**3 + 30 * 17**3 + DIRECTIONS * 432 * (17 + 2 * PATTERNS) + 544 * PATTERNS)
 
     def data(Z):
+        """What the fit sees with these directions, and grow, from the slope along g that the directions leave, by g."""
         B = directions(Z, Q)
-        R.WORK.add_(2 * len(d) * 416 * DIRECTIONS + len(d) * DIRECTIONS**2)
-        return [np.ascontiguousarray(x) for x in (d @ B.T, rest(d, np.stack), F, s @ B.T @ np.linalg.pinv(B @ B.T, hermitian=True), one, two)]
+        back = np.linalg.pinv(B @ B.T, hermitian=True)
+        out = along - along @ B.T @ back @ B
+        line = np.stack([np.ones(len(d)), g], 1)
+        grow = np.rint(np.linalg.solve((line * two[:, None]).T @ line, (line * two[:, None]).T @ (s @ out) / (out @ out)) / GROW).astype(int)
+        slope, rise = line @ (grow * GROW), line @ (grow * GROW / (1, 2)) * g
+        R.WORK.add_(2 * len(d) * 432 * DIRECTIONS + len(d) * (DIRECTIONS**2 + 450 + DIRECTIONS) + 4 * 432 * DIRECTIONS + 20 * DIRECTIONS**3)
+        return [np.ascontiguousarray(x) for x in (d @ B.T, sizes(m), F - rise, (s @ B.T - slope[:, None] * (along @ B.T)) @ back, one, two)], grow
 
     def size(n, Z, z):
         _, fold, step = units(n, coarse(z[HEIGHT]))
         w = near(z[FOLD].reshape(FOLDS, -1) / fold[:, None], AXES[:2])
-        return (26 + 13 * FOLDS + bits(Q, ()) + bits(Z, AXES) + bits(w, AXES[:2]) + sum(bits(x, ()) for x in (most(z[PLACE] / fold / 64), most(z[CURVE.start:REST.stop] / step), most(z[SLOPE] / step)))) / 8
+        return (60 + 13 * FOLDS + bits(Q, ()) + bits(Z, AXES) + bits(w, AXES[:2]) + sum(bits(x, ()) for x in (most(z[PLACE] / fold / 64), most(z[CURVE.start:REST.stop] / step), most(z[SLOPE] / step)))) / 8
 
     every = FOLD, PLACE, HEIGHT, SLOPE, CURVE, REST, LEVEL
-    x = data(np.rint(Y / grain(400)).astype(int))
+    x = data(np.rint(Y / grain(400)).astype(int))[0]
     z = fitted(start(*x), x, every, 40, 10, 3e-4)
     for _ in range(2):
         low, high = 0, 1023  # the finest step that fits
@@ -273,10 +309,10 @@ def shape(d, v, s, sd, level):
             low, high = (n, high) if size(n, near(Y / grain(n), AXES), z) <= BYTES - 3 else (low, n - 1)
         n = low
         Z = near(Y / grain(n), AXES)
-        z = fitted(z, data(Z), every, 8)
+        z = fitted(z, data(Z)[0], every, 8)
     while True:  # round one kind after another, what is not yet rounded makes up for it
-        x, m, r = data(Z), coarse(z[HEIGHT]), z.copy()
-        r[HEIGHT], fold, step = units(n, m)
+        (x, grow), high, r = data(Z), coarse(z[HEIGHT]), z.copy()
+        r[HEIGHT], fold, step = units(n, high)
         r = fitted(r, x, (FOLD, PLACE, SLOPE, CURVE, REST, LEVEL), 8)
         w = near(r[FOLD].reshape(FOLDS, -1) / fold[:, None], AXES[:2])
         r[FOLD] = (w * fold[:, None]).ravel()
@@ -290,7 +326,7 @@ def shape(d, v, s, sd, level):
         slope = most(r[SLOPE] / step)
         r[SLOPE] = slope * step
         r = fitted(r, x, (LEVEL,), 3)
-        out = coded(n, Q, Z, m, w, b, h, slope, accuracy(r[LEVEL])[0])
+        out = coded(n, Q, Z, high, w, b, h, slope, grow, accuracy(r[LEVEL])[0])
         if len(out) <= BYTES and answering(Z) <= ANSWER:
             return out
         n -= 2
@@ -299,16 +335,19 @@ def shape(d, v, s, sd, level):
 
 @th.no_grad()
 def write(W):
-    C, start = R.counted(R.Copies, W)
+    def start():
+        sets = R.ties(LINES, SETS)
+        return sets, R.follow(W.repeat(SETS, 1), sets, np.arange(SETS))[0], R.reading(W).item()
+
+    (sets, zero, level), begun = R.counted(start)
     sd = LOW * (HIGH / LOW) ** ((th.arange(COPIES, device=D) * (5**0.5 - 1) / 2) % 1)
     d = th.randn(COPIES, 432, generator=th.Generator(device=D).manual_seed(0), device=D) * sd[:, None]
-    d[:, :16] = 0  # the input weights hardly matter
-    which, few = np.random.default_rng(0).permutation(COPIES) % len(C.ends), 64
-    some, work = R.counted(C, d[:few], which[:few])
-    n = min(COPIES, int((BUDGET - start) / (work / few + FITTING)))
-    v, s = (th.cat(x) for x in zip(some, C(d[few:n], which[few:n])))
+    which, few = th.as_tensor(np.random.default_rng(0).permutation(COPIES) % SETS, device=D), 64
+    some, work = R.counted(R.follow, W + d[:few], sets, which[:few], True)
+    n = min(COPIES, int((BUDGET - begun) / (work / few + FITTING)))
+    v, s = (th.cat(x) for x in zip(some, R.follow(W + d[few:n], sets, which[few:n], True)))
     R.WORK.add_(4 * d.numel())
-    return shape(*(x.double().cpu().numpy() for x in (d[:n, 16:] / UNIT, C.level + v, s[:, 16:] * UNIT, sd[:n] / UNIT)), C.level)
+    return shape(*(x.double().cpu().numpy() for x in (W.view(-1)[ORDER], d[:n, ORDER] / UNIT, level + v - zero[which[:n]], s[:, ORDER] * UNIT, sd[:n] / UNIT)), level)
 
 
 def grade(data, W, sd, seed=0, copies=1024, n=2**22):
@@ -317,7 +356,7 @@ def grade(data, W, sd, seed=0, copies=1024, n=2**22):
 
     d = th.randn(copies, 432, generator=th.Generator(device=D).manual_seed(seed), device=D) * sd
     y = th.as_tensor(herd.accuracy(W + d, n, seed), dtype=th.double, device=D)
-    e = read(data, d) - y
+    e = read(data, W, d) - y
     return e.mean().item(), e.std().item(), ((y * (1 - y)).mean() / (e * e).mean()).item()
 
 
