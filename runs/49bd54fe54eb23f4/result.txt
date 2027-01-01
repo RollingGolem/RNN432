@@ -1,0 +1,166 @@
+Raw output of the study pure-note. Scripts are in this folder, run.sh replays the test, plan.txt is what was registered.
+Machine: one RTX 5080, torch 2.11.0, numpy 2.5.5, scipy 1.18.1, CuPy 14.3.0 for growing. No network, note or arm was dropped. No interim look at outcomes. 110 minutes.
+
+
+## REGISTERED, scored once. Ledger event 3094, code frozen at 4e0c394b, starts 7300000 to 7300023 and 7400000 to 7400009
+
+HELD   1. PRIMARY. Nothing fitted, and closer to the truth than the rule with two fitted shares
+         24 new networks: rms error 0.00076 [0.000537, 0.000981], mean +0.00033, worst +0.00198. Mean of four calculations 0.00065. Rule with two fitted shares 0.00282, mean -0.00077. predicted at most .0009 and less than the rule
+HELD   2. The same on networks trained a million steps
+         10 new networks: rms error 0.00058 [0.000213, 0.000846], mean +0.00012, worst -0.00131. Mean of four calculations 0.00064. Rule with two fitted shares 0.00335, mean -0.00034. predicted at most .0009
+HELD   3. Copy by copy on ARC's example
+         64 new copies: rms error 0.00019, mean +0.00009, spread left 0.00017, r 0.99997. Rule 0.00066. predicted at most .0004
+HELD   4. What a note takes
+         32 notes: written for 2.85e+08 to 2.9e+08 forward passes, 1702 to 1727 bytes, an answer 2.25 to 2.36. Earlier notes 6.15e+09. predicted at most 3e8, 1,728 and 2.5
+HELD   5. Notes on new networks
+         worth median 38914 [2.28e+04, 5.6e+04], lowest 15248, highest 277420 on 16. rms error median 0.0017, r 0.9935. predicted a median of at least 35,000 and none under 10,000
+HELD   6. Notes on networks trained a million steps
+         worth median 10715 [5.82e+03, 2.11e+04], lowest 3694, highest 30808 on 10. rms error median 0.0031, r 0.9924. predicted a median of at least 6,500 and none under 2,500
+HELD   7. Notes on ARC's networks
+         worth 20788, 7600, 5670, 18347, 41014, 10720. Earlier notes on the same copies 20806, 4883, 3771, 12933, 17329, 6409. predicted at least 13,000 for the example and a median of 7,000 for the others
+HELD   8. Closer than the earlier note for a twentieth of the work, on fragile networks too
+         mean squared error, new over earlier, same copies: median 0.70 [0.546, 0.757] on 8 new networks, 0.87 [0.685, 1.13] on 10 trained a million steps, lower in 7 and 7. ARC's six 1.00, 0.64, 0.67, 0.70, 0.42, 0.60. predicted both medians under 1 and at least 7 of 10
+
+ARC's six clean: rms error 0.00072 [0.000363, 0.0011], mean -0.00010, worst -0.00149. Mean of four calculations 0.00051. Rule with two fitted shares 0.00117, mean -0.00034. A reading takes 1.06e+08 passes
+Copy by copy, 16 each, median rms error of the reading and of the rule: fresh 0.00033 0.00077, long 0.00052 0.00136, arc 0.00037 0.00167
+Bias of the notes rms 0.0012 new, 0.0009 long, 0.0008 ARC's. Earlier notes 0.0009, 0.0035, 0.0014. Worth of the earlier notes, median 29905 new, 8368 long
+8 of 8 predictions held. SUPPORTED
+
+Rows. clean: truth, pure reading with salts 0 to 3, rule with two fitted shares, passes of a reading. new and old: mean and spread of the copies, bytes, passes an answer, passes to write, bias, spread left, r, worth.
+one and many: rms error, mean, spread left and r of the pure reading run copy by copy, then the same of the rule. fresh are the networks of 131,072 updates, long those of 1,048,576.
+
+fresh clean        0 0.87848 0.87894 0.87926 0.879 0.87838 0.87796 1.062e+08 | 81s
+fresh clean        1 0.90546 0.90567 0.90615 0.90565 0.90593 0.90489 1.062e+08 | 34s
+fresh clean        2 0.87557 0.87639 0.87609 0.87634 0.87642 0.87487 1.062e+08 | 34s
+fresh clean        3 0.89553 0.89551 0.89593 0.89544 0.89553 0.89492 1.062e+08 | 35s
+fresh clean        4 0.82834 0.82903 0.82882 0.82926 0.82808 0.82758 1.062e+08 | 35s
+fresh clean        5 0.88834 0.88758 0.88839 0.88749 0.88818 0.8882 1.062e+08 | 35s
+fresh clean        6 0.82924 0.82909 0.83027 0.82993 0.82982 0.8299 1.062e+08 | 35s
+fresh clean        7 0.89446 0.89505 0.89483 0.89474 0.89455 0.89303 1.062e+08 | 34s
+fresh clean        8 0.8245 0.82648 0.82722 0.82659 0.82522 0.82687 1.062e+08 | 34s
+fresh clean        9 0.81466 0.81607 0.81514 0.81539 0.81473 0.81589 1.062e+08 | 35s
+fresh clean       10 0.94514 0.94534 0.94575 0.94553 0.94548 0.94588 1.062e+08 | 35s
+fresh clean       11 0.87001 0.87001 0.87011 0.87014 0.86963 0.87095 1.062e+08 | 34s
+fresh clean       12 0.89759 0.89675 0.89637 0.89766 0.89568 0.88549 1.062e+08 | 34s
+fresh clean       13 0.84362 0.8442 0.84351 0.84407 0.84388 0.8419 1.062e+08 | 34s
+fresh clean       14 0.86719 0.86642 0.86642 0.86666 0.86613 0.86463 1.062e+08 | 61s
+fresh clean       15 0.86643 0.8665 0.86698 0.86655 0.86682 0.86493 1.062e+08 | 50s
+fresh clean       16 0.90123 0.90188 0.90223 0.90177 0.90165 0.89993 1.062e+08 | 21s
+fresh clean       17 0.77706 0.77708 0.77709 0.7783 0.77719 0.77479 1.062e+08 | 32s
+fresh clean       18 0.85284 0.85331 0.85372 0.8539 0.85327 0.85213 1.062e+08 | 34s
+fresh clean       19 0.79188 0.79319 0.79254 0.79295 0.79213 0.7913 1.062e+08 | 34s
+fresh clean       20 0.86827 0.86937 0.86925 0.8689 0.86865 0.87096 1.062e+08 | 43s
+fresh clean       21 0.83566 0.83507 0.83624 0.83563 0.83545 0.83422 1.062e+08 | 34s
+fresh clean       22 0.89198 0.89216 0.89232 0.89285 0.89234 0.89343 1.062e+08 | 35s
+fresh clean       23 0.8999 0.90024 0.9003 0.90017 0.90009 0.90026 1.062e+08 | 35s
+long clean        0 0.94471 0.94341 0.94351 0.94337 0.9434 0.93481 1.062e+08 | 106s
+long clean        1 0.87293 0.87343 0.87428 0.87368 0.87436 0.87514 1.062e+08 | 44s
+long clean        2 0.90149 0.90143 0.90152 0.90192 0.90165 0.90118 1.062e+08 | 36s
+long clean        3 0.92379 0.92376 0.9243 0.92362 0.92387 0.92369 1.062e+08 | 35s
+long clean        4 0.95847 0.95872 0.95871 0.95892 0.95863 0.9593 1.062e+08 | 47s
+long clean        5 0.94336 0.94348 0.94377 0.9435 0.94342 0.94285 1.062e+08 | 37s
+long clean        6 0.91248 0.91251 0.91301 0.91286 0.91289 0.91193 1.062e+08 | 35s
+long clean        7 0.9462 0.9464 0.94678 0.94675 0.9467 0.9478 1.062e+08 | 35s
+long clean        8 0.96067 0.96104 0.96118 0.96123 0.96097 0.96208 1.062e+08 | 44s
+long clean        9 0.77275 0.77381 0.77196 0.77433 0.7743 0.77469 1.062e+08 | 21s
+arc clean  example 0.95301 0.95338 0.9536 0.95377 0.95329 0.95251 1.062e+08 | 97s
+arc clean       s0 0.91004 0.91039 0.90989 0.90981 0.90934 0.90857 1.062e+08 | 35s
+arc clean       s1 0.88014 0.87865 0.8798 0.87953 0.87967 0.87845 1.062e+08 | 35s
+arc clean       s2 0.94848 0.94885 0.94915 0.94952 0.94923 0.94861 1.062e+08 | 35s
+arc clean       s3 0.93206 0.93243 0.93302 0.93273 0.93204 0.93376 1.062e+08 | 47s
+arc clean       s4 0.88974 0.88915 0.88997 0.89004 0.88927 0.88954 1.062e+08 | 35s
+fresh new        0 0.8494 0.019888 1723 2.3146 2.882e+08 0.00032254 0.0014749 0.9973 55998 | 135s
+fresh new        1 0.88266 0.010323 1718 2.3524 2.862e+08 0.00074342 0.0014412 0.99027 39374 | 97s
+fresh new        2 0.86458 0.0074353 1710 2.3424 2.857e+08 0.0012272 0.00085892 0.99332 52172 | 95s
+fresh new        3 0.87164 0.013714 1705 2.341 2.871e+08 -9.1385e-05 0.0018252 0.99195 33479 | 94s
+fresh new        4 0.81332 0.0094076 1702 2.3372 2.861e+08 0.00047724 0.00095217 0.99487 1.339e+05 | 94s
+fresh new        5 0.84371 0.022127 1716 2.3281 2.869e+08 1.0483e-05 0.0025177 0.99371 20745 | 92s
+fresh new        6 0.79934 0.013912 1721 2.342 2.864e+08 0.00089777 0.0017337 0.99222 42060 | 92s
+fresh new        7 0.87343 0.01373 1727 2.349 2.854e+08 -0.00060566 0.0012354 0.99598 58343 | 92s
+fresh new        8 0.78969 0.027204 1725 2.3087 2.872e+08 0.0025711 0.0020584 0.99715 15248 | 92s
+fresh new        9 0.78321 0.020567 1706 2.3441 2.875e+08 0.0020489 0.0023369 0.99466 17545 | 91s
+fresh new       10 0.92673 0.01478 1722 2.309 2.869e+08 0.00024107 0.0014399 0.9954 31784 | 64s
+fresh new       11 0.85117 0.0085464 1720 2.3524 2.867e+08 0.0010421 0.0014861 0.98542 38454 | 92s
+fresh new       12 0.88353 0.0083089 1712 2.3347 2.888e+08 -0.00050034 0.0020664 0.96951 22771 | 94s
+fresh new       13 0.8328 0.0069837 1713 2.3212 2.866e+08 0.00020223 0.0006792 0.99544 2.774e+05 | 93s
+fresh new       14 0.857 0.0056238 1727 2.3451 2.880e+08 -0.0023807 0.00093018 0.98629 18756 | 93s
+fresh new       15 0.8546 0.0059622 1716 2.3646 2.864e+08 0.0002751 0.00091817 0.98833 1.353e+05 | 93s
+long new        0 0.92579 0.0072385 1726 2.3267 2.876e+08 -0.0021001 0.002063 0.96148 7924.9 | 131s
+long new        1 0.6646 0.084265 1714 2.2517 2.890e+08 0.0013816 0.0075071 0.99606 3707.5 | 91s
+long new        2 0.83426 0.024278 1724 2.3417 2.867e+08 -0.00030413 0.0032657 0.99097 12811 | 88s
+long new        3 0.84941 0.027831 1724 2.3059 2.880e+08 9.4987e-05 0.0037904 0.99109 8852.7 | 88s
+long new        4 0.85551 0.056419 1713 2.2722 2.900e+08 0.00081777 0.0056535 0.99502 3694.4 | 87s
+long new        5 0.8927 0.026612 1705 2.301 2.846e+08 7.3933e-05 0.0017995 0.99772 29342 | 87s
+long new        6 0.88288 0.016083 1713 2.3226 2.882e+08 5.4834e-05 0.0018298 0.99379 30808 | 92s
+long new        7 0.9158 0.01408 1722 2.3299 2.883e+08 -0.00039968 0.002187 0.9893 15576 | 92s
+long new        8 0.93247 0.010304 1707 2.334 2.884e+08 -0.00058296 0.0021593 0.9779 12578 | 92s
+long new        9 0.64735 0.063715 1702 2.2628 2.878e+08 -8.0499e-05 0.0054192 0.99674 7641 | 92s
+arc new  example 0.92044 0.022646 1727 2.2806 2.890e+08 0.00029139 0.0018484 0.9967 20788 | 168s
+arc new       s0 0.80335 0.033871 1710 2.2528 2.870e+08 0.00064023 0.0044996 0.9918 7599.7 | 85s
+arc new       s1 0.77711 0.046783 1720 2.292 2.864e+08 -0.0017344 0.0052135 0.994 5670.2 | 89s
+arc new       s2 0.92455 0.0088485 1726 2.3368 2.872e+08 0.00066262 0.0018336 0.98148 18347 | 92s
+arc new       s3 0.9068 0.009763 1713 2.3267 2.853e+08 3.9171e-05 0.0014348 0.99044 41014 | 93s
+arc new       s4 0.80356 0.029059 1713 2.3146 2.865e+08 0.00027789 0.0038187 0.99155 10720 | 93s
+fresh old        0 0.8494 0.019888 1726.5 2.0229 6.215e+09 -0.00051617 0.0017398 0.99625 38759 | 115s
+fresh old        1 0.88266 0.010323 1727.2 2.0194 6.116e+09 -0.00051112 0.0018616 0.98421 27787 | 106s
+fresh old        2 0.86458 0.0074353 1727.5 2.0333 6.164e+09 -0.00075468 0.0010054 0.99082 74092 | 107s
+fresh old        3 0.87164 0.013714 1728 2.0264 6.159e+09 -0.00077243 0.0021489 0.98798 21440 | 108s
+fresh old        4 0.81332 0.0094076 1726.2 2.0681 6.125e+09 -0.00043745 0.0011961 0.99203 93624 | 107s
+fresh old        5 0.84371 0.022127 1727.8 2.0576 6.140e+09 -0.0013444 0.0031296 0.99108 11333 | 108s
+fresh old        6 0.79934 0.013912 1726.5 2.0542 6.131e+09 0.00039379 0.0022092 0.98736 31842 | 103s
+fresh old        7 0.87343 0.01373 1727.8 2.0056 6.183e+09 -0.0013914 0.0014185 0.99468 27967 | 103s
+long old        0 0.92579 0.0072385 1726.2 1.9743 6.200e+09 -0.010645 0.0021658 0.95736 581.72 | 110s
+long old        1 0.6646 0.084265 1726.8 2.0368 6.223e+09 -0.0020314 0.0063687 0.99738 4833.7 | 108s
+long old        2 0.83426 0.024278 1727.8 1.9986 6.209e+09 -0.0019725 0.0038003 0.98804 7516 | 108s
+long old        3 0.84941 0.027831 1727.2 2.0264 6.259e+09 -0.00048911 0.0039297 0.99005 8115.5 | 109s
+long old        4 0.85551 0.056419 1726.2 2.0208 6.260e+09 -0.0012728 0.0052167 0.99575 4180.7 | 109s
+long old        5 0.8927 0.026612 1727 1.9951 6.191e+09 -0.0006126 0.0020762 0.99698 20310 | 107s
+long old        6 0.88288 0.016083 1726.5 1.9674 6.148e+09 -0.00027763 0.0019201 0.99291 27428 | 106s
+long old        7 0.9158 0.01408 1726.5 1.9639 6.206e+09 0.00035166 0.0023982 0.98555 13104 | 107s
+long old        8 0.93247 0.010304 1727.8 1.9674 6.191e+09 -0.00040433 0.0026712 0.96677 8620.6 | 106s
+long old        9 0.64735 0.063715 1728 2.0125 6.253e+09 0.00043702 0.0044201 0.99811 11377 | 108s
+arc old  example 0.92044 0.022646 1726.5 1.9674 6.198e+09 -0.00029393 0.0018472 0.99678 20806 | 114s
+arc old       s0 0.80335 0.033871 1726.5 2.0229 6.257e+09 -0.0012865 0.0055219 0.98709 4883.2 | 109s
+arc old       s1 0.77711 0.046783 1727.8 2.0521 6.235e+09 -0.0021864 0.0063723 0.99235 3771.5 | 108s
+arc old       s2 0.92455 0.0088485 1727.8 1.9743 6.130e+09 -0.0013462 0.0018918 0.97693 12933 | 106s
+arc old       s3 0.9068 0.009763 1727.2 1.9708 6.146e+09 0.0012685 0.0018071 0.9832 17329 | 106s
+arc old       s4 0.80356 0.029059 1727.2 2.075 6.157e+09 -0.0012727 0.0047853 0.98779 6409.2 | 109s
+arc many  example 0.00019218 9.1865e-05 0.00017014 0.99997 0.00065996 -0.00031393 0.0005851 0.99966 | 577s
+fresh one        0 0.0005948 0.00056847 0.00018075 0.99996 0.00065453 -0.00050255 0.0004331 0.99978 | 124s
+fresh one        1 0.00017915 4.0799e-05 0.00018016 0.99994 0.00067597 -0.00064032 0.00022375 0.99981 | 138s
+fresh one        2 0.00048926 0.00046183 0.00016684 0.99945 0.00088874 -0.00086086 0.00022813 0.99893 | 104s
+fresh one        3 0.000168 5.497e-05 0.00016395 0.99996 0.00086887 -0.0007871 0.00038005 0.99975 | 77s
+long one        0 0.0013832 -0.001361 0.00025459 0.99954 0.010817 -0.010747 0.0012713 0.99449 | 95s
+long one        1 0.00065696 0.00050701 0.00043147 0.99999 0.001571 -0.0011981 0.0010494 0.99996 | 76s
+long one        2 0.00021182 -8.0094e-05 0.00020252 0.99994 0.0011442 -0.0010464 0.00047812 0.99966 | 76s
+long one        3 0.00038666 0.00023824 0.00031453 0.99995 0.0011583 -0.00062234 0.001009 0.99948 | 76s
+arc one       s0 0.00033743 -4.2301e-05 0.00034575 0.99997 0.001985 -0.0019417 0.00042622 0.99996 | 165s
+arc one       s1 0.00054115 -0.00025285 0.00049414 0.99994 0.0016662 -0.0014174 0.00090463 0.99978 | 133s
+arc one       s2 0.00029369 0.00014379 0.00026448 0.99927 0.0018046 -0.0010635 0.0015057 0.97909 | 102s
+arc one       s3 0.0003718 0.00031497 0.00020403 0.9997 0.001509 0.0013851 0.00061849 0.99851 | 146s
+arc one       s4 0.0004939 2.7865e-06 0.00051009 0.99992 0.0015099 -0.0013471 0.0007043 0.99982 | 140s
+
+
+## FIRST ATTEMPT, event 3091, commit f21b5aac, stopped by a crash
+
+Its tenth note divided 0 by 0 at start 7300009, where every unit is silent at one last point holding 3e-8 of the law. The 18 notes written before were opened only after the test above. Worth then and in the test:
+fresh 61511 55998, 37653 39374, 52382 52172, 34171 33479, 139800 133900, 20230 20745, 40560 42060, 59562 58343, 15067 15248 | largest change of bias 1.9e-04, of spread left 4.8e-05
+long 11695 7925, 3606 3708, 12449 12811, 8802 8853, 4389 3694, 30440 29342, 29706 30808, 17312 15576, 11561 12578 | largest change of bias 6.7e-04, of spread left 4.2e-04
+Rewriting a note does not give the same bytes, for the card adds in no fixed order and the fit starts to differ.
+
+
+## EXPLORATORY, after the test, on the same networks. The fine calculation has not converged in its points a cell
+
+The reading uses 32 points a cell, chosen in development for its cost and error. Twice as many move it up, error in 1e-4:
+                             rms error   mean    worst
+24 new, 32 points              7.6       +3.3    +19.9
+24 new, 64 points             12.0       +8.3    +37.1
+10 long, 32 points             5.8       +1.1    -13.0
+10 long, 64 points             8.6       +6.4    +18.8
+Two errors cancel in part. Lines through few points carry noise of their own, which reads low, and the leftover that lines miss is dropped, which reads high. So the reading holds no fitted number, but the number of points stands for one that
+was picked with errors in view. Main step alone against real inputs drawn in its own 720 orders (diagnosis, 2^16 inputs an order), on the six networks read worst and one from development:
+32 points, 8x8 cells    7300008 +10.6  7400000 -11.0  7300012 -29.3  7300014  -9.8  7300019 +12.7  7300009 +22.9  7200000 +11.7
+64 points, 8x8 cells            +35.7           -0.9           -7.2           +0.9          +21.3          +32.5          +17.1
+128 points, 8x8 cells           +46.7           +4.3           -2.1           +2.8          +27.1          +39.5          +21.2
+64 points, 8x8x3x6 cells        +26.0           -1.3           -1.7           +2.3          +13.5          +11.7           +9.3
+The level of a note is as wrong as the fine calculation. Level estimated four times with other copies, points and orders: 7300008 +14.5 (one differs by 8.0), 7400000 -16.6 (9.4), 7300014 -14.3 (8.9), 7300002 +5.4 (3.5).
