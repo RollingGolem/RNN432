@@ -1,4 +1,4 @@
-"""Deduce accuracy over bands of leader heights and the whole gap. No input is run.
+"""Integrate over Sobol-selected bands of leader heights and the whole gap. Used for refining advice.
 
 Remove the later member b of the closest leading pair. The nine others are r (v + h), where v has zero mean and unit length. Put r y at b.
 The two free coordinates 3h and y are normal coordinates divided by the length of eight more. Their density is 4 / (pi (1 + 9h² + y²)^5).

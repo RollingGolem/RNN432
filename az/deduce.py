@@ -1,4 +1,4 @@
-"""Cells for rare failures and for the leads and derivatives used to write advice. For accuracy use the two-variable integral in sheet.py.
+"""Cells for rare failures and for the leads and derivatives used to write advice. For accuracy use the order cones in cones.py.
 
 1. CELLS. An input belongs to an arrival order, the number c of its values above zero and its closest leading tie, first with second (k = 0) or second with third (k = 1). Open the
    gap g of this tie by moving the first rank by 2 g and the second by g. At a fixed gap, as a share of the other gaps, the inputs of an order are a cone with nine edges, the nine
@@ -17,7 +17,7 @@ import numpy as np
 import torch as th
 
 from az import reading as R
-from az.sheet import accuracy
+from az.cones import accuracy as accuracy
 
 D, F64, TEN = R.D, R.F64, math.factorial(10)
 CLASSES = [(k, c) for c in range(11) for k in (0, 1) if c != k + 1]  # the two that tie have one sign

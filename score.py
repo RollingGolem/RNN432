@@ -5,7 +5,7 @@ uv run score.py rare [NAMES]       functions f(W, n, salt, levels) that give the
 uv run score.py advice [NAMES]     modules with write(W), bytes on one network, and read(bytes, W, d), the accuracy of every W + d (changes, 432)
 
 --fresh grows 12 networks instead of using ARC's six. --seed N grows the same ones again.
-NAMES are import paths such as az.sheet.accuracy or ideas.mine.f. Kernels count their own work, an idea in plain torch adds its multiply-adds to az.reading.WORK.
+NAMES are import paths such as az.cones.accuracy or ideas.mine.f. Kernels count their own work, an idea in plain torch adds its multiply-adds to az.reading.WORK.
 """
 import argparse
 import time
@@ -17,19 +17,20 @@ import torch as th
 from az import herd, nets
 from az.reading import counted
 
-BEST = dict(accuracy=["az.sheet.accuracy"], rare=["az.deduce.rare"], advice=["az.advice"])
+BEST = dict(accuracy=["az.cones.accuracy"], rare=["az.deduce.rare"], advice=["az.advice"])
 SALTS, SECONDS = 8, 1.5  # repeats at every size, and how long an idea may have taken before it goes one size up
 NOISE, COPIES = (0.0005, 0.001, 0.002, 0.004), 128  # on all weights
 
 
-def ladder(name, W, *more, through=None):
+def ladder(name, W, *more, through=None, step=4):
     """Estimates of f for rising n (salts, networks, ...), with their passes a network, until the time is up."""
     module, f = name.rsplit(".", 1)
     f, n, begun = getattr(import_module(module), f), 2**9, time.time()
+    repeats = 1 if getattr(f, "deterministic", False) else SALTS
     while n <= (through or 2**21) and (through is not None or time.time() - begun < SECONDS):
-        got, passes = counted(lambda: th.stack([f(W, n, salt, *more).double() for salt in range(SALTS)]))
-        yield n, got, max(passes / SALTS / len(W), 1e-9)
-        n *= 4
+        got, passes = counted(lambda: th.stack([f(W, n, salt, *more).double() for salt in range(repeats)]))
+        yield n, got, max(passes / repeats / len(W), 1e-9)
+        n *= step
 
 
 def ratio(e, fair):
@@ -40,15 +41,16 @@ def ratio(e, fair):
     return f"{e.sum() / fair.sum():{fmt}} [{low:{fmt}}, {high:{fmt}}]"
 
 
-def accuracy(names, labels, W, wrong, through=None):
+def accuracy(names, labels, W, wrong, through=None, step=4):
     p = wrong[:, 0]
     for name in names:
-        runs = " (runs at ties)" if name == "az.reading.reading" else ""
-        print(f"\n{name}{runs}\n{'n':>9} {'passes':>9} {'rms error':>10}   squared error over sampling's")
-        for n, got, passes in ladder(name, W, through=through):
-            e, fair = (1 - got - p).square().mean(0), p * (1 - p) / passes
+        runs = {"az.reading.reading": " (runs at ties)", "az.sheet.accuracy": " (Sobol bands)"}.get(name, "")
+        print(f"\n{name}{runs}\n{'n':>9} {'passes':>10} {'bias':>10} {'rms error':>10}   squared error over sampling's")
+        for n, got, passes in ladder(name, W, through=through, step=step):
+            diff = got - (1 - p)
+            e, fair = diff.square().mean(0), p * (1 - p) / passes
             worst = (e / fair).argmax()
-            print(f"{n:9d} {passes:9.2g} {e.mean().sqrt():10.6f}   {ratio(e, fair)}, worst {(e / fair)[worst]:.3f} on {labels[worst]}", flush=True)
+            print(f"{n:9d} {passes:10.1f} {diff.mean():+10.6f} {e.mean().sqrt():10.6f}   {ratio(e, fair)}, worst {(e / fair)[worst]:.3f} on {labels[worst]}", flush=True)
 
 
 def rare(names, labels, W, wrong, through=None):
@@ -111,6 +113,7 @@ if __name__ == "__main__":
     parser.add_argument("--long", type=int, default=0, metavar="K", help="give the last K fresh networks the full 1,048,576 updates")
     parser.add_argument("--seed", type=int, default=int(time.time()))
     parser.add_argument("--through", type=int, help="score the accuracy or rare ladder through n, ignoring the time limit")
+    parser.add_argument("--step", type=int, choices=(2, 4), default=4, help="multiply n by this at each accuracy step (default 4)")
     parser.add_argument("--passes", type=int, nargs="+", default=[], help="also refine advice with estimate(W, bytes, d, passes) at these work targets")
     parser.add_argument("--single", action="store_true", help="also change each weight in turn by .02")
     parser.add_argument("--truth", type=int, default=2**23, help="inputs for measuring the effect of each change")
@@ -119,11 +122,13 @@ if __name__ == "__main__":
         parser.error("use --fresh N with N positive and 0 <= --long <= N")
     if a.question != "advice" and (a.single or a.passes):
         parser.error("--passes and --single are for advice")
+    if a.question != "accuracy" and a.step != 4:
+        parser.error("--step is for accuracy")
     if a.truth < 1 or any(p < 1 for p in a.passes) or (a.through is not None and a.through < 512):
         parser.error("use positive --truth and --passes, and --through of at least 512")
     if a.fresh:
         print(f"networks grown from --seed {a.seed}")
     with th.no_grad():
         batch = nets.fresh(a.fresh, a.seed, a.long) if a.fresh else nets.arc()
-        args = (a.passes, a.single, a.truth) if a.question == "advice" else (a.through,)
+        args = {"advice": (a.passes, a.single, a.truth), "accuracy": (a.through, a.step), "rare": (a.through,)}[a.question]
         globals()[a.question](a.names or BEST[a.question], *batch, *args)
