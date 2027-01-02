@@ -1,13 +1,14 @@
 """Deduce second-argmax accuracy by propagating distributions over order cones.
 
-X = e @ V in decreasing order, with positive spacings e. A reference law of independent exponentials makes
-u = e/sum(e) uniform on a simplex. Only u matters. density() corrects its law for normal inputs.
+The ordered inputs are e @ V for positive spacings e. Under independent exponentials,
+u = e/sum(e) is uniform on a simplex. Only u matters. Use a quadratic weight for normal inputs.
+A full group of 720 orders also resolves the order of the nine spacings behind the leader gap.
 The discrete order sum and the continuous law are both approximate. No input points or random numbers.
 """
 
 import ctypes
 from functools import cache, lru_cache
-from itertools import permutations
+from itertools import islice, permutations
 from math import comb, lcm
 
 import numpy as np
@@ -17,15 +18,29 @@ from scipy.special import ndtr
 
 from az import native, reading
 
-# G is the shortest leading spacing in exponential units, S the sum of the other nine.
-# Under the reference law P(G > t S) = (1+t)^-9. Split off the first quartile.
-FAR = 3 / 4
-CUT = FAR ** (-1 / 9) - 1
-# Match the near part's E[G/S]. Above CUT the change of coordinates is exact.
-SCALES = ((1 - FAR * (1 + 9 * CUT)) / (1 - FAR), 1 + CUT)
+# The two leading gaps open together. In exponential units let G be the smaller gap, S the sum of the other nine spacings.
+# Each law holds the input coefficients and the angular integral above each cut on G/S.
 LAW = np.dtype(
-    [("v", "d", (10, 6)), ("whole", "d", (6, 6)), ("tail", "d", (6, 6)), ("cut", "d"), ("scale", "d", 2), ("mass", "d"), ("shift", "d", (2, 2))]
+    [
+        ("v", "d", (10, 6)),
+        ("angular", "d", (2, 6, 6)),
+        ("radial", "d", (3, 3)),
+        ("mass", "d", 3),
+        ("cut", "d", 3),
+        ("scale", "d", 3),
+        ("shift", "d", (2, 2)),
+    ]
 )
+
+
+def ranges(data, edges):
+    """P(G > t S) = (1+t)^-9. Match each interval's conditional mean of G/S when projecting switches."""
+    p = 1 - np.array([0, *edges, 1])
+    cut = p[:-1] ** (-1 / 9) - 1
+    moment = 9 * p ** (8 / 9) - 8 * p
+    data["cut"][..., : len(cut)] = cut
+    data["scale"][..., : len(cut)] = np.diff(moment) / np.diff(p) - 8 * cut
+    return cut
 
 
 @cache
@@ -144,18 +159,22 @@ def orbits():
     return base[order][:, turns], u[order], dist[order], weight[a] * weight[b]
 
 
-def places(n):
-    """Complete groups vary the remaining seven ranks. Exhaust the affine permutations of seven before varying the other five."""
-    group = orbits()[0]
-    out = []
+def tails():
+    """Permute seven remaining ranks, covering all pairs before changing the other five."""
     for tail in permutations(range(2, 7)):
         for stride in range(1, 7):
             for offset in range(7):
-                order = np.r_[0, 1, 2, 3 + (stride * np.array([0, 1, *tail]) - offset) % 7]
-                out.append(order[group[:n]])
-                n -= len(out[-1])
-                if not n:
-                    return np.concatenate(out)
+                yield (stride * np.array([0, 1, *tail]) - offset) % 7
+
+
+def places(n):
+    group = orbits()[0]
+    out = []
+    for tail in tails():
+        out.append(np.r_[0, 1, 2, 3 + tail][group[:n]])
+        n -= len(out[-1])
+        if not n:
+            return np.concatenate(out)
     raise ValueError("all orders exhausted")
 
 
@@ -219,6 +238,7 @@ def laws():
     p, V = chambers()
     data = np.zeros(22, LAW)
     ends = np.zeros((22, 6), np.int32)
+    cuts = ranges(data, [1 / 4])
     for i in np.nonzero(p)[0]:
         c, k = divmod(i, 2)
         # Retain each leading gap and the lowest spacing, condition the others on their sums within each sign.
@@ -229,9 +249,9 @@ def laws():
         for j in range(len(stop)):
             U[:, j] = V[i, group == j].mean(0)
         W = density(V[i])
-        data["whole"][i], _ = tilt(W, group, 0)
-        data["tail"][i], data["mass"][i] = tilt(W, group, CUT)
-        data["cut"][i], data["scale"][i] = CUT, SCALES
+        for j, cut in enumerate(cuts):
+            data["angular"][i, j], data["mass"][i, j] = tilt(W, group, cut)
+        data["mass"][i, 0] = 1
         if i >= 4 and i != 5:
             # Which tied rank arrived first fixes the shifts in the other two columns.
             for first in range(2):
@@ -242,38 +262,97 @@ def laws():
     return ends, data
 
 
-@cache
-def subdivide():
-    """Order the other nine exponential spacings. The 72 affine permutations put each pair at every pair of ranks."""
-    _, V = chambers()
-    order = maps()[-72:, :9]
-    # The ordered exponentials are cumulative sums of exponential spacings of means 1/j.
-    U = np.cumsum(V[4:, 1:][:, order], axis=2) / np.arange(1, 10)[None, None, :, None]
-    volume = np.ones(U.shape[:2])
-    # Rescale the rays to equal contributions to mean squared radius. Their product scales the volume.
-    for _ in range(16):
-        gram = U @ U.swapaxes(-1, -2)
-        s = (gram.sum(-1) + gram.diagonal(axis1=-2, axis2=-1)) ** -0.5
+def compress(U):
+    """Two gamma sums for nine ordered exponential spacings. Keep their mean and as much variance as fits in the order."""
+    mu = U.mean(1)
+    z = U - mu[:, None]
+
+    def norm2(x):
+        return (x * x).sum(-1)
+
+    r = np.arange(1, 9)
+    odds = r / (9 - r)
+    # Split where the group means explain most variance. Then choose multiplicities to recover the total variance.
+    v = z.cumsum(1)[:, :8] / r[:, None]
+    i = np.arange(len(U))
+    v = v[i, (norm2(v) * odds).argmax(1)]
+
+    def gaps(x):
+        return -np.c_[np.diff(np.maximum(x, 0), axis=1, append=0), np.diff(np.minimum(x, 0), axis=1, prepend=0)]
+
+    # The first mean can move to mu+v. Limit the opposite movement by the first vanishing spacing.
+    g = gaps(mu)
+    rate = np.divide(gaps(mu + v) - g, g, out=np.zeros_like(g), where=g > 0).max(1)
+    bound = 1 / np.maximum(1, rate[:, None] * odds)
+    goal = norm2(z).mean(1) / norm2(v)
+    energy = np.minimum(goal[:, None], odds * bound**2)
+    j = energy.argmax(1)
+    delta = v * np.sqrt(energy[i, j] / odds[j])[:, None]
+    return mu + delta, mu - odds[j, None] * delta, r[j]
+
+
+def subdivide(kind, order):
+    """Within each order also separate the orders of the nine background spacings."""
+    V = chambers()[1][kind]
+    # Ordered exponentials have exponential spacings with means 1/j.
+    U = np.cumsum(V[np.arange(len(V))[:, None], order + 1], axis=1) / np.arange(1, 10)[None, :, None]
+    volume = np.ones(len(U))
+    for _ in range(12):
+        gram = U @ U.swapaxes(1, 2)
+        s = (gram.sum(-1) + gram.diagonal(axis1=1, axis2=2)) ** -0.5
         U *= s[..., None]
         volume *= s.prod(-1)
-    # Use the mean quadratic along the gap. Integrate (C + 2 B t + A t²)^-5 from zero to infinity by parts.
-    D = V[4:, 0]
-    A, B, C = (D * D).sum(1)[:, None], (U.mean(2) * D[:, None]).sum(-1), 0.1
+    # Equal contributions to mean squared radius. Integrate (C + 2 B t + A t²)^-5 along the gap.
+    D = V[:, 0]
+    A, B, C = (D * D).sum(1), (U.mean(1) * D).sum(1), 0.1
     det = A * C - B * B
     I = np.arccos(B / np.sqrt(A * C)) / np.sqrt(det)
     for j in range(2, 6):
         I = ((2 * j - 3) * A * I - B * C ** (1 - j)) / (2 * (j - 1) * det)
-    # Normalize mass, then match the density at zero. Sum the new spacings in blocks between successive squares.
-    volume *= I
-    data = np.zeros(volume.shape, LAW)
-    X = data["v"]
-    X[:, :, :, 0] = D[:, None] * (9 * I * C**5)[..., None]
-    for i in range(1, 4):
-        X[:, :, :, i] = U[:, :, (i - 1) ** 2 : i * i].mean(2)
-    data["cut"][:], data["scale"][:], data["mass"][:] = CUT, SCALES, FAR
-    ends = np.broadcast_to([1, 2, 5, 10, 0, 0], (volume.size, 6)).astype(np.int32).copy()
-    ends0, data0 = laws()
-    return np.r_[ends0, ends], np.concatenate([data0, data.ravel()]), volume / volume.sum(1, keepdims=True)
+    data = np.zeros(len(V), LAW)
+    rays = data["v"]
+    rays[:, :, 1], rays[:, :, 2], r = compress(U)
+    ends = np.zeros((len(U), 6), np.int32)
+    ends[:, 0], ends[:, 1], ends[:, 2] = 1, 1 + r, 10
+    # Match density and slope at zero and total mass. For u = G/(G+S) the weight is 1 + K (10u - 55u²).
+    scale = 9 * I * C**5
+    rays[:, :, 0] = D * scale[:, None]
+    K = 1 - B * scale / C
+    for j, cut in enumerate(ranges(data, [1 / 8, 1 / 2])):
+        s = 1 / (1 + cut)
+        u = cut * s
+        data["radial"][:, j] = np.c_[1 + K * u * (10 - 55 * u), K * (1 - 11 * u) * s, -K * s * s] * s**9
+    data["mass"] = data["radial"].sum(-1)
+    return ends, data, volume * I
+
+
+def finer(count):
+    """One full set of rotations for every sign count and gap. Within each rotation translate all nine background ranks."""
+    p = chambers()[0]
+    types = np.r_[4:22:2, 5:22:2]
+    counts = 1 + np.bincount(split(p[types], count - len(types)), minlength=len(types))
+    kind = np.repeat(types, 10 * counts)
+    ranks = places(count).reshape(-1, 10)
+    group = maps()[-72:, :9]
+    block, slot = divmod(np.arange(len(kind)), 720)
+    orbit, turn = divmod(slot, 10)
+    affine = 9 * (orbit % 8) + (orbit // 8 + turn) % 9
+    # Change the assignment at every new triple cover. Reuse laws shared by several orders.
+    tail = np.array([np.r_[0, 1, 2 + t] for t in islice(tails(), int(block[-1]) + 1)])
+    key, which = np.unique(np.c_[kind, block, affine], axis=0, return_inverse=True)
+    label, b, f = key.T
+    order = group[b[:, None] % 72, tail[b[:, None], group[f]]]
+    ends, data, volume = subdivide(label, order)
+    vol = volume[which]
+    weight = p[kind] * vol / np.bincount(kind, vol)[kind]
+    # Give each unordered pair its exact 1/45 share for this gap, half for each ordering.
+    pos = ranks.argsort(1)
+    k = kind % 2
+    j = np.arange(len(k))
+    a, b = pos[j, k], pos[j, k + 1]
+    pair = 100 * k + 10 * np.minimum(a, b) + np.maximum(a, b)
+    weight *= p[4:].reshape(-1, 2).sum(0)[k] / (90 * np.bincount(pair, weight)[pair])
+    return ends, data, (kind, ranks, weight, True, 22 + which)
 
 
 def batches(count, paired):
@@ -287,72 +366,65 @@ def batches(count, paired):
         i, pair = divmod(code, 2)
         use = kinds == code
         orders = groups[use].reshape(-1, 10)
-        # At two positives the second gap goes to zero. Swapping ranks 2 and 3 changes sign.
-        swap = pair and i != 5
-        if pair and i == 5:
-            t = np.arange(10)
-            t[[1, 2]] = [2, 1]
-            orders = np.vstack([orders, t[orders]])
-        weight = p[4:].sum() * use.mean() / (len(orders) * (1 + swap))
-        yield i, orders, weight, swap
-    few = places(max(1, round(np.sqrt(count)))).reshape(-1, 10)
-    for i in (0, 2):
-        yield i, few, p[i] / len(few), False
+        weight = p[4:].sum() * use.mean() / (len(orders) * (1 + pair))
+        yield i, orders, weight, bool(pair), i
 
 
-def finer(count):
-    p = chambers()[0]
-    _, _, volume = subdivide()
-    # Each kind gets at least one complete set of 72 orders of the background spacings.
-    counts = 1 + np.diff(np.r_[0, np.rint(p[4:].cumsum() / p[4:].sum() * (count * 10 / 72)).astype(int)])
-    order = places((72 * counts.sum() + 9) // 10).reshape(-1, 10)
-    j = 0
-    for i, m in enumerate(counts):
-        prim = order[j : j + 72 * m]
-        j += len(prim)
-        swap = np.arange(10)
-        k = i % 2
-        swap[k], swap[k + 1] = k + 1, k
-        ranks = np.vstack([prim, swap[prim]])
-        ids = 22 + 72 * i + np.arange(len(ranks)) % 72
-        yield ids, ranks, np.tile(volume[i] * p[i + 4] / (2 * m), 2 * m), False
-    for i in (0, 2):
-        yield i, order[:90], p[i] / 90, False
-
-
-@lru_cache(8)
-def paths(n, refine=False):
+@lru_cache(3)
+def paths(units, refine):
     """Sort by common prefix. Give the kernel the first step that changes and the one that introduces the gap."""
+    ends, data = laws()
+    # As the budget grows from 360 to 720 paired orders, add swaps to the same 720 orders.
+    count = units if refine or units < 36 else 72
+    if refine:
+        e, d, batch = finer(units)
+        ends, data = np.r_[ends, e], np.r_[data, d]
+        batches_here = [batch]
+    else:
+        batches_here = list(batches(count, 2 * units - count))
+    rare = places(max(1, round(np.sqrt(count)))).reshape(-1, 10)
+    for i in (0, 2):
+        batches_here.append((i, rare, chambers()[0][i] / len(rare), False, i))
+    rows, weights = [], []
+    for kind, ranks, weight, pair, index in batches_here:
+        ids, kinds, w = (np.broadcast_to(t, len(ranks)) for t in (index, kind, weight))
+        pos = ranks.argsort(1)
+        j = np.arange(len(pos))
+        k = kinds % 2
+        stop = np.maximum(pos[j, k], pos[j, k + 1])
+        if refine:
+            stop = np.where(k, pos[:, :3].min(1), pos[:, :2].min(1))
+        else:
+            stop = np.where(kinds == 5, pos[:, :2].min(1), stop)
+        stop = np.where(kinds < 4, 10, stop)
+        row = np.c_[ids, kinds, ranks, stop, pair & (kinds != 5), pos[:, 1]]
+        rows.append(row)
+        weights.append(w)
+        # At two positives swapping second and third also changes sign. Give the swap its own prefix.
+        special = (kinds == 5) & pair
+        if special.any():
+            other = row[special].copy()
+            v = np.r_[0, 2, 1, 3:10]
+            other[:, 2:12] = v[ranks[special]]
+            other[:, 12] = pos[special, :3].min(1) if refine else pos[special][:, [0, 2]].min(1)
+            other[:, 14] = pos[special, 2]
+            rows.append(other)
+            weights.append(w[special])
+    a = np.concatenate(rows)
+    order = np.lexsort(a[:, :12].T[::-1])
+    a = a[order]
+    shared = np.zeros(len(a), int)
+    shared[1:] = ((a[1:, :12] == a[:-1, :12]).cumprod(1).sum(1) - 2).clip(min=0)
+    shared[1:] = np.minimum(shared[1:], np.minimum(a[1:, 12], a[:-1, 12]))
+    paths = np.ascontiguousarray(np.c_[a, shared], np.int32)
+    return ends, data, paths, np.concatenate(weights)[order]
+
+
+def accuracy(W, n=1024, salt=0):
+    """Accuracy from (networks, 432) weights. Every 512 units of n buys nine ten-order orbits. Salt has no effect."""
     if n < 1 or int(n) != n:
         raise ValueError("expected a positive integer size")
     units = max(1, round(n * 9 / 512))
-    # Between one and two full triple covers, add swapped orders to the same set of orbits.
-    count = 72 if 36 <= units < 72 else units
-    paired = 2 * units - count
-    rows, weights = [], []
-    for i, ranks, weight, pair in finer(count) if refine else batches(count, paired):
-        pos = ranks.argsort(1)
-        if np.ndim(i) or i == 5:
-            stop = pos[:, :2].min(1)
-        elif i < 4:
-            stop = np.full(len(pos), 10)
-        else:
-            k = i % 2
-            stop = pos[:, k : k + 2].max(1)
-        ids = np.broadcast_to(i, len(pos))
-        rows.append(np.c_[ids, ranks, stop, np.full(len(pos), int(pair)), pos[:, 1]])
-        weights.append(np.broadcast_to(weight, len(pos)))
-    a = np.concatenate(rows)
-    order = np.lexsort(a[:, :11].T[::-1])
-    a = a[order]
-    shared = np.zeros(len(a), int)
-    shared[1:] = ((a[1:, :11] == a[:-1, :11]).cumprod(1).sum(1) - 1).clip(min=0)
-    shared[1:] = np.minimum(shared[1:], np.minimum(a[1:, 11], a[:-1, 11]))
-    return np.ascontiguousarray(np.c_[a, shared], np.int32), np.concatenate(weights)[order]
-
-
-def accuracy(W, n=2048, salt=0):
-    """Accuracy from the weights (networks, 432). Larger n includes more orders. Salt has no effect."""
     x = np.ascontiguousarray(W.detach().cpu().numpy(), np.float64).reshape(-1, 432)
     if not len(x):
         return th.empty(0, dtype=th.float64, device=W.device)
@@ -368,14 +440,14 @@ def accuracy(W, n=2048, salt=0):
     check = np.ascontiguousarray(orbits()[0][:2].reshape(20, 10), np.int32)
 
     def evaluate(batch, refine):
-        a, w = paths(n, refine)
-        ends, data = subdivide()[:2] if refine else laws()
+        ends, data, a, w = paths(max(72, units) if refine else units, refine)
         q, risk = np.empty((2, len(batch)))
         work = run(len(batch), batch, ends, data.view(float), len(a), a, w, q, risk, check, int(refine))
         reading.WORK.add_(work)
         return q, risk
 
-    q, risk = evaluate(x, False)
+    # Once we can cover all triples, subdivide every network and skip the sensitivity check.
+    q, risk = evaluate(x, units >= 72)
     if (take := risk > 0).any():
         q[take] = evaluate(x[take], True)[0]
     return th.as_tensor(q, device=W.device)
