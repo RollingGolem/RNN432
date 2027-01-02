@@ -4,10 +4,10 @@ Advice is at most 1,728 bytes, the size of the weights. It gives the accuracy af
 
 | Worth in sampled inputs, median of 12 unseen networks | noise .0005 | .001 | .002 | .004 |
 |---|---:|---:|---:|---:|
-| `az.advice`, deduced from the weights | 2,400,000 | 490,000 | 56,000 | 5,000 |
-| `az.note`, fitted to 4,096 noisy copies | 4,800,000 | 890,000 | 83,000 | 7,400 |
-| On ARC's six: deduced | 310,000 | 40,000 | 12,000 | 1,300 |
-| fitted | 400,000 | 70,000 | 15,000 | 2,800 |
+| `az.advice`, deduced from the weights | 2,600,000 | 500,000 | 57,000 | 5,200 |
+| `az.note`, fitted to 4,096 noisy copies | 4,900,000 | 930,000 | 92,000 | 9,000 |
+| On ARC's six: deduced | 860,000 | 110,000 | 14,000 | 1,300 |
+| fitted | 1,200,000 | 210,000 | 16,000 | 2,900 |
 
 Both cost under 1e8 passes to write, a 31st of training. Only the first follows the rules. The second is there to compare with.
 

@@ -69,7 +69,7 @@ def advice(names, labels, W, wrong):
         e, worth = (th.stack([r[k] for r in rows]) for k in (2, 3))
         print(f"\n{name}: {max(r[0] for r in rows)} bytes at most, {np.median([r[1] for r in rows]):.2g} passes and {(time.time() - begun) / len(W):.1f} s to write")
         for i, sd in enumerate(NOISE):
-            print(f"  noise {sd:.4f}: rms error {e[:, i].mean().sqrt():.5f}, worth {worth[:, i].median():,.0f} sampled inputs in the median, {worth[:, i].min():,.0f} on {labels[worth[:, i].argmin()]}")
+            print(f"  noise {sd:.4f}: rms error {e[:, i].mean().sqrt():.5f}, worth {worth[:, i].quantile(0.5):,.0f} sampled inputs in the median, {worth[:, i].min():,.0f} on {labels[worth[:, i].argmin()]}")
 
 
 if __name__ == "__main__":
