@@ -15,15 +15,16 @@ template<int K> __device__ __forceinline__ Num<K> inverse(const Num<K>&x){ Num<K
 
 // The line l.e closest to ReLU(z.e), least squares. Its numbers are E e_i ReLU(z.e), less their sum over one more than there are. Those come from a race. The positive parts of
 // z.e run one after another against the negative ones, each an exponential, so which ends first is a coin, and the slopes of E ReLU(z.e)^2 / 2 follow from the chances to
-// meet every pair.
-template<int K> __device__ __noinline__ void bend(const Num<K>*z,Num<K>*l,i64&c){
+// meet every pair. On request how often the switch is open and the variance that the line leaves.
+template<int K> __device__ __noinline__ void bend(const Num<K>*z,Num<K>*l,i64&c,float*open=0,float*left=0){
   const Num<K> O={}; Num<K> p[N],q[N]; int ip[N],iq[N],m=0,n=0; for(int i=0;i<N;++i){ l[i]=O; if(z[i].v[0]>0){ p[m]=z[i]; ip[m++]=i; } else if(z[i].v[0]<0){ q[n]=O-z[i]; iq[n++]=i; } }
   Num<K> f[N+1][N+1],T=O,S=O,tail[N]; f[m][n]=O; for(int j=0;j<n;++j) f[m][j]=O; for(int i=m-1;i>=0;--i){ T=T+p[i]; S=S+p[i]*p[i]; tail[i]=T; f[i][n]=T*T+S; UN for(int k=0;k<K;++k) f[i][n].v[k]*=.5f; }
   Num<K> inv[N][N],win[N][N]; for(int i=m-1;i>=0;--i) for(int j=n-1;j>=0;--j){ inv[i][j]=inverse(p[i]+q[j]); win[i][j]=q[j]*inv[i][j]; f[i][j]=f[i][j+1]+win[i][j]*(f[i+1][j]-f[i][j+1]); }
   Num<K> meet[N+1][N+1],dp[N],dq[N]; for(int i=0;i<=m;++i) for(int j=0;j<=n;++j) meet[i][j]=O; meet[0][0].v[0]=1; for(int i=0;i<m;++i) dp[i]=O; for(int j=0;j<n;++j) dq[j]=O;
   for(int i=0;i<m;++i) for(int j=0;j<n;++j){ const Num<K> A=meet[i][j],go=A*win[i][j],d=A*(f[i+1][j]-f[i][j+1])*inv[i][j],e=d*win[i][j]; meet[i+1][j]=meet[i+1][j]+go; meet[i][j+1]=meet[i][j+1]+A-go; dq[j]=dq[j]+d-e; dp[i]=dp[i]-e; }
   Num<K> run=O,sum=O,all=O; for(int i=0;i<m;++i){ run=run+meet[i][n]*tail[i]; sum=sum+meet[i][n]; dp[i]=dp[i]+run+sum*p[i]; all=all+dp[i]; } for(int j=0;j<n;++j) all=all-dq[j];
-  const float s=1.f/(m+n+1); UN for(int k=0;k<K;++k) all.v[k]*=s; for(int i=0;i<m;++i) l[ip[i]]=dp[i]-all; for(int j=0;j<n;++j) l[iq[j]]=O-dq[j]-all; c+=K*(K+1)/2*(7*m*n+4*m)+K*m+K+1; }
+  const float s=1.f/(m+n+1); UN for(int k=0;k<K;++k) all.v[k]*=s; for(int i=0;i<m;++i) l[ip[i]]=dp[i]-all; for(int j=0;j<n;++j) l[iq[j]]=O-dq[j]-all; c+=K*(K+1)/2*(7*m*n+4*m)+K*m+K+1;
+  if(left){ *open=sum.v[0]; float v=2*f[0][0].v[0]; for(int i=0;i<m;++i) v-=dp[i].v[0]*l[ip[i]].v[0]; for(int j=0;j<n;++j) v+=dq[j].v[0]*l[iq[j]].v[0]; *left=v; c+=m+n+1; } }
 
 // All units step by step, the last S steps are kept. With K = 3 the weights move along d. Z are the arguments, H the units, on and open the switches that are not shut and
 // those that are not settled.
@@ -62,3 +63,25 @@ extern "C" __global__ void slopes(const Net*net,const Cell*cells,int n,const flo
         for(int q=r?r:1;q<=(r?r:R);++q){ float*g=slope+((size_t)id*R+q-1)*432; if(r) for(int i=0;i<432;++i) g[i]-=G[i]; else for(int i=0;i<432;++i) g[i]=G[i]; } } }
     { Num<3> Z[2][16][N],H[2][16][N]; const Net&d=dirs[id]; lines<3,2>(w,&d,C,tol,Z,H,on,open,c); float two[10]; for(int r=0;r<=R;++r){ const int k=who[r]; float y2=0; for(u32 s=on[9];s;s&=s-1){ const int j=__ffs(s)-1; float h1=0,h2=0; UN for(int v=0;v<N;++v){ h1+=e[v]*H[1][j][v].v[1]; h2+=e[v]*H[1][j][v].v[2]; } y2+=w.o[k][j]*h2+d.o[k][j]*h1; c+=2*N+2; } two[r]=y2; } for(int r=1;r<=R;++r) second[id*R+r-1]=two[0]-two[r]; } }
   UN for(int i=16;i;i>>=1) c+=__shfl_xor_sync(~0u,c,i); if(!(threadIdx.x&31)) atomicAdd(work,(u64)c); }
+
+// What the units hold when the later leader of a tie comes, for all inputs whose values before it have the tie's order and signs. A unit is a line in these values with one column for each: the state if all values from the far end up to it were one
+// and the others zero. An open switch gets its closest line, and keeps its bend as a column of its own if that tells the next step more than tau. No weight meets a value of the tie, only finished columns do.
+struct Line{ float x[10],reach[2],mass,weight; int place,right; };  // as in reading.cu
+constexpr int KEPT=48;
+extern "C" __global__ void held(const Net*net,const float*tells,const Line*lines,const float*means,int n,float tau,int most,float*out,u64*kept,u64*work){
+  const int id=blockIdx.x*128+threadIdx.x; const Net&w=*net; i64 c=0; int M=0;
+  if(id<n){ const float*x=lines[id].x,*mean=means+10*(size_t)id; const int B=lines[id].place; out+=16*(size_t)id; Num<1> Z[16][N],H[16][N]; float chance[N][16],arg[KEPT],line[KEPT]; int T[KEPT],I[KEPT]; u32 on=0,act[N];  // of a kept bend its step, its unit, its argument and its line at the tie
+    auto same=[&](int u,int v){ return (x[u]>0)==(x[v]>0); }; auto farther=[&](int u,int v){ return x[v]>0?x[u]>x[v]:x[u]<x[v]; };
+    for(int t=0;t<B;++t){ for(int i=0;i<16;++i) for(int v=0;v<N;++v) Z[i][v]={}; for(u32 s=on;s;s&=s-1){ const int j=__ffs(s)-1; UN for(int i=0;i<16;++i) UN for(int v=0;v<N;++v) Z[i][v].v[0]+=w.r[i][j]*H[j][v].v[0]; c+=16*t; }
+      int outer[N]; float gap[N]; for(int v=0;v<=t;++v){ outer[v]=-1; gap[v]=mean[v]; for(int u=0;u<=t;++u) if(u!=v&&same(u,v)){ if(!farther(u,v)) gap[v]=fminf(gap[v],mean[v]-mean[u]); else if(outer[v]<0||farther(outer[v],u)) outer[v]=u; } gap[v]=fmaxf(gap[v],1e-3f); }  // the next value farther out, and how far the next one farther in is on average
+      for(int i=0;i<16;++i){ if(outer[t]>=0) Z[i][t]=Z[i][outer[t]]; for(int v=0;v<=t;++v) if(same(v,t)&&!farther(v,t)) Z[i][v].v[0]+= x[t]>0?w.a[i]:-w.a[i]; }
+      auto tie=[&](const Num<1>*q){ float y=0; for(int v=0;v<=t;++v) y+=(q[v].v[0]-(outer[v]<0?0.f:q[outer[v]].v[0]))*fabsf(x[v]); c+=t+1; return y; };
+      on=0; for(int i=0;i<16;++i){ Num<1> z[N]={},l[N]; float up=0,dn=0,open,left; for(int v=0;v<=t;++v){ z[v].v[0]=Z[i][v].v[0]*gap[v]; up+=fmaxf(z[v].v[0],0.f); dn+=fmaxf(-z[v].v[0],0.f); } const bool o=up>dn; const float few=fminf(up,dn),worst=few*tells[i]*10/tau; bool bent=false;
+        if(few>0){ c+=t+4; if(worst*few>up+dn){ float last=1; for(int v=0;v<=t;++v){ const float y= o?z[v].v[0]:-z[v].v[0]; if(y>0){ last*=few/(few+y); c+=2; } } bent=worst*last>1; ++c; } }  // what the smaller side tells if it ends last in the race, at least a tenth of tau
+        if(!bent){ chance[t][i]=o; if(o) on|=1u<<i; for(int v=0;v<N;++v) H[i][v]= o?Z[i][v]:Num<1>{}; continue; }
+        bend(z,l,c,&open,&left); chance[t][i]=open; on|=1u<<i; for(int v=0;v<N;++v) H[i][v].v[0]= v<=t?l[v].v[0]/gap[v]:0.f; c+=t+4; if(left*tells[i]*tells[i]>tau*tau&&M<most){ T[M]=t; I[M]=i; arg[M]=tie(Z[i]); line[M++]=tie(H[i]); } }
+      act[t]=on; if(t==B-1) for(int i=0;i<16;++i) out[i]= on>>i&1?tie(H[i]):0.f; }
+    for(int k=0;k<M;++k){ const float d=fmaxf(arg[k],0.f)-line[k]; float h[16]={}; h[I[k]]=1; u32 live=1u<<I[k]; for(int t=T[k]+1;t<B;++t){ float y[16]={}; for(u32 s=live;s;s&=s-1){ const int j=__ffs(s)-1; UN for(int i=0;i<16;++i) y[i]+=w.r[i][j]*h[j]; } if(t>T[k]+1) c+=__popc(live)*__popc(act[t]); live=act[t];
+          for(int q=k+1;q<M;++q) if(T[q]==t){ const float e=y[I[q]]*d; arg[q]+=e; line[q]+=chance[t][I[q]]*e; c+=2; } UN for(int i=0;i<16;++i) h[i]=y[i]*chance[t][i]; c+=__popc(live); }
+      UN for(int i=0;i<16;++i) out[i]+=h[i]*d; c+=__popc(live); } }
+  auto add=[&](i64 x,u64*to){ UN for(int i=16;i;i>>=1) x+=__shfl_xor_sync(~0u,x,i); if(!(threadIdx.x&31)) atomicAdd(to,(u64)x); }; add(M,kept); add(c,work); }

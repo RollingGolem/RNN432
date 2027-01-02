@@ -86,14 +86,15 @@ def ties(lines, sets=1, salt=0):
     return out.view(sets, lines, 16)
 
 
-def follow(W, lines, which=None, slopes=False):
-    """Accuracy of networks (networks, 432) on a set of lines, each on its own if which says so, and its slopes in all weights."""
+def follow(W, lines, which=None, slopes=False, given=None):
+    """Accuracy of networks (networks, 432) on a set of lines, each on its own if which says so, and its slopes in all weights. A single network given what its units hold when the
+    later of the two comes (lines, 16) is not run before."""
     W, n, pointer = W.detach().float().reshape(-1, 432).contiguous(), lines.shape[1], lambda t: np.uint64(0 if t is None else t.data_ptr())
     wrong, g = th.zeros(len(W), dtype=th.int64, device=D), th.zeros(len(W), 432, dtype=th.int64, device=D) if slopes else None
     which = None if which is None else th.as_tensor(which, dtype=th.int32, device=D).contiguous()
     for part in th.arange(len(W)).split(min(max(1, 2**25 // n), 65535)):  # no launch takes long
         mine = [None if x is None else x[part[0]:] for x in (W, which, wrong, g)]
-        kernel(f"follow<{str(slopes).lower()}>")((-(-n // 4096), len(part)), (128,), (*map(pointer, (*mine[:2], lines)), np.int32(n), np.float32(STEP), *map(pointer, (*mine[2:], WORK))))
+        kernel(f"follow<{str(slopes).lower()}>")((-(-n // 4096), len(part)), (128,), (*map(pointer, (*mine[:2], lines, given)), np.int32(n), np.float32(STEP), *map(pointer, (*mine[2:], WORK))))
     return 1 - wrong.double() / 2**52, g.double() / 2**40 if slopes else None
 
 
