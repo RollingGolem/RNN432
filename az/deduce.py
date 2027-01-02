@@ -1,4 +1,4 @@
-"""Accuracy of a second-argmax network from its weights alone. Nothing is fitted to a truth or to a noisy copy, and no input is run but for the end of 5. What it means is in research/angles/races.md.
+"""Accuracy of a second-argmax network from its weights alone. Nothing is fitted to a truth or to a noisy copy, and no input is run but for the end of 5. What it means is in notes/deduction.md.
 
 1. CELLS. An input belongs to an arrival order, the number c of its values above zero and its closest leading tie, first with second (k = 0) or second with third (k = 1). Open the
    gap g of this tie by moving the first rank by 2 g and the second by g. At a fixed gap, as a share of the other gaps, the inputs of an order are a cone with nine edges, the nine
@@ -12,7 +12,7 @@
    inputs in the tie's order, and the few whose bend tells later units enough keep it. From there on the network is followed at the tie itself, for three steps on average, so this part is
    not free of runs as the rest is. For the same work it has a sixth of the squared error.
 
-More and smaller cells converge, and more ties. python -m az.deduce reads ARC's networks.
+More and smaller cells converge, and more ties.
 """
 import math
 from functools import lru_cache
@@ -116,17 +116,18 @@ def heavy(V, n=128):
 
 @lru_cache(None)
 def points():
-    """SETS of POINTS points of a simplex, as independent exponentials, runs of one Sobol sequence."""
-    return exponentials(R.sobol(SETS * POINTS, 9, 3)).float().contiguous()
+    """SETS of POINTS points of a simplex (SETS, POINTS, 9), runs of one Sobol sequence."""
+    e = exponentials(R.sobol(SETS * POINTS, 9, 3)).float()
+    return (e / e.sum(1, keepdim=True)).view(SETS, POINTS, 9)
 
 
-def errors(W, table):
-    """Chance of a wrong answer of networks (networks, 432), a sum over the cells of a table, and how many of a cell's 160 switches are open."""
-    W = W.detach().float().reshape(-1, 432).contiguous()
-    wrong, opened = (th.zeros(len(W), dtype=th.int64, device=D) for _ in range(2))
+def wrong(W, table, levels=(0.0,)):
+    """Chances of networks (networks, 432) to be wrong by at least level x |x| for rising levels (networks, levels), sums over the cells of a table."""
+    W, levels = W.detach().float().reshape(-1, 432).contiguous(), th.tensor(levels, device=D)
+    out = th.zeros(len(W), len(levels), dtype=th.int64, device=D)
     for part in table.split(2**17):
-        kernel("chance")((-(-len(part) // 128), len(W)), (128,), (*map(pointer, (W, part)), np.int32(len(part)), pointer(points()), np.int32(SETS), np.int32(POINTS), np.float32(OPEN), *map(pointer, (wrong, opened, None, R.WORK))))
-    return wrong.double() / 2**52, opened.double() / len(table)
+        kernel("chance")((-(-len(part) // 128), len(W)), (128,), (*map(pointer, (W, part)), np.int32(len(part)), pointer(points()), np.int32(SETS), np.int32(POINTS), np.float32(OPEN), pointer(levels), np.int32(len(levels)), *map(pointer, (out, None, R.WORK))))
+    return out.double() / 2**52
 
 
 def halvings(n):
@@ -136,7 +137,12 @@ def halvings(n):
 
 def accuracy(W, n=2**17, salt=0):
     """Accuracy of networks (networks, 432) from n cells, a power of two, WORTH passes each."""
-    return 1 - errors(W, cells(n, halvings(n), salt))[0]
+    return 1 - wrong(W, cells(n, halvings(n), salt))[:, 0]
+
+
+def rare(W, n=2**17, salt=0, levels=(0.0,)):
+    """Chances of networks (networks, 432) to be wrong by at least level x |x| (networks, levels), from the same cells."""
+    return wrong(W, cells(n, halvings(n), salt), levels)
 
 
 @lru_cache(4)
@@ -173,11 +179,11 @@ def along(W, n=2**13, salt=0):
 
 
 def leads(W, table, e):
-    """By how much the right answer leads its best rival at a point e (cells, 9) of every cell, for one network."""
-    out, opened = th.empty(len(table), device=D), th.zeros(1, dtype=th.int64, device=D)
+    """By how much the right answer leads its best rival at points e (sets, points, 9) of every cell (cells, points), for one network. Cells take the sets in turn."""
+    out = th.empty(len(table), e.shape[1], device=D)
     for i in range(0, len(table), 2**17):
         n = min(2**17, len(table) - i)
-        kernel("chance")((-(-n // 128), 1), (128,), (*map(pointer, (W, table[i:])), np.int32(n), pointer(e[i:]), np.int32(1), np.int32(1), np.float32(OPEN), *map(pointer, (None, opened, out[i:], R.WORK))))
+        kernel("chance")((-(-n // 128), 1), (128,), (*map(pointer, (W, table[i:])), np.int32(n), pointer(e[i % len(e) :]), np.int32(len(e)), np.int32(e.shape[1]), np.float32(OPEN), pointer(None), np.int32(0), *map(pointer, (None, out[i:], R.WORK))))
     return out
 
 
@@ -189,14 +195,3 @@ def slopes(W, table, e, way, rivals=3):
         m = min(2**15, n - i)
         kernel("slopes")((-(-m // 128),), (128,), (*map(pointer, (W, table[i:])), np.int32(m), *map(pointer, (e[i:], way[i:])), np.int32(rivals), np.float32(OPEN), *map(pointer, (lead[i:], slope[i:], second[i:], R.WORK))))
     return lead, slope, second
-
-
-if __name__ == "__main__":
-    from az import model
-
-    true = dict(example=0.95312, s0=0.90999, s1=0.88021, s2=0.94851, s3=0.93208, s4=0.88963)
-    for name, t in true.items():
-        W = th.as_tensor(np.concatenate([p.ravel() for p in model.load(name)]), device=D).float()
-        for read, n in ((accuracy, 2**10), (accuracy, 2**17), (along, 2**13)):
-            got, work = R.counted(lambda: read(W, n).item())
-            print(f"{name}: {got:.5f} by {read.__name__}, n {n}, true {t:.5f}, {work:.2e} passes")

@@ -1,13 +1,14 @@
-# RNN432
+Read [README.md](README.md) for the questions, the rules and how to try an idea. Then open only the note of the question you work on.
 
-Start with the [research TLDR](research/TLDR.md). Use the [experiment index](research/evidence.md)
-to find one registration, result and review before opening raw logs.
+* **Use the library.** Plain torch loops run these networks at 1 to 3% of what the GPU can do.
 
-For a swarm run, read the [conductor skill](.agents/skills/rnn432-conductor/SKILL.md).
-For one delegated hypothesis, read the [researcher skill](.agents/skills/rnn432-researcher/SKILL.md).
-Start in the RNN432 checkout. The [research protocol](swarm/README.md) defines the shared evidence standard.
+  | Need | Call | Speed |
+  |---|---|---|
+  | True error rates, also of confident errors | `herd.wrong(W, n, seed, levels)` | 5e9 passes a second |
+  | New networks on ARC's recipe, also on the way | `herd.train(seeds, end, keep)` | 12 in 3 s |
+  | The accuracy and its slopes in all weights, runs the network | `reading.follow(W, reading.ties(lines), slopes=True)` | 20 ms a network |
+  | The same without runs | `deduce.accuracy(W, n)`, leads and their slopes `deduce.slopes` | 5 ms a network |
+  | Work in forward passes | `reading.counted(f, ...)` | |
 
-Workers use separate Git worktrees. Append live plans, observations, negatives and corrections through
-`python -m az.swarm`. Only the conductor integrates verified findings into shared files.
-Before you sample, train or calculate anything, see the [fast paths](swarm/README.md#fast-paths).
-For ordinary library changes run `"$SCIENCE" -m az.check` using the protocol environment. For the ledger run `python -m swarm.check`.
+* **Slow idea?** Compare its multiply-adds with 3e13 a second. Below 5% the time goes to memory or Python, and one CUDA kernel that does all steps at a point fixes that. One GPU job at a time.
+* **Notes** say what is true now, in plain words, on one page. Numbers come from `score.py`.

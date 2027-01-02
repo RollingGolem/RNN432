@@ -35,16 +35,17 @@ template<int K,int S> __device__ __forceinline__ void lines(const Net&w,const Ne
       if(fminf(up,dn)>tol*fmaxf(up,dn)){ on[t]|=1u<<i; open[t]|=1u<<i; bend(Zt[i],Ht[i],c); } else{ const bool o=up>dn; if(o) on[t]|=1u<<i; for(int v=0;v<N;++v) Ht[i][v]= o?Zt[i][v]:Num<K>{}; } } c+=16; } }
 
 // The chance of a wrong answer, a sum over cells for every network, from Q points e a cell where the ten lines are compared. Their weights and the cells are the same for all networks.
-// With lead the answer's lead over its best rival at a cell's first point instead, one network.
-extern "C" __global__ void chance(const Net*nets,const Cell*cells,int n,const float*points,int sets,int Q,float tol,u64*wrong,u64*opened,float*lead,u64*work){
-  const int id=blockIdx.x*128+threadIdx.x,me=blockIdx.y; const Net&w=nets[me]; i64 c=0,sum=0,und=0;
-  if(id<n){ const Cell C=cells[id]; Num<1> Z[2][16][N],H[2][16][N]; u32 on[10],open[10]; lines<1,2>(w,0,C,tol,Z,H,on,open,c); UN for(int t=0;t<10;++t) und+=__popc(open[t]);
+// A network is wrong at a level if a rival leads by that much of |x|.
+// With lead the answer's lead over its best rival at every point instead, one network.
+extern "C" __global__ void chance(const Net*nets,const Cell*cells,int n,const float*points,int sets,int Q,float tol,const float*levels,int many,u64*wrong,float*lead,u64*work){
+  const int id=blockIdx.x*128+threadIdx.x,me=blockIdx.y; const Net&w=nets[me]; i64 c=0,sum[8]={};
+  if(id<n){ const Cell C=cells[id]; Num<1> Z[2][16][N],H[2][16][N]; u32 on[10],open[10]; lines<1,2>(w,0,C,tol,Z,H,on,open,c);
     float Y[10][N]; UN for(int k=0;k<10;++k) UN for(int v=0;v<N;++v) Y[k][v]=0; for(u32 s=on[9];s;s&=s-1){ const int j=__ffs(s)-1; UN for(int k=0;k<10;++k) UN for(int v=0;v<N;++v) Y[k][v]+=w.o[k][j]*H[1][j][v].v[0]; c+=10*N; }
     const int q=C.right; u32 rivals=0; for(int k=0;k<10;++k){ bool ahead=k!=q; UN for(int v=0;v<N;++v){ Y[k][v]= k==q?Y[k][v]:Y[q][v]-Y[k][v]; } UN for(int v=0;v<N;++v) ahead&=Y[k][v]>0; if(k!=q&&!ahead) rivals|=1u<<k; }
-    float all=0,bad=0,least=1e30f; const float*e=points+(size_t)(lead?id:id%sets)*Q*N; for(int p=0;p<Q;++p,e+=N){ float x2=0; UN for(int t=0;t<10;++t){ float x=0; UN for(int v=0;v<N;++v) x+=e[v]*C.v[v][t]; x2+=x*x; } const float i2=1.f/x2,m=i2*i2*i2*i2*i2; all+=m;
-      float low=1e30f; for(u32 s=lead?0x3ffu&~(1u<<q):rivals;s;s&=s-1){ const int k=__ffs(s)-1; float y=0; UN for(int v=0;v<N;++v) y+=e[v]*Y[k][v]; low=fminf(low,y); c+=N; } if(low<=0) bad+=m; least=low; }
-    if(lead) lead[id]=least; sum=(i64)((double)(C.weight*bad/all)*(1ll<<52)); ++c; }
-  auto add=[&](i64 x,u64*to){ UN for(int i=16;i;i>>=1) x+=__shfl_xor_sync(~0u,x,i); if(!(threadIdx.x&31)) atomicAdd(to,(u64)x); }; if(!lead) add(sum,wrong+me); add(und,opened+me); add(c,work); }
+    float all=0,bad[8]={}; const float*e=points+(size_t)(id%sets)*Q*N; for(int p=0;p<Q;++p,e+=N){ float x2=0; UN for(int t=0;t<10;++t){ float x=0; UN for(int v=0;v<N;++v) x+=e[v]*C.v[v][t]; x2+=x*x; } const float i2=1.f/x2,m=i2*i2*i2*i2*i2; all+=m;
+      float low=1e30f; for(u32 s=lead?0x3ffu&~(1u<<q):rivals;s;s&=s-1){ const int k=__ffs(s)-1; float y=0; UN for(int v=0;v<N;++v) y+=e[v]*Y[k][v]; low=fminf(low,y); c+=N; } if(low<=0){ const float size= many>1?sqrtf(x2):0.f; for(int l=0;l<many;++l) if(low<=-levels[l]*size) bad[l]+=m; c+= many>1?many:0; } if(lead) lead[(size_t)id*Q+p]=low; }
+    for(int l=0;l<many;++l) sum[l]=(i64)((double)(C.weight*bad[l]/all)*(1ll<<52)); ++c; }
+  auto add=[&](i64 x,u64*to){ UN for(int i=16;i;i>>=1) x+=__shfl_xor_sync(~0u,x,i); if(!(threadIdx.x&31)) atomicAdd(to,(u64)x); }; for(int l=0;l<many;++l) add(sum[l],wrong+me*many+l); add(c,work); }
 
 // At a cell's point the leads over the R strongest rivals, their slopes in all weights, and half their second derivative along the cell's own direction d.
 extern "C" __global__ void slopes(const Net*net,const Cell*cells,int n,const float*points,const Net*dirs,int R,float tol,float*lead,float*slope,float*second,u64*work){

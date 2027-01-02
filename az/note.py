@@ -1,7 +1,6 @@
 """A note of at most 1,728 bytes on a network W that gives the accuracy of W + d for any small change d of its 432 weights in 2.5 forward passes, written in 1.4 s.
 
-It comes from the weights alone and nothing is fitted to a truth. What it says and how well it holds is in research/angles/note.md.
-python -m az.note NAME writes one for ARC's network NAME and grades it at four noise levels.
+It comes from the weights alone and nothing is fitted to a truth. What it says and how well it holds is in notes/advice.md.
 
 1. The calculation (reading.py) gives the accuracy of COPIES noisy copies and its slopes in all weights, at noise levels from LOW to HIGH. Each sees one of SETS sets of
    LINES and counts its change from W there.
@@ -365,27 +364,3 @@ def write(W):
     v, s = (th.cat(x) for x in zip(some, R.follow(W + d[few:n], sets, which[few:n], True)))
     R.WORK.add_(4 * d.numel())
     return shape(*(x.double().cpu().numpy() for x in (W.view(-1)[ORDER], d[:n, ORDER] / UNIT, level + v - zero[which[:n]], s[:, ORDER] * UNIT, sd[:n] / UNIT, level[0], local[0, ORDER] * UNIT, level + grown - near)))
-
-
-def grade(data, W, sd, seed=0, copies=1024, n=2**22):
-    """Bias, spread left and worth in sampled inputs of a note on fresh copies, against their true accuracy on n inputs."""
-    from az import herd
-
-    d = th.randn(copies, 432, generator=th.Generator(device=D).manual_seed(seed), device=D) * sd
-    y = th.as_tensor(herd.accuracy(W + d, n, seed), dtype=th.double, device=D)
-    e = read(data, W, d) - y
-    return e.mean().item(), e.std().item(), ((y * (1 - y)).mean() / (e * e).mean()).item()
-
-
-if __name__ == "__main__":
-    import sys
-    import time
-
-    from az import model
-
-    for name in sys.argv[1:] or ["example"]:
-        W, t = th.as_tensor(np.concatenate([p.ravel() for p in model.load(name)]), device=D).float(), time.time()
-        data, work = R.counted(write, W)
-        print(f"{name}: {len(data)} bytes for {work:.2e} passes in {time.time() - t:.1f} s, {cost(data):.2f} passes an answer")
-        for sd in (0.0005, 0.001, 0.002, 0.004):
-            print("  noise %.4f: bias %+.5f, spread left %.5f, worth %.0f inputs" % (sd, *grade(data, W, sd)))

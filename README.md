@@ -1,82 +1,48 @@
-# The runner-up
+# RNN432, the workshop
 
-A 432-parameter recurrent network, taken apart. The Alignment Research Center trained a 16-neuron ReLU RNN to read
-ten numbers one at a time and point to the position of the second-largest, published its weights, and
-[asked whether anyone could explain them](https://www.alignment.org/blog/algzoo-uninterpreted-models-with-fewer-than-1-500-parameters/).
-This repository tracks what we can explain about the computation and where it still breaks down. The site
-explains the findings to a first-year student with figures computed live from those weights.
+ARC trained a 432-weight network to read ten numbers and point to the second largest, and [asks](https://www.alignment.org/blog/ambitious-mechanistic-estimation/) whether its
+accuracy can be deduced from the weights as well as sampling measures it. Here we try ideas on that. What works moves to [RNN432-Presentation](https://github.com/RollingGolem/RNN432-Presentation).
 
-**The site:** https://rollinggolem.github.io/RNN432/
+**The network:** 16 ReLU units without constants. Start at h = 0, for each input h = ReLU(R h + a x), then answer with the largest of O h. Inputs are independent standard normals.
 
-**[Read the research TLDR](research/TLDR.md)** · [Find a study](research/evidence.md) · [Browse the findings](research/README.md)
+## The questions
 
-## Where it stands
+| | Question | Best so far | What is missing |
+|---|---|---|---|
+| 1 | Can we get the accuracy without running inputs, as well as sampling with the same compute? | [Deduction](notes/deduction.md) has 2.6 to 3.2 times sampling's squared error. With the last three of ten steps run it has .4 to .8 | Those last steps, deduced for many inputs at once |
+| 2 | Almost all errors are near-ties of two of the top three inputs. Is there a shorter account of what happens there than running the network? | No. [Following the network from ties](notes/reading.md) has .07 of sampling's squared error, but it runs the network at every tie and no step can be left out | Any compression |
+| 3 | Can advice no larger than the weights predict what a small change of them does, without being fitted to changed copies? | Yes at a fixed size. [Deduced advice](notes/advice.md) of 1.7 kB is worth 56,000 sampled inputs at noise .002 | Advice that keeps improving with more compute, and other questions than weight noise |
+| 4 | Can we estimate failures too rare for sampling to see? | [Deduction](notes/rare.md) has 2 to 4 times sampling's squared error, for rare failures as for common ones | An edge that grows as failures get rarer |
+| 5 | Can the structure that makes this work be found from the weights or the training, without telling the method that the task is second-argmax? | Nothing. Every method here is built around the order of the inputs | Everything |
 
-A 10-weight network gives our strongest account of learning. Once two gates compare
-both signs, [their boundaries and fluctuations](research/findings/schedule.md)
-predict the next million updates. With 432 weights we can [redirect which unit
-detects a record](research/findings/assignment.md) and [reverse a chosen connection’s
-response](research/findings/connections.md). Predicting the entire circuit from
-initialization remains open. We can [search for a training set](experiments/lessons/README.md)
-for a given start. With fresh batches after 8,192 updates, the previously fastest
-course [remained fastest or tied on 55 of 64 starts](research/evidence/training_sets.md#does-the-chosen-course-survive-a-different-continuation).
+## The rules
 
-[What can change accuracy after x updates](research/findings/levers.md)? On average the
-learning rate. ARC’s recipe takes 1,048,576 updates to get where a better schedule
-gets in 65,536. Around that average, luck. [Where a network ends](research/findings/fate.md)
-is mostly settled by update 8,192, when its accuracy says nothing about it. One spell
-of high learning rate undoes bad luck. It frees units that were stuck on, lifts the
-weakest third by 7 points and costs the strongest nothing.
+* **No runs.** An answer to 1, 3 or 4 comes from the weights. If a method runs the network anywhere, say so next to its score.
+* **Same work.** Compare with sampling at equal multiply-adds, everything counted that depends on the network. 2,880 make one forward pass.
+* **Nothing fitted** to true accuracies or to changed copies of the network.
+* **Advice fits in the weights,** 1,728 bytes, and costs less to write than training did, 3e9 passes.
 
-[ARC’s challenge](https://www.alignment.org/blog/algzoo-uninterpreted-models-with-fewer-than-1-500-parameters/)
-asks for a mechanistic estimate of accuracy competitive with random sampling at equal compute.
-In a [held comparison](research/evidence/arc.md) on perturbations of 192 new networks,
-[integrating late arrivals](research/angles/hybrid.md) gave 25.8% of independent
-sampling’s mean squared error at equal arithmetic across 13 budgets. With grids
-ready, weighted points gave 32.0% at equal CPU time across four budgets. Building
-a new grid for each model lost the advantage. The hybrid still samples nine
-inputs. A [reading](research/angles/reading.md) looks only next to ties of the leading
-inputs, where the errors are, and follows the network from there by algebra. At equal
-arithmetic it has .08 of sampling’s squared error on 68 new networks. It gives ARC’s example
-95.310%, true 95.312%. From such readings comes a [note](research/angles/note.md) no
-longer than the weights. The accuracy after any small change of them then costs 2.4
-forward passes. With noise .002 that is as good as sampling 108,144 inputs in the median
-of 24 new networks, with .0005 as good as 6 million. Writing it costs a 31st of ARC’s training.
-[Deduced without running any input](research/angles/races.md) the accuracy takes 3 to 4 times
-sampling’s squared error, and .54 to .70 of it once only the last three steps are run.
+## Trying an idea
 
-## Recover the measurements
+1. Write a function in `ideas/NAME.py`. `uv run score.py -h` says what it gets and returns.
+2. `uv run score.py accuracy ideas.NAME.f` compares it with sampling on ARC's six networks, in seconds. Without a name it scores the best so far.
+3. **It loses?** Add a line to *What did not work* in the note of its question and delete the file. Do not score it on more networks.
+4. **It wins?** Add `--fresh`. That grows 12 networks nobody has seen and scores it there, in about a minute. If it still wins, move it into `az/`, remove what it beats and update the table above.
 
-The [experiment index](research/evidence.md#archive) links the original reports,
-scripts and data in the history of `master`. Use a full clone for replay.
-The [ARC tables](research/evidence/arc.md#replay-the-sealed-comparison) and
-[training results](experiments/lessons/README.md#replay) can be rebuilt without
-training new networks or starting the swarm.
-
-## Run the research swarm
-
-[Start or resume five investigations](swarm/README.md) with one conductor.
-Run `python -m az.swarm init` once, then `python -m az.swarm result centerline-transfer` to inspect a reviewed study.
-The [size comparison](research/findings/sizes.md) covers all five seeds at 10, 32 and 432 weights.
+That is the whole process. No registrations, plans, run folders or reports.
 
 ## What is here
-- `web/` is the site. It opens from disk with no build step: `web/index.html` is the story, `web/explorer/` a 3-D
-  sandbox for clicking any neuron or weight. `python -m web.build` regenerates `web/data.js` from `results/`;
-  `python -m web.check` is the site's gate (headless Chrome via Playwright); `python -m web.card` renders the social
-  card.
-- `research/` holds the account: `research/README.md` indexes the findings, one topic per file, each fact linked to
-  its raw output.
-- `az/` is the model's library: weights, sampling, training, the [calculation from the weights](az/reading.py), the same
-  [without runs](az/deduce.py), the [note](az/note.py) and the rare-event yardstick, with [what runs fast](swarm/README.md#fast-paths). `python -m az.check`
-  runs its gate.
-- `experiments/` holds one script per measurement, each opening with the question it answers; `results/` holds their
-  committed outputs, which every number on the site is read from.
-- `data/` holds ARC’s example and checkpoints, a panel of trained networks and grids for estimating accuracy.
 
-## Credits
-The network and its siblings are ARC's. Earlier analyses found the record keeper, the jump and three of the
-comparators (ARC), the fourth comparator
-([Chen](https://drive.google.com/file/d/1USCD1LPa6hXMTj7PAO6Jmc4dVdxemZY3/view)), a linear fit for the comparators
-([Goldowsky-Dill](https://gist.github.com/NixGD/2651be79bfd22bcb13d1f609f23439a4)) and the clock-like readout
-([Keane](https://gist.github.com/mrsirrisrm/d6850ff8647d1ed2f67cc92d5bce3ed0)); this account builds on theirs. The
-site's typefaces are Fraunces and Source Serif 4, under the SIL Open Font License (`web/fonts/OFL.txt`).
+| | |
+|---|---|
+| `score.py` | Scores ideas on questions 1, 3 and 4 |
+| `az/deduce.py` | The accuracy, and rare failures, without runs |
+| `az/reading.py` | The accuracy by following the network from ties |
+| `az/advice.py`, `az/note.py` | Advice deduced from the weights, and a note fitted to noisy copies to compare it with |
+| `az/nets.py`, `az/herd.py` | ARC's six networks and their true error rates, growing new ones, counting errors |
+| `notes/` | One page for each question: how it works, what limits it, what did not work |
+| `web/` | The [public site](https://rollinggolem.github.io/RNN432/) about the circuit inside ARC's example |
+
+Needs [uv](https://docs.astral.sh/uv/), g++ and an NVIDIA GPU. Everything older, such as how the networks learn and which units do what, is at the tag `archive-2027-01-01`.
+
+The networks are [ARC's](https://github.com/alignment-research-center/alg-zoo).

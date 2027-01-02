@@ -1,13 +1,4 @@
-_ext/
+.venv/
 __pycache__/
-data/cache/
 web/_shots/
 .claude/settings.local.json
-*.md
-!/README.md
-!/benchmarks.md
-!/research/**/*.md
-!/parked/**/*.md
-!/AGENTS.md
-!/.agents/skills/*/SKILL.md
-!/swarm/README.md

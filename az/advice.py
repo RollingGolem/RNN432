@@ -1,7 +1,6 @@
 """Advice of at most 1,728 bytes on a network W, deduced from W alone. With it accuracy after any small change d of the 432 weights costs 2.5 forward passes, or as much work as you like.
 
-No input is run, no changed network is ever calculated to write it, and nothing is fitted to a truth. What it says and how well it holds is in research/angles/races.md.
-python -m az.advice NAME writes advice on ARC's network NAME and grades it at four noise levels.
+No input is run, no changed network is ever calculated to write it, and nothing is fitted to a truth. What it says and how well it holds is in notes/advice.md.
 
 1. At a point of each of many cells (deduce.py) W gives the leads of the right answer over its three strongest rivals, their slopes in all weights and how they bend. Cells where the lead is small count, others are kept by chance.
 2. So the loss at any d is known, without W + d. It is the share of points where some lead has gone. A lead moves by its slope times d and by a bend the size of |d|^2, which is taken along one
@@ -27,7 +26,7 @@ read = lambda data, W, d: N.read(data[1:], W, d)
 def pool(W):
     """Points of cells that matter, in random order: leads over three rivals, their slopes, half their second derivatives along directions of their own, and shares of all inputs."""
     g, table, (e, weight) = th.Generator(device=D).manual_seed(0), Q.cells(CELLS, HALVED), points()
-    lead = Q.leads(W, table, e)
+    lead = Q.leads(W, table, e[:, None])[:, 0]
     few = Q.slopes(W, table[:1024], e[:1024], th.zeros(1024, 432, device=D))[1][:, 0].norm(dim=1).median()
     chance = (NEAR * few / lead.abs()).clamp(max=1)
     keep = (th.rand(CELLS, generator=g, device=D) < chance).nonzero()[:, 0]
@@ -78,14 +77,14 @@ def grown(W):
     for x in (0.0, *N.GROWN):
         moved = table.clone()
         moved[:, :90] = (moved[:, :90].view(-1, 9, 10) * (1 + x * N.UNIT / W[16:272].norm()) ** -th.arange(10, device=D)).flatten(1)
-        out.append(Q.errors(W, moved)[0][0])
+        out.append(Q.wrong(W, moved)[0, 0])
     return th.stack(out[1:]) - out[0]
 
 
 @th.no_grad()
 def write(W):
     W = W.view(-1).float().contiguous()
-    level = 1 - Q.errors(W, Q.cells(LEVEL, HALVED))[0].item()
+    level = 1 - Q.wrong(W, Q.cells(LEVEL, HALVED)).item()
     seen = pool(W)
     sd = N.LOW * (N.HIGH / N.LOW) ** ((th.arange(NODES, device=D) * (5**0.5 - 1) / 2) % 1)
     d = th.randn(NODES, 432, generator=th.Generator(device=D).manual_seed(0), device=D) * sd[:, None]
@@ -105,21 +104,7 @@ def estimate(W, data, d, passes=0):
     told, level, n = read(data, W, d), read(data, W, 0 * d[:1]), 2 ** int(math.log2(max(1, passes / Q.WORTH / 2)))
     if n < 2**9:
         return told
-    wrong = th.stack([Q.errors(th.cat([W.view(1, -1).float(), W + d]), t)[0] for t in Q.cells(n, Q.halvings(n)).chunk(PARTS)])
+    wrong = th.stack([Q.wrong(th.cat([W.view(1, -1).float(), W + d]), t)[:, 0] for t in Q.cells(n, Q.halvings(n)).chunk(PARTS)])
     gone, here = wrong[:, 1:] - wrong[:, :1], (LEVEL * level + n * (1 - wrong[:, 0].sum())) / (LEVEL + n)
     doubt, spread = (data[0] * DOUBT * (level - told)) ** 2, PARTS * gone.var(0) + 1 / n**2
     return told + doubt / (doubt + spread) * (here - gone.sum(0) - told)
-
-
-if __name__ == "__main__":
-    import sys
-    import time
-
-    from az import model
-
-    for name in sys.argv[1:] or ["example"]:
-        W, t = th.as_tensor(np.concatenate([p.ravel() for p in model.load(name)]), device=D).float(), time.time()
-        data, work = R.counted(write, W)
-        print(f"{name}: {len(data)} bytes for {work:.2e} passes of the kernels in {time.time() - t:.1f} s, {N.cost(data[1:]):.2f} passes an answer")
-        for sd in (0.0005, 0.001, 0.002, 0.004):
-            print("  noise %.4f: bias %+.5f, spread left %.5f, worth %.0f inputs" % (sd, *N.grade(data[1:], W, sd)))

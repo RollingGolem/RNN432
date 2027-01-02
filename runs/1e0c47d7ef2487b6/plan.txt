@@ -1,5 +1,0 @@
-QUESTION. Do a few arrival orders carry most of what a network gets wrong, and can its training name them?
-NETWORKS. The 192 fresh networks of blind-spot (starts 6700000 to 6700191). Their errors have never been split by order.
-MEASURE. Error rate by the places of the two, three or four largest inputs in order, 2^22 inputs per half and age. Worst orders are chosen on one half and measured on the other. A network's own pattern is its rates minus the average network and minus its own mean.
-PREDICTIONS, formed on 384 development networks where they held. (1) Half the error needs more than 10% of the 720 three-place orders and of the 5,040 four-place orders. (2) The own pattern at 32,768 correlates with the one at the end by less than .6.
-VERDICT. Both holding refutes the idea that a short list of orders, found during training, can be the advice. COST. One minute on one GPU.

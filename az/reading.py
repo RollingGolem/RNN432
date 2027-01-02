@@ -1,15 +1,13 @@
 """Accuracy of a second-argmax network from its weights alone, in 0.02 s on a GPU. Nothing is fitted to a truth.
 
 Such a network errs where two of the three largest inputs are close. How far apart they must be before it sees which one is larger is its blind gap, and the chance
-to fall into one is the error. What it means is in research/angles/reading.md.
+to fall into one is the error. What it means is in notes/reading.md.
 
 1. TIES. Every input has a closest leading tie, first with second or second with third, whichever gap is smaller. Ties are drawn as often as they occur, times how
    much a line through them tells.
 2. LINES. From a tie the later of the two inputs moves down and up, as far as the tie stays the closest. The kernel (reading.cu) follows the network along this line
    by algebra, from one flip of a switch to the next, and adds up where it names the wrong place.
 3. SLOPES in all weights come from where the lead of the right answer changes sign.
-
-python -m az.reading repeats readings of ARC's networks.
 """
 import math
 from functools import lru_cache
@@ -101,13 +99,3 @@ def follow(W, lines, which=None, slopes=False, given=None):
 def reading(W, lines=LINES, salt=0):
     """Accuracy of networks (networks, 432). Ever more lines converge, another salt changes them all."""
     return follow(W, ties(lines, 1, salt))[0]
-
-
-if __name__ == "__main__":
-    from az import model
-
-    true = dict(example=0.95312, s0=0.90999, s1=0.88021, s2=0.94851, s3=0.93208, s4=0.88963)
-    for name, t in true.items():
-        W = th.as_tensor(np.concatenate([p.ravel() for p in model.load(name)]), device=D)
-        got, work = counted(lambda: reading(W).item())
-        print(f"{name}: {got:.5f} by the calculation, true {t:.5f}, {work:.2e} passes")
