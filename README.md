@@ -9,7 +9,7 @@ accuracy can be deduced from the weights as well as sampling measures it. Here w
 
 | | Question | Best so far | What is missing |
 |---|---|---|---|
-| 1 | Can we get the accuracy without running inputs, as well as sampling with the same compute? | Yes. [Integrating over height and gap](notes/deduction.md) has .124 to .452 times sampling's squared error on 60 new networks, with no runs | Some networks still lose at the two smallest budgets |
+| 1 | Can we get the accuracy without running inputs, as well as sampling with the same compute? | Yes. On 600 new networks, [propagating order cones](notes/deduction.md) gives .518 times sampling's MSE at 1,776 passes and .615 at 26,630. Both wins survive giving sampling 1.4× as many draws | Sampling catches up near 52,000 passes and wins by 104,000 |
 | 2 | Almost all errors are near-ties of two of the top three inputs. Is there a shorter account of what happens there than running the network? | No. [Following the network from ties](notes/reading.md) has .07 of sampling's squared error, but it runs the network at every tie and no step can be left out | Any compression |
 | 3 | Can advice no larger than the weights predict what a small change of them does, without being fitted to changed copies? | Yes. [Deduced advice](notes/advice.md) beats sampling on weight noise and single-weight edits. At noise .002 it is worth 83,000 samples on the short training schedule, rising to 10.5 million with more work | The first refinement can hurt. Updating advice during training is expensive |
 | 4 | Can we estimate failures too rare for sampling to see? | [Deduction](notes/rare.md) has 2 to 4 times sampling's squared error, for rare failures as for common ones | An edge that grows as failures get rarer |
@@ -25,7 +25,7 @@ accuracy can be deduced from the weights as well as sampling measures it. Here w
 ## Trying an idea
 
 1. Write a function in `ideas/NAME.py`. `uv run score.py -h` says what it gets and returns.
-2. `uv run score.py accuracy ideas.NAME.f` compares it with sampling on ARC's six networks, in seconds. Without a name it scores the best so far.
+2. `uv run score.py accuracy ideas.NAME.f` compares it with sampling on ARC's six networks, in seconds. Without a name it scores the best so far. Add `--step 2` to see every doubling.
 3. **It loses?** Add a line to *What did not work* in the note of its question and delete the file. Do not score it on more networks.
 4. **It wins?** Add `--fresh`. That grows 12 networks nobody has seen and scores it there, in about a minute. If it still wins, move it into `az/`, remove what it beats and update the table above.
 
@@ -36,7 +36,8 @@ That is the whole process. No registrations, plans, run folders or reports.
 | | |
 |---|---|
 | `score.py` | Scores ideas on questions 1, 3 and 4 |
-| `az/sheet.py` | Accuracy from bands of leader heights, without runs |
+| `az/cones.py` | Accuracy by propagating distributions on whole orders |
+| `az/sheet.py` | Sobol bands used to refine advice |
 | `az/deduce.py` | Cells for rare failures and the derivatives used to write advice |
 | `az/reading.py` | The accuracy by following the network from ties |
 | `az/advice.py`, `az/note.py` | Advice deduced from the weights, and a note fitted to noisy copies to compare it with |
