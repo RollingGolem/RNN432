@@ -280,13 +280,16 @@ def batches(count, paired):
     """Allocate the discrete sign and gap masses to ten-order orbits. Keep the rare cases with fewer than two positives separate."""
     p = chambers()[0]
     labels = classes(count)
-    groups = exchange(labels) if paired and count < 72 else places(count)
-    for i in np.unique(labels):
-        use = labels == i
+    groups = exchange(labels) if count < 72 else places(count)
+    # Preserve the total mass of each orbit when adding its swap.
+    kinds = 2 * labels + (np.arange(count) < paired)
+    for code in np.unique(kinds):
+        i, pair = divmod(code, 2)
+        use = kinds == code
         orders = groups[use].reshape(-1, 10)
         # At two positives the second gap goes to zero. Swapping ranks 2 and 3 changes sign.
-        swap = paired and i != 5
-        if paired and i == 5:
+        swap = pair and i != 5
+        if pair and i == 5:
             t = np.arange(10)
             t[[1, 2]] = [2, 1]
             orders = np.vstack([orders, t[orders]])
@@ -323,9 +326,9 @@ def paths(n, refine=False):
     if n < 1 or int(n) != n:
         raise ValueError("expected a positive integer size")
     units = max(1, round(n * 9 / 512))
-    # Take both orientations except where dropping the second buys the first complete triple cover.
-    paired = not 36 <= units < 72
-    count = units if paired else 2 * units
+    # Between one and two full triple covers, add swapped orders to the same set of orbits.
+    count = 72 if 36 <= units < 72 else units
+    paired = 2 * units - count
     rows, weights = [], []
     for i, ranks, weight, pair in finer(count) if refine else batches(count, paired):
         pos = ranks.argsort(1)
