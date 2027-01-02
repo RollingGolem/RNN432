@@ -359,17 +359,19 @@ def accuracy(W, n=2048, salt=0):
     run = native.kernel(
         __file__,
         "solve",
-        (native.INT, native.F64, native.I32, native.F64, native.INT, native.I32, native.F64, native.F64, native.F64),
+        (native.INT, native.F64, native.I32, native.F64, native.INT, native.I32, native.F64, native.F64, native.F64, native.I32, native.INT),
         "-fopenmp",
         "-march=native",
         result=ctypes.c_int64,
     )
 
+    check = np.ascontiguousarray(orbits()[0][:2].reshape(20, 10), np.int32)
+
     def evaluate(batch, refine):
         a, w = paths(n, refine)
         ends, data = subdivide()[:2] if refine else laws()
         q, risk = np.empty((2, len(batch)))
-        work = run(len(batch), batch, ends, data.view(float), len(a), a, w, q, risk)
+        work = run(len(batch), batch, ends, data.view(float), len(a), a, w, q, risk, check, int(refine))
         reading.WORK.add_(work)
         return q, risk
 

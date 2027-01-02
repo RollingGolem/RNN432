@@ -93,7 +93,6 @@ struct Race {
 struct Propagate {
     const Net& w;
     Count work = 0;
-    double risk = 0, measure = 0;
     bool fine = false;
     const Law* law = nullptr;
     const int* end = nullptr;
@@ -116,7 +115,7 @@ struct Propagate {
                 }
     }
     // Change to the gap range's coordinates to project an open switch. Undo the change for the next step.
-    void gate(double* z, int part) {
+    void gate(double* z, int part, bool preserve) {
         double shift = part == 1 ? law->cut * z[0] : 0;
         double scale = part < 0 ? 1 : law->scale[part];
         Row x;
@@ -134,17 +133,40 @@ struct Propagate {
                 shift = part == 1 ? law->cut * z[0] : 0;
                 for (int j = 1; j < dim; j++) z[j] = x[j] * dup[j] - shift;
                 work += dim + (part == 1);
+                // The residual power is E[z ReLU(z)] minus the power of its projection.
+                // In the check only, restore that power without changing the mean.
+                if (preserve) {
+                    double sum = 0, norm = 0, dot = 0;
+                    for (int j = 0, h = 0; j < dim; j++) {
+                        double zz = z[j] * z[j], zx = z[j] * x[j];
+                        for (; h < end[j]; h++) {
+                            sum += z[j];
+                            norm += zz;
+                            dot += zx;
+                        }
+                    }
+                    double mu = sum / (r.m + r.n);
+                    double lost = (r.up - r.dn - sum) * sum + dot - norm;
+                    double spread = norm - sum * mu;
+                    work += 2 * dim + 3;
+                    if (spread > 0 && lost > 0) {
+                        double f = std::sqrt(1 + lost / spread);
+                        for (int j = 0; j < dim; j++)
+                            if (x[j] != 0) z[j] = mu + f * (z[j] - mu);
+                        work += dim + 2;
+                    }
+                }
                 return;
             }
         }
         if (r.up <= r.dn) std::fill_n(z, dim, 0.);
     }
-    void step(State* s, const Path& p, int t, int count, bool prefix) {
+    void step(State* s, const Path& p, int t, int count, bool prefix, bool check = false) {
         State next[4]{};
         for (int r = 0; r < count; r++) {
             int rank = p.rank[t];
             if (r >= 2 && t == p.stop) rank = 2 * (p.type % 2) + 1 - rank;
-            bool closed = prefix && p.type >= 4;
+            bool closed = prefix && p.type >= 4 && !check;
             if (!t) {
                 s[r] = start[rank];
                 if (closed)
@@ -153,7 +175,7 @@ struct Propagate {
             }
             for (int k = 0; k < 16; k++) {
                 for (int j = closed; j < dim; j++) s[r].h[k][j] += drive[rank].h[k][j];
-                gate(s[r].h[k], prefix ? -1 : r % 2);
+                gate(s[r].h[k], prefix ? -1 : r % 2, check && r == 1);
             }
         }
         if (!t) return;
@@ -172,8 +194,8 @@ struct Propagate {
                         if (a == s[l].h[k][j]) same |= 1 << l;
                     left &= ~same;
                     double term[16];
-                    for (int i = 0; i < size; i++) term[i] = a * (t == 9 ? w.o[i][k] : w.r[i][k]);
-                    work += size;
+                    for (int i = 0; i < size; i++) term[i] = (check && t == 9 && p.rank[i] >= 3) ? 0 : a * (t == 9 ? w.o[i][k] : w.r[i][k]);
+                    work += check && t == 9 ? 3 : size;
                     for (; same; same &= same - 1) {
                         auto& h = next[__builtin_ctz(same)].h;
                         for (int i = 0; i < size; i++) h[i][j] += term[i];
@@ -268,7 +290,7 @@ struct Propagate {
     double error(const State& s, int right, int part) {
         if (fine) return combined(s, right, part);
         double den = part < 0 ? 1 : part ? law->mass : 1 - law->mass;
-        double f = 0, sum = 0, ss = 0;
+        double f = 0;
         for (int k = 0; k < 10; k++) {
             if (k == right) continue;
             Row z;
@@ -282,19 +304,8 @@ struct Propagate {
                 a = part ? far : std::clamp(a - far, 0., den);
             }
             if (a >= den) return den;
-            if (part == 1) {
-                sum += a;
-                ss += a * a;
-                work++;
-            }
             f += a * (1 - f / den);
             work += 2; // conditional independence of rival wins
-        }
-        // Independence omits pair interactions. Two other leaders allow one pair.
-        if (ss > 0) {
-            double k = sum * sum / ss;
-            risk += measure * f * (k * (k - 1) - 2);
-            work += 5;
         }
         return f;
     }
@@ -328,16 +339,52 @@ struct Propagate {
         for (int r = 0; r < count; r++) sum += error(v[r], r < 2 ? p.target : other, r % 2);
         return sum;
     }
-    double solve(const int (*ends)[D], const Law* l, int n, const Path* path, const double* p) {
+    void init() {
         for (int i = 0; i < 16; i++)
             for (int j = 0; j < 16; j++) first[w.a[j] > 0][i] += w.r[i][j] * w.a[j];
         work += 256;
+    }
+    // Ten rotations for each kind of leading gap at five positives. Refine when the RMS change
+    // of the two leading margins exceeds their within-cone spread divided by sqrt(20).
+    double sensitivity(const int (*ends)[D], const Law* l, const int (*order)[10]) {
+        double change = 0, spread = 0;
+        for (int i = 0; i < 20; i++) {
+            Path p{};
+            p.type = 10 + i / 10;
+            if (i % 10 == 0) prepare(p.type, l[p.type], ends[p.type]);
+            std::copy_n(order[i], 10, p.rank);
+            int q = int(std::find(p.rank, p.rank + 10, 1) - p.rank);
+            State s[2]{};
+            for (int t = 0; t < 10; t++) step(s, p, t, 2, true, true);
+            for (int k = 0; k < 10; k++)
+                if (p.rank[k] == 0 || p.rank[k] == 2) {
+                    double mean = 0, diff = 0;
+                    for (int j = 0, h = 0; j < dim; j++) {
+                        double a = s[0].h[q][j] - s[0].h[k][j];
+                        double d = s[1].h[q][j] - s[1].h[k][j] - a;
+                        double aa = a * a, dd = d * d;
+                        work += 2;
+                        for (; h < end[j]; h++) {
+                            mean += a;
+                            diff += d;
+                            spread += aa;
+                            change += dd;
+                        }
+                    }
+                    spread -= mean * mean / 10;
+                    change += diff * diff;
+                    work += 3;
+                }
+        }
+        work++;
+        return 20 * change - spread;
+    }
+    double solve(const int (*ends)[D], const Law* l, int n, const Path* path, const double* p) {
         State prefix[11]{};
         double sum = 0;
         for (int j = 0; j < n; j++) {
             int k = path[j].type;
             if (!j || k != path[j - 1].type) prepare(k, l[k], ends[k]);
-            measure = p[j];
             sum += p[j] * apply(path[j], prefix);
             work++;
         }
@@ -345,14 +392,15 @@ struct Propagate {
     }
 };
 extern "C" Count solve(int m, const Net* w, const int (*ends)[D], const Law* l, int n, const Path* path, const double* p, double* out,
-                       double* risk) {
+                       double* risk, const int (*order)[10], int fine) {
     Count work = 0;
 #pragma omp parallel for reduction(+ : work) num_threads(std::min(m, 16))
     for (int i = 0; i < m; i++) {
         Propagate calc{w[i]};
-        out[i] = calc.solve(ends, l, n, path, p);
+        calc.init();
+        risk[i] = fine ? 0 : calc.sensitivity(ends, l, order);
+        out[i] = risk[i] > 0 ? 0 : calc.solve(ends, l, n, path, p);
         work += calc.work;
-        risk[i] = calc.risk;
     }
     return work;
 }
