@@ -1,44 +1,30 @@
 # Can the accuracy be deduced without running an input?
 
-Yes, as close as you like, but for the same work sampling has a third of the squared error. Running only the last steps turns that around.
+**Yes on these networks.** At 8,192 bands the squared error is 29% of sampling's at the same work. At 524,288 bands it is 12.4%. No step runs at an individual input or tie.
 
-| Squared error over sampling's, 12 unseen networks | 4e3 passes | 1.5e4 | 6e4 | 2e5 | 9e5 |
-|---|---:|---:|---:|---:|---:|
-| `deduce.accuracy`, no runs | 3.1 | 3.2 | 2.8 | 2.6 | 2.7 |
+| Bands | Work in forward passes | RMS error in accuracy | Squared error over sampling's | Worst network |
+|---:|---:|---:|---:|---:|
+| 512 | 1,600 | .005148 | .452 [.370, .547] | 1.59 |
+| 2,048 | 6,500 | .002426 | .405 [.309, .516] | 1.71 |
+| 8,192 | 26,000 | .001030 | .293 [.238, .348] | .80 |
+| 32,768 | 100,000 | .000473 | .246 [.202, .294] | .85 |
+| 131,072 | 410,000 | .000207 | .189 [.156, .224] | .61 |
+| 524,288 | 1,700,000 | .000084 | .124 [.107, .142] | .30 |
 
-| | 2e3 passes | 9e3 | 4e4 |
-|---|---:|---:|---:|
-| `deduce.along`, the last steps are run | .61 | .77 | .45 |
+Eight scrambles on 60 unseen networks, 48 trained for 131,072 updates and 12 for 1,048,576. Brackets give 95% intervals resampling networks. Work counts multiply-adds. Sampling still takes less wall time.
 
-## How it works
+`uv run score.py accuracy --fresh 60 --long 12 --seed 1798871165 --through 524288`
 
-1. **Cells.** Sort inputs by their arrival order, how many are above zero, which two of the top three are closest and how far apart those are. Such a group is a cone with nine corners. How
-   many inputs fall into it is known exactly and is the same for every network.
-2. **Lines.** Inside a cell every unit is a linear function. A ReLU that is on or off in the whole cell stays exact. One that switches inside gets the line that fits it best, by a formula.
-3. **The answer.** The ten scores are linear too, so how often a wrong one wins in the cell is a small integral.
+## How the sheet works
 
-Smaller cells make the lines better. Their error shrinks with the square of a cell's width.
-
-## Why it loses to sampling
-
-The gap between the two closest leaders decides almost every answer, and a cell fixes that gap. What it averages over, eight other directions, holds only a sixth of the variance and costs 7
-passes.
-
-`along` leaves the gap free. All inputs with the same order before the later leader share one line for each unit, with the few bends that matter kept (6 of 160 switches at 8,192 ties). From the
-later leader on, 2.9 steps on average, the network is run at the tie and followed along the gap.
-
-## The open problem
-
-**Carry the steps after the later leader for many inputs at once, for less than sampling costs.** Before it, whole families of inputs share their numbers. After it they do not. Within one
-arrival order 16 switches differ before the later leader and 8.5 after it, and a single tie only meets 3.5.
+1. **Keep the gap and height free.** Of first–second and second–third, take the closer pair. Set its later member aside. Subtract the mean of the remaining nine and divide by the length of the residuals to get a direction v. In those units the nine values are v + h and the later one is y. A common shift moves both leaders and the eight background values together. Even the first step works over a range of heights.
+2. **Choose a band.** For a fixed direction the pair stays closest over an interval of y − h. Inside it the right answer changes on one diagonal. Take the whole interval and a band of heights of the earlier member. Successive band edges grow by 0.5% in magnitude on either side of zero. [The sampler](../az/sheet.py) chooses orders, directions and bands, correcting for how often they are drawn. It sends the band edges to the kernel and discards the chosen height.
+3. **Cut at switches.** Each unit is a plane a + b h + c y until its next switch. Neighbouring planes agree on the switch line, so a flip only adds multiples of one plane to later units. If the switches change order across the band, [the kernel](../az/sheet.cu) cuts the polygons directly. Both attempts count.
+4. **Integrate the mistakes.** Clip each side of the diagonal by the nine rival scores. For fixed places, x = 3h and y are two standard normals divided by the length of eight more, all independent. Their density is 4 / (π (1 + x² + y²)⁵). The integral is a sum over polygon edges. No interior points are needed.
 
 ## What did not work
 
-* **Means and covariances,** the usual way. On trained networks the result has nothing to do with the truth (correlation -.2). Training adds switches that depend on arrival order and signs
-  together, so a method must keep both.
-* **Keeping the order of the top two, three or four inputs** and the rest as noise. Correlation .3, .7 and .9, for up to 5e7 passes.
-* **After the later leader:** lines at several gaps (1.4 to 3.1 times sampling's squared error). All bends kept (right, but 40 to 100 bends when the leaders come early, which is the network
-  rebuilt). Only the 8 bends that matter most (two of ten networks far off).
-* **Merging the places of the lower inputs.** Errors come out 8 to 100% too high.
-* **Adding what the lines miss as noise.** Turns 2% too low into 7% too high.
-* **Other networks as a baseline** to subtract. They explain 31% of the variance, too little to pay.
+* Leaving both leaders free over a broad sheet with the other eight fixed creates too many polygons, especially for early arrivals. Even with a common shift, 10% bands lose to sampling on ARC's six.
+* Drawing the far ends of the gap less often saves little work and increases variance.
+* Fixing the gap and averaging over the other directions gives 2.6 to 2.8 times sampling's squared error on these 60. Nine fixed gaps still cost too much.
+* Means and covariances lose which switches open together. Keeping only the order of the top four also misses too much.

@@ -9,9 +9,9 @@ accuracy can be deduced from the weights as well as sampling measures it. Here w
 
 | | Question | Best so far | What is missing |
 |---|---|---|---|
-| 1 | Can we get the accuracy without running inputs, as well as sampling with the same compute? | [Deduction](notes/deduction.md) has 2.6 to 3.2 times sampling's squared error. With the last three of ten steps run it has .4 to .8 | Those last steps, deduced for many inputs at once |
+| 1 | Can we get the accuracy without running inputs, as well as sampling with the same compute? | Yes. [Integrating over height and gap](notes/deduction.md) has .124 to .452 times sampling's squared error on 60 new networks, with no runs | Some networks still lose at the two smallest budgets |
 | 2 | Almost all errors are near-ties of two of the top three inputs. Is there a shorter account of what happens there than running the network? | No. [Following the network from ties](notes/reading.md) has .07 of sampling's squared error, but it runs the network at every tie and no step can be left out | Any compression |
-| 3 | Can advice no larger than the weights predict what a small change of them does, without being fitted to changed copies? | Yes at a fixed size. [Deduced advice](notes/advice.md) of 1.7 kB is worth 57,000 sampled inputs at noise .002 | Advice that keeps improving with more compute, and other questions than weight noise |
+| 3 | Can advice no larger than the weights predict what a small change of them does, without being fitted to changed copies? | Yes. [Deduced advice](notes/advice.md) beats sampling on weight noise and single-weight edits. At noise .002 it is worth 83,000 samples on the short training schedule, rising to 10.5 million with more work | The first refinement can hurt. Updating advice during training is expensive |
 | 4 | Can we estimate failures too rare for sampling to see? | [Deduction](notes/rare.md) has 2 to 4 times sampling's squared error, for rare failures as for common ones | An edge that grows as failures get rarer |
 | 5 | Can the structure that makes this work be found from the weights or the training, without telling the method that the task is second-argmax? | Nothing. Every method here is built around the order of the inputs | Everything |
 
@@ -36,7 +36,8 @@ That is the whole process. No registrations, plans, run folders or reports.
 | | |
 |---|---|
 | `score.py` | Scores ideas on questions 1, 3 and 4 |
-| `az/deduce.py` | The accuracy, and rare failures, without runs |
+| `az/sheet.py` | Accuracy from bands of leader heights, without runs |
+| `az/deduce.py` | Cells for rare failures and the derivatives used to write advice |
 | `az/reading.py` | The accuracy by following the network from ties |
 | `az/advice.py`, `az/note.py` | Advice deduced from the weights, and a note fitted to noisy copies to compare it with |
 | `az/nets.py`, `az/herd.py` | ARC's six networks and their true error rates, growing new ones, counting errors |

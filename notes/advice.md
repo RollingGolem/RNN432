@@ -1,36 +1,36 @@
-# Can short advice replace sampling?
+# Can short advice predict the effect of changing the weights?
 
-Advice is at most 1,728 bytes, the size of the weights. It gives the accuracy after any small change of the 432 weights for 2.4 forward passes. We have two kinds.
+**Yes on both tests.** [The advice](../az/advice.py) is written from W alone. Neither writing nor reading it runs a network on an input. Nothing is fitted to measured accuracies or to changed copies.
 
-| Worth in sampled inputs, median of 12 unseen networks | noise .0005 | .001 | .002 | .004 |
-|---|---:|---:|---:|---:|
-| `az.advice`, deduced from the weights | 2,600,000 | 500,000 | 57,000 | 5,200 |
-| `az.note`, fitted to 4,096 noisy copies | 4,900,000 | 930,000 | 92,000 | 9,000 |
-| On ARC's six: deduced | 860,000 | 110,000 | 14,000 | 1,300 |
-| fitted | 1,200,000 | 210,000 | 16,000 | 2,900 |
+| Change | Short prediction worth | 6,500 passes | 105,000 | 420,000 | 840,000 | Final worth |
+|---|---:|---:|---:|---:|---:|---:|
+| Noise .0005 | 3,637,000 | .002 | .015 | .028 | .036 | 27,088,000 |
+| Noise .001 | 746,000 | .012 | .046 | .059 | .057 | 19,168,000 |
+| Noise .002 | 82,600 | .069 | .114 | .132 | .103 | 10,521,000 |
+| Noise .004 | 7,100 | .288 | .247 | .239 | .174 | 5,460,000 |
+| One weight +.02 | 260,000 | .020 | .058 | .062 | .055 | 17,502,000 |
 
-Both cost under 1e8 passes to write, a 31st of training. Only the first follows the rules. The second is there to compare with.
+Worth is the median number of independent samples needed for the same squared error. The four middle columns give squared error over sampling's at the same measured work per change. Writing is charged separately. Each of 12 unseen networks trained for 131,072 updates gets 128 changes per noise level (independent normal noise on all weights) and 432 single-weight edits.
 
-## How deduced advice works
+The longest note used 1,726 bytes of 1,728. Writing took at most 85.3 million passes of the 3 billion allowed. A single read including setup averaged 19 passes, or 2.5 per change in batches of 128.
 
-1. [Deduction](deduction.md) gives, in each of many cells, by how much the right answer leads its three strongest rivals and how each lead moves with every weight.
-2. So the loss after any change is known without the changed network: it is the share of cells where a lead is gone.
-3. That is squeezed into 16 directions of weight space with 32 folds and coded in 1.7 kB.
+`uv run score.py advice --fresh --seed 1798872262 --single --truth 67108864 --passes 2048 8192 32768 131072 524288 1048576`
 
-`advice.estimate` also spends more work if you have it, and mixes in cells of the changed network. At noise .002 that had .13, .86 and 4.3 times sampling's squared error for 8e3, 6e4 and 9e5 passes.
+With 1,048,576 training updates, the short prediction at noise .002 was worth 10,875 samples. At 103,000 passes it was worth 461,429, with .230 times sampling's squared error. Writing took at most 95.8 million passes.
 
-## What we learned
+`uv run score.py advice --fresh --long 12 --seed 1798871213 --single --passes 8192 131072`
 
-* **Few directions matter.** In ARC's example nine tenths of the damage go through five units. What counts is how hard the network's usual activity drives each unit.
-* **Training moves the network, not its weak spots.** Directions found halfway through training still hold 97% of what matters at the end.
+## How it works
 
-## What limits it
+1. **Short prediction.** In many cells of W, calculate how far the right answer leads its strongest rivals and how those leads move with every weight. The loss after a change is estimated by how many leads would disappear. Encode that response with 16 directions and 32 folds.
+2. **What repeats.** [Integrate over height and gap](deduction.md) for W on 2,097,152 bands. At each smaller budget, keep how far 16 groups of bands miss this estimate. At each doubling, pairwise averages of the previous sixteen groups give the first eight. A signed byte per new group takes 104 bytes in all.
+3. **More work.** For a requested change d, integrate W + d on the same groups. Subtract their stored errors, discounted when many new mistakes are expected. Combine this with the short prediction according to the groups' spread and how much the encoding missed. At the full size, just integrate W + d.
 
-* **Room.** For the fitted note twice the bytes give .83 of the error, four times sharper readings only .96.
-* **More compute does not help enough.** ARC wants advice that makes an estimate better the more you spend. Ours falls behind sampling above 1e5 passes.
-* **Large changes.** At noise .004 the accuracy falls by 6 points and both kinds are weak.
+## Limits
+
+The first refinement can be worse than the short prediction. At noise .002 the RMS error went from .001216 to .001269 at 1,663 passes, then fell to .000120 at 841,000. The uncertainty estimates are approximate. The advice is specific to one set of weights.
 
 ## What did not work
 
-* Learning slopes during training and keeping the advice up to date. It costs more than writing it anew and is worse.
-* Directions alone for the 16 input weights and for scaling all recurrent weights. Both need numbers of their own.
+* Measuring spread from just the last few doublings gives too much weight to noisy refinements.
+* Four times as many leads per change cost more without a consistent gain. Updating advice during training cost more than writing it afresh.

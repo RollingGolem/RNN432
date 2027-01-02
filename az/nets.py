@@ -20,12 +20,16 @@ def arc():
     return list(z["names"]), th.as_tensor(z["W"], device="cuda").float(), th.as_tensor(z["wrong"], device="cuda")
 
 
-def fresh(n=12, seed=0):
-    """The same for n networks that nobody has seen, grown on ARC's recipe for 131,072 updates. About 15 s."""
+def fresh(n=12, seed=0, long=0):
+    """ARC's recipe for 131,072 updates, the last long networks for 1,048,576. Batches of 12 keep the training arithmetic the same."""
     from az import herd
 
-    W = herd.train(np.arange(n) + seed)
-    return [f"new {i}" for i in range(n)], th.as_tensor(W.copy(), device="cuda"), th.as_tensor(herd.wrong(W, 2**32, 1, LEVELS), device="cuda")
+    batches = []
+    for start, stop, steps in ((0, n - long, 2**17), (n - long, n, 2**20)):
+        for i in range(start, stop, 12):
+            batches.append(th.as_tensor(herd.train(np.arange(i, min(i + 12, stop)) + seed, steps), device="cuda"))
+    W = th.cat(batches)
+    return [f"new {i}" for i in range(n)], W, th.as_tensor(herd.wrong(W, 2**32, 1, LEVELS), device="cuda")
 
 
 if __name__ == "__main__":

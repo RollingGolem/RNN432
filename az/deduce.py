@@ -1,4 +1,4 @@
-"""Accuracy of a second-argmax network from its weights alone. Nothing is fitted to a truth or to a noisy copy, and no input is run but for the end of 5. What it means is in notes/deduction.md.
+"""Cells for rare failures and for the leads and derivatives used to write advice. For accuracy use the two-variable integral in sheet.py.
 
 1. CELLS. An input belongs to an arrival order, the number c of its values above zero and its closest leading tie, first with second (k = 0) or second with third (k = 1). Open the
    gap g of this tie by moving the first rank by 2 g and the second by g. At a fixed gap, as a share of the other gaps, the inputs of an order are a cone with nine edges, the nine
@@ -8,11 +8,6 @@
 3. LINES. The kernel (deduce.cu) carries every unit as a line through the vertices. Most switches are settled in a whole cell, any other gets the line closest to its ReLU from a
    race of exponentials, in closed form.
 4. The chance of a wrong answer in a cell follows from the lines of the ten scores.
-5. THE GAP LEFT FREE (along). The gap decides most answers, so a cell at one gap tells little. Here a tie stands for all its gaps. Until the later leader comes a unit is a line over all
-   inputs in the tie's order, and the few whose bend tells later units enough keep it. From there on the network is followed at the tie itself, for three steps on average, so this part is
-   not free of runs as the rest is. For the same work it has a sixth of the squared error.
-
-More and smaller cells converge, and more ties.
 """
 import math
 from functools import lru_cache
@@ -22,11 +17,11 @@ import numpy as np
 import torch as th
 
 from az import reading as R
+from az.sheet import accuracy
 
 D, F64, TEN = R.D, R.F64, math.factorial(10)
 CLASSES = [(k, c) for c in range(11) for k in (0, 1) if c != k + 1]  # the two that tie have one sign
 OPEN, POINTS, SETS = 1 / 8, 8, 2**14  # a switch is settled when its smaller side has at most this share of the larger. Points for the last integral, and sets of them
-WORTH = 7.4  # passes a cell
 
 
 @lru_cache(None)
@@ -135,47 +130,9 @@ def halvings(n):
     return max(0, 3 * (int(math.log2(n)) - 6))
 
 
-def accuracy(W, n=2**17, salt=0):
-    """Accuracy of networks (networks, 432) from n cells, a power of two, WORTH passes each."""
-    return 1 - wrong(W, cells(n, halvings(n), salt))[:, 0]
-
-
 def rare(W, n=2**17, salt=0, levels=(0.0,)):
     """Chances of networks (networks, 432) to be wrong by at least level x |x| (networks, levels), from the same cells."""
     return wrong(W, cells(n, halvings(n), salt), levels)
-
-
-@lru_cache(4)
-def families(n, salt=0):
-    """The ties of a reading (az/reading.py) and for every place before the later leader the mean of the value that has this rank, among ties with as many values there and as many above zero."""
-
-    def seen(ties):
-        x, place = ties[:, :10].double(), ties.view(th.int32)[:, 14].long()
-        x = x.masked_fill(th.arange(10, device=D) >= place[:, None], -th.inf)
-        return x, 11 * place + (x > 0).sum(1)
-
-    x, kind = seen(R.ties(2**20, 1, 99)[0])
-    mean = th.zeros(110, 10, **F64).index_add_(0, kind, x.sort(1, descending=True).values.nan_to_num(neginf=0)) / th.bincount(kind, minlength=110).clamp(min=1)[:, None]
-    ties = R.ties(n, 1, salt)
-    x, kind = seen(ties[0])
-    return ties, mean[kind].gather(1, (-x).argsort(1).argsort(1)).abs().float().contiguous()
-
-
-def held(w, ties, means, tau, bends=48):
-    """What the units of a network hold when the later leader of every tie comes (ties, 16), as a form over all inputs in the tie's order, and how many bends were kept. A bend that tells the next
-    step less than tau is left out, in units of the input, and so are all after so many."""
-    out, kept = th.empty(len(ties), 16, device=D), th.zeros(1, dtype=th.int64, device=D)
-    tells = w[16:272].view(16, 16).norm(dim=0) / w[:16].norm()
-    R.WORK.add_(272)
-    kernel("held")((-(-len(ties) // 128),), (128,), (*map(pointer, (w, tells, ties, means)), np.int32(len(ties)), np.float32(tau), np.int32(bends), *map(pointer, (out, kept, R.WORK))))
-    return out, kept.item()
-
-
-def along(W, n=2**13, salt=0):
-    """Accuracy of networks (networks, 432) with the gap left free, from n ties, a power of two. Up to the later leader nothing is run, from there on the kernel of az/reading.py follows the
-    boundary along the gap. More ties keep more bends, as their spread falls."""
-    ties, means = families(n, salt)
-    return th.cat([R.follow(w, ties, given=held(w, ties[0], means, 1.5 / n**0.5)[0])[0] for w in W.detach().float().reshape(-1, 432)])
 
 
 def leads(W, table, e):

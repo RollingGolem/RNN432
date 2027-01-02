@@ -1,6 +1,6 @@
-"""A note of at most 1,728 bytes on a network W that gives the accuracy of W + d for any small change d of its 432 weights in 2.5 forward passes, written in 1.4 s.
+"""A note of at most 1,728 bytes on a network W that gives the accuracy of W + d for any small change d of its 432 weights with 16 directions and 32 folds.
 
-It comes from the weights alone and nothing is fitted to a truth. What it says and how well it holds is in notes/advice.md.
+The comparison here runs changed copies. az.advice uses the same code for a note without runs. What it says and how well it holds is in notes/advice.md.
 
 1. The calculation (reading.py) gives the accuracy of COPIES noisy copies and its slopes in all weights, at noise levels from LOW to HIGH. Each sees one of SETS sets of
    LINES and counts its change from W there.
@@ -37,7 +37,8 @@ _grid = np.block([[np.arange(16, 272).reshape(16, 16), np.arange(16)[:, None]], 
 KEEP = np.flatnonzero(_grid >= 0)  # an answer has no input
 ORDER = _grid[KEEP]
 INPUT, UNITS = np.flatnonzero(KEEP % 17 == 16), np.flatnonzero((KEEP < 16 * 17) & (KEEP % 17 < 16))  # weights from the input, and from unit to unit
-SCALE = np.where(KEEP % 17 == 16, 4.0, 1.0)  # input weights matter less and are kept finer
+INPUT_SCALE = 4.0  # input weights matter less and are kept finer
+SCALE = np.where(KEEP % 17 == 16, INPUT_SCALE, 1.0)
 FLAGS = "-march=native", "-mprefer-vector-width=512", "-ffast-math", "-fopenmp"
 
 
@@ -170,9 +171,14 @@ class Reader:
 
     def take(self, cum, total):
         r = self.size // total
-        i = int(np.searchsorted(cum, min(self.code // r, total - 1), side="right")) - 1
-        self.code -= int(cum[i]) * r
-        self.size = int(cum[i + 1] - cum[i]) * r
+        i = min(self.code // r, total - 1)
+        if cum is None:
+            self.code -= i * r
+            self.size = r
+        else:
+            i = int(np.searchsorted(cum, i, side="right")) - 1
+            self.code -= int(cum[i]) * r
+            self.size = int(cum[i + 1] - cum[i]) * r
         while self.size < 1 << 32:
             self.code = self.code << 8 | (self.data[self.at] if self.at < len(self.data) else 0)
             self.size <<= 8
@@ -180,7 +186,7 @@ class Reader:
         return i
 
     def number(self, limit):
-        return self.take(np.arange(limit + 1), limit)
+        return self.take(None, limit)
 
     def array(self, shape, axes=()):
         w = self.number(WIDE) + sum(self.array(shape[a]).reshape([-1 if b == a else 1 for b in range(len(shape))]) for a in axes)
@@ -211,6 +217,10 @@ def settled(d, W):
 def growth(d, W, Q):
     """g and m of changes d. W and Q are arrays like d, here in numpy and in torch."""
     w, x = W[UNITS].reshape(16, 16) @ Q[:16], d[:, UNITS].reshape(-1, 16, 16) @ Q[:16]
+    return gain_and_size(w, x)
+
+
+def gain_and_size(w, x):
     g = (x * w).sum((1, 2)) / (w * w).sum() ** 0.5
     return g, ((x * x).sum((1, 2)) - g * g) / 256
 
@@ -237,23 +247,52 @@ def decoded(data):
     return Q, Z, np.concatenate([w.ravel(), b, a, s, h, [-0.25 / (level - 0.1) ** 2]]), grow, lean
 
 
-def read(data, W, d):
-    """Accuracy of the copies W + d (copies, 432) of the network W (432), from the bytes."""
+def projection(Z, Q):
+    """Nonzero coefficients of each direction, normalized in the original weight space using the Gram matrix of the patterns."""
+    row, col = np.nonzero(Z.reshape(-1, PATTERNS))
+    k, sender = row // 26, (row % 26) * PATTERNS + col
+    z = Z.reshape(-1, PATTERNS)[row, col]
+    gram = (Q[:16].T @ Q[:16])[col]
+    units = row % 26 < 16
+    gram[units] += (np.outer(Q[16], Q[16]) / INPUT_SCALE**2)[col[units]]
+    product = np.zeros((26 * DIRECTIONS, PATTERNS))
+    np.add.at(product, row, z[:, None] * gram)
+    norm = np.sqrt(np.bincount(k, z * product[row, col], minlength=DIRECTIONS).clip(min=1e-18))
+    return k, sender, z / norm[k]
+
+
+def read(data, W, d, level=None):
+    """Accuracy after each change d (changes, 432). Only the nonzero coefficients of the advice act on the changes."""
     Q, Z, z, grow, lean = decoded(data)
-    W, d = W.view(-1)[ORDER].double(), d[:, ORDER].double() / UNIT
-    B, Q, z, lean = (th.as_tensor(x, device=d.device) for x in (directions(Z, Q), Q / 63, z, lean))
-    d = settled(d, W)
-    (g, m), y, b = growth(d, W, Q), d @ B.T, z[PLACE]
+    if level is not None:
+        z[LEVEL] = -0.25 / (level - 0.1) ** 2
+    Q = Q / 63
+    k, sender, coeff, Q, z, lean = (th.as_tensor(x, device=d.device) for x in (*projection(Z, Q), Q, z, lean))
+    W, d = W.reshape(-1).double(), d.double()
+    a = W[:16] / W[:16].norm()
+    x = d[:, :16] / UNIT
+    x -= (x @ a)[:, None] * a
+    drives = d[:, 16:].reshape(-1, 26, 16) @ (Q[:16] / UNIT)
+    g, m = gain_and_size(W[16:272].reshape(16, 16) @ Q[:16], drives[:, :16])
+    drives[:, :16] += x[:, :, None] * (Q[16] / INPUT_SCALE)
+    y = d.new_zeros(len(d), DIRECTIONS).index_add_(1, k, drives.flatten(1)[:, sender] * coeff)
+    b = z[PLACE]
     t = y @ z[FOLD].view(FOLDS, -1).T + b
-    return accuracy(z[LEVEL] + y @ z[SLOPE] - y * y @ z[CURVE] / 2 - sizes(m) @ z[REST] / 2 - ((1 + t * t).sqrt() - (1 + b * b).sqrt()) @ z[HEIGHT] + (grow[0] + grow[1] * g / 2) * g + d[:, INPUT] @ lean)
+    # Range decoding, Gram matrix, norms, recurrent drive of W and the projection of each change.
+    R.WORK.add_(4 * 5500 + 18 * PATTERNS**2 + (PATTERNS + 2) * len(k) + 272 * PATTERNS + 2400 + len(d) * products(len(k)))
+    return accuracy(z[LEVEL] + y @ z[SLOPE] - y * y @ z[CURVE] / 2 - sizes(m) @ z[REST] / 2 - ((1 + t * t).sqrt() - (1 + b * b).sqrt()) @ z[HEIGHT] + (grow[0] + grow[1] * g / 2) * g + x @ lean)
 
 
-# Passes to answer. The gain of the input weights, every drive of a pattern, g and m from the drives, y, folds, slopes and curvatures, and the rest
-answering = lambda Z: (32 + 432 * PATTERNS + 32 * PATTERNS + 2 + np.count_nonzero(Z) + FOLDS * (DIRECTIONS + 3) + 3 * DIRECTIONS + 32) / 2880
+def products(nonzero):
+    return 48 + 432 * PATTERNS + 32 * PATTERNS + 3 + nonzero + FOLDS * (DIRECTIONS + 3) + 3 * DIRECTIONS + 32
+
+
+def answering(Z):
+    return products(np.count_nonzero(Z)) / 2880
 
 
 def cost(data):
-    """Forward passes an answer."""
+    """Passes a change after decoding."""
     return answering(decoded(data)[1])
 
 
