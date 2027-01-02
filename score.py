@@ -17,7 +17,7 @@ import torch as th
 from az import herd, nets
 from az.reading import counted
 
-BEST = dict(accuracy=["az.cones.accuracy"], rare=["az.deduce.rare"], advice=["az.advice"])
+BEST = {"accuracy": ["az.cones.accuracy"], "rare": ["az.deduce.rare"], "advice": ["az.advice"]}
 SALTS, SECONDS = 8, 1.5  # repeats at every size, and how long an idea may have taken before it goes one size up
 NOISE, COPIES = (0.0005, 0.001, 0.002, 0.004), 128  # on all weights
 
@@ -28,7 +28,7 @@ def ladder(name, W, *more, through=None, step=4):
     f, n, begun = getattr(import_module(module), f), 2**9, time.time()
     repeats = 1 if getattr(f, "deterministic", False) else SALTS
     while n <= (through or 2**21) and (through is not None or time.time() - begun < SECONDS):
-        got, passes = counted(lambda: th.stack([f(W, n, salt, *more).double() for salt in range(repeats)]))
+        got, passes = counted(lambda n=n: th.stack([f(W, n, salt, *more).double() for salt in range(repeats)]))
         yield n, got, max(passes / repeats / len(W), 1e-9)
         n *= step
 

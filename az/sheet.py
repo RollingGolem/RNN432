@@ -13,7 +13,8 @@ from pathlib import Path
 
 import numpy as np
 import torch as th
-import cupy as cp
+
+import cupy as cp  # isort: skip (torch loads CUDA first)
 
 from az import reading as R
 

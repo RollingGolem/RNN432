@@ -12,13 +12,15 @@
 import math
 from functools import lru_cache
 
-import cupy as cp  # after torch (az.reading), which loads the CUDA libraries CuPy needs
 import numpy as np
 import torch as th
 
-from az import reading as R
-from az.cones import accuracy as accuracy
+import cupy as cp  # isort: skip (torch loads CUDA first)
 
+from az import cones
+from az import reading as R
+
+accuracy = cones.accuracy
 D, F64, TEN = R.D, R.F64, math.factorial(10)
 CLASSES = [(k, c) for c in range(11) for k in (0, 1) if c != k + 1]  # the two that tie have one sign
 OPEN, POINTS, SETS = 1 / 8, 8, 2**14  # a switch is settled when its smaller side has at most this share of the larger. Points for the last integral, and sets of them
