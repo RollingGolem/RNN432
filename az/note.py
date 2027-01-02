@@ -258,7 +258,7 @@ def cost(data):
     return answering(decoded(data)[1])
 
 
-def shape(W, d, v, s, sd, level, local, grown):
+def shape(W, d, v, s, sd, level, local, grown, room=BYTES):
     """The bytes, from values v and slopes s at copies d of W with noise sd, level and slopes at W itself, and values where its recurrent weights have GROWN, all in UNITs,
     weights in ORDER.
 
@@ -321,7 +321,7 @@ def shape(W, d, v, s, sd, level, local, grown):
         while low < high:
             n = (low + high + 1) // 2
             Z = near(Y / grain(n), AXES)
-            low, high = (n, high) if size(n, Z, z) <= BYTES - 3 and answering(Z) <= ANSWER else (low, n - 1)
+            low, high = (n, high) if size(n, Z, z) <= room - 3 and answering(Z) <= ANSWER else (low, n - 1)
         n = low
         Z = near(Y / grain(n), AXES)
         z = fitted(z, some(data(Z), 2), every, 8)
@@ -343,7 +343,7 @@ def shape(W, d, v, s, sd, level, local, grown):
         r = fitted(r, x, (LEVEL,), 3)
         lean, grow = here(Z, r)
         out = coded(n, Q, Z, high, w, b, h, slope, grow, lean, accuracy(r[LEVEL])[0])
-        if len(out) <= BYTES:
+        if len(out) <= room:
             return out
         n -= 2
         Z = near(Y / grain(n), AXES)

@@ -23,7 +23,7 @@ from az import reading as R
 D, F64, TEN = R.D, R.F64, math.factorial(10)
 CLASSES = [(k, c) for c in range(11) for k in (0, 1) if c != k + 1]  # the two that tie have one sign
 OPEN, POINTS, SETS = 1 / 8, 8, 2**14  # a switch is settled when its smaller side has at most this share of the larger. Points for the last integral, and sets of them
-MOST, WORTH = 24, 7.4  # halvings at most in a reading, and its passes a cell
+WORTH = 7.4  # passes a cell
 
 
 @lru_cache(None)
@@ -64,16 +64,15 @@ def law(grid=4096):
         means.append((size**-5).mean(0))
         volume.append(V.double().abs().amax(1).log().sum().exp())
     volume = th.stack(volume)[:, None] * 2**4 * 24 / (2 * math.pi) ** 5 / 9 / math.factorial(8) * TEN * (0.25 + gap) ** 2 / 0.25
-    inputs = volume * th.stack(means)
     often = (0.4 + 2.4 * th.exp(-gap / 0.075)) * th.tensor([1.6 if c < 2 else 1.0 for _, c in CLASSES], device=D)[:, None]
-    drawn = inputs * often
-    return drawn.mean(1) / drawn.mean(), drawn.cumsum(1) / drawn.sum(1, keepdim=True), (volume / drawn).float(), inputs.mean(1).sum().item()
+    drawn = volume * th.stack(means) * often
+    return drawn.mean(1) / drawn.mean(), drawn.cumsum(1) / drawn.sum(1, keepdim=True), (volume / drawn).float()
 
 
 @lru_cache(6)
 def cells(n, splits, salt=0):
     """n cells from one Sobol sequence, (n, 92) as the kernel takes them. They are the same for all networks."""
-    share, below, over, _ = law()
+    share, below, over = law()
     grid, rows = below.shape[1], below + 2 * th.arange(len(CLASSES), device=D)[:, None]
     corner, out = (th.stack([edges(k, c)[i] for k, c in CLASSES]) for i in (0, 1))
     table = th.empty(n, 92, device=D)
@@ -128,8 +127,8 @@ def errors(W, table):
 
 
 def halvings(n):
-    """Cells get smaller as there are more of them, until their edges are an eighth."""
-    return int(min(MOST, max(0, 3 * (math.log2(n) - 6))))
+    """Cells get smaller as there are more of them. What lines miss goes with the square of a cell's edge, so two halvings for a doubling would keep it at the same share of the spread."""
+    return max(0, 3 * (int(math.log2(n)) - 6))
 
 
 def accuracy(W, n=2**17, salt=0):
