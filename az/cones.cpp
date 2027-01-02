@@ -69,21 +69,17 @@ struct Race {
             std::fill_n(dup, D, s);
             for (int i = 0; i < m; i++)
                 if (!i || p[i] != p[i - 1]) {
-                    double f = 1;
-                    for (int j = n - 1; j >= 0; j--) {
-                        f *= 1 - win[i][j];
-                        dup[p[i]] += a[j] * f;
-                    }
-                    work += 2 * n;
+                    double f = 0;
+                    for (int j = 0; j < n; j++) f = (f + a[j]) * (1 - win[i][j]);
+                    dup[p[i]] += f;
+                    work += n;
                 }
             for (int j = 0; j < n; j++)
                 if (!j || q[j] != q[j - 1]) {
-                    double f = 1;
-                    for (int i = m - 1; i >= 0; i--) {
-                        f *= win[i][j];
-                        dup[q[j]] -= b[i] * f;
-                    }
-                    work += 2 * m;
+                    double f = 0;
+                    for (int i = 0; i < m; i++) f = (f + b[i]) * win[i][j];
+                    dup[q[j]] -= f;
+                    work += m;
                 }
         }
         return s;
@@ -109,6 +105,10 @@ struct Propagate {
         for (int r = 0; r < 10; r++)
             for (int j = 0; j < dim; j++)
                 for (int k = 0; k < 16; k++) {
+                    if (d.v[r][j] == 0) {
+                        drive[r].h[k][j] = start[r].h[k][j] = 0;
+                        continue;
+                    }
                     drive[r].h[k][j] = w.a[k] * d.v[r][j];
                     start[r].h[k][j] = first[r < type / 2][k] * d.v[r][j];
                     work += 2;
@@ -116,12 +116,14 @@ struct Propagate {
     }
     // Change to the gap range's coordinates to project an open switch. Undo the change for the next step.
     void gate(double* z, int part, bool preserve) {
-        double shift = part == 1 ? law->cut * z[0] : 0;
-        double scale = part < 0 ? 1 : law->scale[part];
         Row x;
-        x[0] = scale * z[0];
-        work += 1 + (part == 1);
-        for (int j = 1; j < dim; j++) x[j] = z[j] + shift;
+        if (part < 0 || z[0] == 0) std::copy_n(z, dim, x);
+        else {
+            double shift = part == 1 ? law->cut * z[0] : 0;
+            x[0] = law->scale[part] * z[0];
+            for (int j = 1; j < dim; j++) x[j] = z[j] + shift;
+            work += 1 + (part == 1);
+        }
         Race r(x, end);
         if (r.m && r.n) {
             work++;
@@ -130,7 +132,7 @@ struct Propagate {
                 Row dup;
                 r.prob(work, dup);
                 z[0] *= dup[0];
-                shift = part == 1 ? law->cut * z[0] : 0;
+                double shift = part == 1 ? law->cut * z[0] : 0;
                 for (int j = 1; j < dim; j++) z[j] = x[j] * dup[j] - shift;
                 work += dim + (part == 1);
                 // The residual power is E[z ReLU(z)] minus the power of its projection.
@@ -209,17 +211,18 @@ struct Propagate {
         Race r(z, end);
         if (!r.n) return whole; // an identically tied rival also defeats a strict win
         if (!r.m) return 0;
-        Row dup, v;
+        Row dup, v, tol;
         double s = r.prob(work, dup), val = 0;
         for (int i = 0; i < dim; i++) {
             v[i] = dup[i] * z[i];
             val += B[i][i] * dup[i];
-            work += 2;
+            tol[i] = 1e-7 * std::abs(z[i]);
+            work += 3;
             for (int j = 0; j < i; j++) {
                 // Two extra phases by partial fractions, falling back to the race at a repeated pole.
                 double q;
                 if (!z[i] && !z[j]) q = s;
-                else if (std::abs(z[i] - z[j]) > 1e-7 * (std::abs(z[i]) + std::abs(z[j]))) q = (v[i] - v[j]) / (z[i] - z[j]);
+                else if (std::abs(z[i] - z[j]) > tol[i] + tol[j]) q = (v[i] - v[j]) / (z[i] - z[j]);
                 else {
                     Race pair = r;
                     pair.phase(i);
@@ -227,7 +230,7 @@ struct Propagate {
                     q = pair.prob(work);
                 }
                 val += B[i][j] * q;
-                work += 3;
+                work += 2;
             }
         }
         return std::clamp(val, 0., whole);
