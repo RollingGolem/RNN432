@@ -14,6 +14,7 @@
 | [lines](angles/lines.md) | active | Following all nine rivals as the top two inputs separate beats random sampling at nine budgets on 192 trained networks. |
 | [note](angles/note.md) | active | Yes, up to 6 million samples. A note computed from a network's weights alone gives the accuracy after any small change of them. |
 | [race](angles/race.md) | active | Local gate projections beat sampling on six networks in aggregate at all eight budgets. A secant control also wins at lower cost. |
+| [races](angles/races.md) | active | The accuracy to .0001 and what any small change of the weights does to it, at 3 to 4 times the squared error of as much sampling (**R**). |
 | [rank](angles/rank.md) | active | Tracking changes in all ten scores beats independent sampling at four arithmetic budgets. A fixed rule for the other inputs limits accuracy. |
 | [reading](angles/reading.md) | active | Yes, for a 13th. Readings of 68 new networks have .078 of the squared error of independent samples that take as much work (**R**). |
 | [strata](angles/strata.md) | active | With cached grids, sharing prefixes gave 26–35% of warm float32 sampling’s MSE. Equal-mass cuts were competitive. |

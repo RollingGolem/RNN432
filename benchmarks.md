@@ -4,6 +4,7 @@
 Ratios below 1 beat independent sampling on mean squared error. Match arithmetic unless a row specifies time. The standard suite uses 32 Gaussian perturbations (σ = 0.002) of six networks and 2²⁴ float64 reference inputs per copy.
 
 - [Reading next to ties](research/angles/reading.md) scored .078 at 6.8e9 operations on 68 new learners without noise (2³² reference inputs), [refine](research/angles/integration.md) .21. On the standard suite it scores .15 at 4e8 and .20 at 1e8 operations. Below that refine is better, .17 to .31 against .23 to .55.
+- [Deduction without running an input](research/angles/races.md) scored 2.88 to 3.70 at 1.1e7 to 1e10 operations on 34 new learners without noise. With the gap between the leaders free and the last three steps run at ties it scored .70, .69, .57, .59 and .54 at 5.7e6 to 2.5e9 on 60. Products by zero are skipped there. If sampling skipped them too its pass would cost .72.
 - [A note deduced from the weights](research/angles/note.md) answers for 2.4 forward passes with rms error .0015 on ARC’s example, where it is worth 30,310 sampled inputs. On 24 new learners it is worth 108,144 in the median (σ = .002 on all weights). Writing it costs 9.8e7 forward passes and is not counted in that.
 - [Held ARC comparison](research/evidence/arc.md) on perturbations of 192 new learners. The hybrid scored .258 [.246, .270] at equal arithmetic over 13 budgets. With resident grids, [weighted points](research/angles/strata.md) scored .320 [.293, .346] against fresh iid and .392 [.360, .424] against banked iid at equal CPU time. Building a grid for a single query lost. [Exploratory results](results/experiments/strata.txt)
 - [Sweeping the last arrival among the leaders](research/angles/integration.md#a-faster-sweep-over-all-nine-rivals) beat warm float32 sampling at seven of nine budgets on an expanded panel. [Timing and transfer](results/experiments/rival_sweep.txt) use 192 directions per base and two noise levels.
@@ -32,11 +33,9 @@ with the gate correction removed. It still updates the active gates and integrat
 | 7 | 5.43 | 0.00590 | 0.00787 | 0.562 | 0.561 | 0.46–0.67 | 0.552 |
 | 8 | 6.19 | 0.00559 | 0.00737 | 0.575 | 0.526 | 0.43–0.64 | 0.543 |
 
-Individual networks can lose. On the replication s1 and s4 exceed 1 at n = 3. On earlier checkpoints
-the mean ratio exceeds 1 at n = 7. At σ = 0.004 only n = 2 wins. The family lattice beats the local
-ratio at n = 3 and 6–8. At n = 8 warm CPU time was 2.47 ms per model vs 1.08 ms for sampling.
-On the example's 864 single-weight edits at ±0.02 the accuracy RMSE is 0.00313 and the 30 recurrent
-links with the largest mean damage are all identified at n = 8.
+Individual networks can lose. On the replication s1 and s4 exceed 1 at n = 3. On earlier checkpoints the mean ratio exceeds 1 at n = 7. At σ = 0.004 only n = 2 wins.
+The family lattice beats the local ratio at n = 3 and 6–8. At n = 8 warm CPU time was 2.47 ms per model vs 1.08 ms for sampling. On the example's 864 single-weight
+edits at ±0.02 the accuracy RMSE is 0.00313 and the 30 recurrent links with the largest mean damage are all identified at n = 8.
 
 ```sh
 python -m az.bench race_local --budgets 9e5,1.8e6,2.7e6,3.6e6,4.5e6,5.4e6,6.3e6,7.2e6

@@ -42,6 +42,8 @@ arithmetic it has .08 of sampling’s squared error on 68 new networks. It gives
 longer than the weights. The accuracy after any small change of them then costs 2.4
 forward passes. With noise .002 that is as good as sampling 108,144 inputs in the median
 of 24 new networks, with .0005 as good as 6 million. Writing it costs a 31st of ARC’s training.
+[Deduced without running any input](research/angles/races.md) the accuracy takes 3 to 4 times
+sampling’s squared error, and .54 to .70 of it once only the last three steps are run.
 
 ## Recover the measurements
 
@@ -64,8 +66,8 @@ The [size comparison](research/findings/sizes.md) covers all five seeds at 10, 3
   card.
 - `research/` holds the account: `research/README.md` indexes the findings, one topic per file, each fact linked to
   its raw output.
-- `az/` is the model's library: weights, sampling, training, the [calculation from the weights](az/reading.py), the
-  [note](az/note.py) and the rare-event yardstick, with [what runs fast](swarm/README.md#fast-paths). `python -m az.check`
+- `az/` is the model's library: weights, sampling, training, the [calculation from the weights](az/reading.py), the same
+  [without runs](az/deduce.py), the [note](az/note.py) and the rare-event yardstick, with [what runs fast](swarm/README.md#fast-paths). `python -m az.check`
   runs its gate.
 - `experiments/` holds one script per measurement, each opening with the question it answers; `results/` holds their
   committed outputs, which every number on the site is read from.

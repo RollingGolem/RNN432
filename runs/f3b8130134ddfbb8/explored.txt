@@ -1,0 +1,86 @@
+EXPLORATORY, none of it registered. What was tried on the way to this test, on ten to 36 of the 108 development networks (numbers 0 to 5 are ARC's example and s0 to s4). The scripts were not kept.
+
+1. WHAT ONE FAMILY IS WORTH. N arrival orders with some of their ties, every member answered exactly by the kernel of az/reading.cu. Squared error x N / p (1 - p), a plain input is 1. First with a few gaps common to the ties of an order,
+then over the whole gap. even: orders as often as they occur. late, power 1: those whose later leader comes late more often, as in az/reading.py.
+2^9 orders, even   8 ties 2 gaps: 0.2499, mean 0.9955
+2^9 orders, even   8 ties 4 gaps: 0.1184, mean 0.9984
+2^9 orders, even   8 ties 8 gaps: 0.0817, mean 1.0019
+2^9 orders, even   4 ties 4 gaps: 0.1515, mean 0.9989
+2^9 orders, even  16 ties 4 gaps: 0.1071, mean 0.9943
+2^9 orders, late   8 ties 2 gaps: 0.3288, mean 0.9922
+2^9 orders, late   8 ties 4 gaps: 0.1708, mean 0.9898
+2^9 orders, late   8 ties 8 gaps: 0.1243, mean 1.0000
+2^9 orders, late   4 ties 4 gaps: 0.1914, mean 0.9970
+2^9 orders, late  16 ties 4 gaps: 0.1363, mean 0.9917
+2^11 orders, even   8 ties 2 gaps: 0.1947, mean 1.0058
+2^11 orders, even   8 ties 4 gaps: 0.1700, mean 0.9982
+2^11 orders, even   8 ties 8 gaps: 0.0783, mean 0.9982
+2^11 orders, even   4 ties 4 gaps: 0.1723, mean 0.9998
+2^11 orders, even  16 ties 4 gaps: 0.1309, mean 1.0006
+2^11 orders, late   8 ties 2 gaps: 0.2945, mean 1.0036
+2^11 orders, late   8 ties 4 gaps: 0.1638, mean 0.9968
+2^11 orders, late   8 ties 8 gaps: 0.0990, mean 0.9989
+2^11 orders, late   4 ties 4 gaps: 0.2168, mean 0.9965
+2^11 orders, late  16 ties 4 gaps: 0.1408, mean 0.9983
+2^9 orders, power 0.0: later steps 3.67 | 1 ties 0.2209 2 ties 0.1215 4 ties 0.0802 8 ties 0.0654
+2^9 orders, power 1.0: later steps 2.79 | 1 ties 0.2765 2 ties 0.1435 4 ties 0.0858 8 ties 0.0714
+2^11 orders, power 0.0: later steps 3.67 | 1 ties 0.1860 2 ties 0.1015 4 ties 0.0678 8 ties 0.0530
+2^11 orders, power 1.0: later steps 2.79 | 1 ties 0.2302 2 ties 0.1381 4 ties 0.0916 8 ties 0.0648
+2^13 orders, power 0.0: later steps 3.67 | 1 ties 0.2021 2 ties 0.0917 4 ties 0.0487 8 ties 0.0334
+2^13 orders, power 1.0: later steps 2.79 | 1 ties 0.2470 2 ties 0.1048 4 ties 0.0602 8 ties 0.0413
+
+2. SWITCHES. How many of the 160 differ inside an arrival order before and from place B of the later leader on, found at 64 ties and 31 gaps, after so many halvings of its cone, and how many flips a single tie meets.
+depth  0: switches that differ inside a family: 16.2 before B, 8.5 from B on | flips on one line 3.50
+depth  6: switches that differ inside a family: 11.2 before B, 6.7 from B on | flips on one line 3.47
+depth 12: switches that differ inside a family: 7.6 before B, 5.7 from B on | flips on one line 3.47
+depth 18: switches that differ inside a family: 5.1 before B, 4.9 from B on | flips on one line 3.48
+
+3. EVERY STEP DEDUCED. Cells of orders with lines refitted at four gaps a side and at the tie, scores straight between them.
+2^9 cells, depth  9, 4 slides a side, 8 points: 8.03e+03 passes, 15.7 a cell | over sampling 1.980 pooled, 1.927 without 7400000
+2^11 cells, depth 15, 4 slides a side, 8 points: 2.80e+04 passes, 13.7 a cell | over sampling 1.754 pooled, 1.730 without 7400000
+2^13 cells, depth 24, 4 slides a side, 8 points: 9.46e+04 passes, 11.6 a cell | over sampling 1.402 pooled, 1.370 without 7400000
+2^15 cells, depth 24, 4 slides a side, 8 points: 3.78e+05 passes, 11.6 a cell | over sampling 3.100 pooled, 3.010 without 7400000
+
+4. ALL BENDS AFTER THE LATER LEADER KEPT, those before it if they tell enough. Whole orders with eight ties. Bias as a share of all errors by place B, counted from 0, and passes an order. lost: bends without room, 72 in all.
+share of families by B [0.009 0.02  0.034 0.051 0.073 0.104 0.148 0.218 0.343]
+share of errors by B   [0.013 0.046 0.063 0.087 0.103 0.127 0.155 0.185 0.221]
+eps 0.001 tau 0.01 net  0: share of bias by B [ 0.0312  0.03    0.0233  0.0101 -0.0026 -0.0025 -0.0009 -0.002  -0.0017] passes by B [29.1 25.3 21.9 18.6 15.2 11.6  9.3  7.8  7.2] lost 1.93
+eps 0.001 tau 0.01 net  3: share of bias by B [ 0.0007  0.0042  0.0115  0.0024  0.0021 -0.0003  0.0084  0.0151 -0.0059] passes by B [34.6 28.6 24.2 19.8 15.9 12.4  9.9  8.5  8. ] lost 1.93
+eps 0.001 tau 0.01 net 82: share of bias by B [ 0.0028  0.0118  0.0125  0.0126  0.0094  0.0123  0.0037  0.0009 -0.0018] passes by B [35.4 29.5 24.3 19.5 15.5 11.9  9.5  8.2  7.5] lost 1.90
+eps 0.001 tau 0.01 net 23: share of bias by B [ 0.0111  0.015   0.022   0.0046  0.0014 -0.0002 -0.0002 -0.0002 -0.0001] passes by B [35.9 30.7 26.2 22.5 19.2 16.6 15.  14.1 13.7] lost 1.30
+eps 0.001 tau 0.01 net  1: share of bias by B [ 0.0022  0.001   0.0024  0.      0.0001 -0.0003 -0.0004 -0.0002 -0.001 ] passes by B [36.  28.  24.  21.  17.7 15.7 14.3 13.4 13.2] lost 0.77
+eps 0.0003 tau 0.0 net  0: share of bias by B [ 0.0312  0.0302  0.0259  0.0124 -0.0001 -0.0026 -0.0018 -0.0018 -0.0012] passes by B [29.5 26.6 23.9 21.3 18.9 16.  13.8 12.3 11.5] lost 2.72
+eps 0.0003 tau 0.0 net  3: share of bias by B [ 0.0028  0.006   0.0124  0.0051  0.0016  0.0005  0.0076  0.0085 -0.0042] passes by B [35.3 30.4 27.2 23.9 21.4 19.  16.7 15.2 14.6] lost 3.08
+eps 0.0003 tau 0.0 net 82: share of bias by B [ 0.0034  0.011   0.0081  0.0094  0.0079  0.0064  0.0041  0.0009 -0.0006] passes by B [36.2 30.8 26.4 22.3 19.1 15.9 13.5 12.1 11.4] lost 2.63
+eps 0.0003 tau 0.0 net 23: share of bias by B [ 0.0106  0.0121  0.0115  0.0139  0.013  -0.0002 -0.0004 -0.0004 -0.0002] passes by B [36.6 32.5 29.3 26.7 24.3 22.2 20.7 19.8 19.4] lost 2.50
+eps 0.0003 tau 0.0 net  1: share of bias by B [ 0.0022  0.001   0.0028  0.0001  0.0001 -0.0003 -0.0003 -0.0003 -0.0002] passes by B [37.2 31.  27.1 24.1 21.  18.9 17.4 16.5 16.2] lost 1.37
+
+5. THE SAME FOR LEADERS THAT COME EARLY, with room for 104 to 120. For networks 0, 3, 82, 23 and 1: relative bias, passes, bends after the later leader, lost ones. eps and wide say how unlikely and how far off a flip may be and still be kept.
+B 1 to 2, eps 0.001 wide 1.0: bias, passes, late bends, lost | +0.015 34.0 98.5 8.3 | +0.080 37.6 95.1 8.5 | +0.235 36.2 93.6 8.0 | +0.083 37.0 91.2 3.6 | +0.029 32.5 76.5 2.1
+B 1 to 2, eps 0.003 wide 1.0: bias, passes, late bends, lost | +0.033 33.2 96.4 5.7 | +0.083 34.3 90.5 5.9 | +0.335 34.9 91.2 5.2 | +0.025 34.1 82.7 1.5 | +0.016 29.1 66.7 0.4
+B 1 to 2, eps 0.01 wide 1.0: bias, passes, late bends, lost | -0.005 31.7 92.6 2.9 | +0.083 30.6 84.1 3.1 | +0.354 33.0 87.1 2.5 | -0.001 28.6 67.5 0.2 | +0.008 23.9 50.8 0.0
+B 1 to 2, eps 0.03 wide 1.0: bias, passes, late bends, lost | +0.006 28.8 84.6 0.9 | +0.087 27.7 76.3 1.9 | +0.345 30.1 80.0 0.7 | -0.005 22.3 49.5 0.0 | +0.015 18.2 34.6 0.0
+B 1 to 2, eps 0.001 wide 0.3: bias, passes, late bends, lost | +0.010 29.7 86.4 0.9 | +0.085 31.2 81.2 3.1 | +0.325 31.3 81.6 1.1 | -0.005 26.3 58.1 0.1 | +0.004 20.2 36.8 0.0
+B 1 to 2, eps 0.003 wide 0.3: bias, passes, late bends, lost | -0.003 26.7 77.2 0.1 | +0.088 27.8 73.6 1.7 | +0.342 28.4 73.7 0.2 | -0.007 22.1 46.2 0.0 | +0.007 16.3 26.0 0.0
+B 1 to 2, eps 0.01 wide 0.3: bias, passes, late bends, lost | -0.024 21.6 61.1 0.0 | +0.140 23.6 63.0 0.8 | +0.358 24.5 62.5 0.0 | +0.004 16.4 30.7 0.0 | +0.063 12.4 15.4 0.0
+B 3 to 4, eps 0.001 wide 1.0: bias, passes, late bends, lost | -0.048 21.3 73.5 0.0 | +0.096 23.0 72.5 0.0 | +0.286 21.2 65.8 0.0 | +0.008 21.8 58.9 0.0 | -0.004 20.2 48.9 0.0
+B 3 to 4, eps 0.003 wide 1.0: bias, passes, late bends, lost | -0.021 20.1 68.8 0.0 | +0.078 21.3 66.6 0.0 | +0.381 20.3 61.8 0.0 | +0.011 19.8 50.3 0.0 | -0.005 18.2 40.4 0.0
+B 3 to 4, eps 0.01 wide 1.0: bias, passes, late bends, lost | +0.112 18.4 62.1 0.0 | +0.126 18.7 59.2 0.0 | +0.441 18.5 55.7 0.0 | +0.014 16.8 38.5 0.0 | +0.005 15.3 29.2 0.0
+B 3 to 4, eps 0.03 wide 1.0: bias, passes, late bends, lost | +0.363 16.1 53.0 0.0 | +0.142 16.0 50.3 0.0 | +0.441 16.3 48.2 0.0 | +0.030 12.8 26.4 0.0 | +0.019 11.6 18.4 0.0
+B 3 to 4, eps 0.001 wide 0.3: bias, passes, late bends, lost | +0.130 17.2 55.6 0.0 | +0.053 19.3 56.5 0.0 | +0.373 17.4 49.6 0.0 | +0.011 15.9 32.6 0.0 | -0.003 13.9 20.1 0.0
+B 3 to 4, eps 0.003 wide 0.3: bias, passes, late bends, lost | +0.307 15.3 47.7 0.0 | +0.093 17.0 48.8 0.0 | +0.411 15.8 43.5 0.0 | +0.015 13.9 24.9 0.0 | -0.003 12.5 14.7 0.0
+B 3 to 4, eps 0.01 wide 0.3: bias, passes, late bends, lost | +0.327 12.7 37.2 0.0 | +0.132 13.8 39.8 0.0 | +0.446 13.4 35.5 0.0 | +0.029 11.4 16.1 0.0 | +0.025 10.7  9.2 0.0
+
+6. ONLY THE BENDS THAT TELL MOST KEPT, before and after, the gap a column like any other value. Relative bias on networks 0, 1, 2, 3, 4, 5, 23, 50, 82 and 95.
+{'keep': 0} bias +1.720 +0.525 +0.680 +6.418 +0.474 +0.504 +0.148 +1.115 +10.605 +0.570 mean +2.2759 rms 3.9928 | 8.5 passes, undecided 15.0 + 12.1, kept 0.0 of which before 0.0, lost 0.00
+{'keep': 2} bias +0.975 +0.260 +0.316 +11.603 +0.213 +0.152 +0.061 +0.323 +8.411 +0.129 mean +2.2445 rms 4.5464 | 11.2 passes, undecided 15.0 + 12.1, kept 2.0 of which before 0.1, lost 0.00
+{'keep': 4} bias +0.350 +0.038 +0.264 +3.909 +0.094 +0.028 +0.014 +0.159 +5.600 +0.016 mean +1.0474 rms 2.1651 | 14.3 passes, undecided 15.0 + 12.1, kept 4.0 of which before 0.5, lost 0.00
+{'keep': 8} bias +0.143 +0.013 +0.142 +0.722 +0.048 +0.002 -0.016 +0.037 +2.844 +0.006 mean +0.3942 rms 0.9304 | 21.6 passes, undecided 15.0 + 12.1, kept 8.0 of which before 2.1, lost 0.00
+{'keep': 12} bias +0.113 +0.006 +0.059 +0.290 +0.029 -0.004 -0.011 +0.028 +1.326 +0.005 mean +0.1841 rms 0.4314 | 30.4 passes, undecided 15.0 + 12.1, kept 11.9 of which before 4.4, lost 0.00
+{'keep': 16} bias +0.070 +0.001 +0.025 +0.127 +0.020 -0.001 -0.005 +0.021 +0.555 +0.004 mean +0.0818 rms 0.1819 | 40.1 passes, undecided 15.0 + 12.1, kept 15.7 of which before 6.9, lost 0.00
+{'keep': 24} bias +0.033 +0.002 +0.003 +0.033 +0.008 +0.002 +0.001 +0.014 +0.109 +0.001 mean +0.0204 rms 0.0377 | 58.2 passes, undecided 15.0 + 12.1, kept 21.6 of which before 11.1, lost 0.00
+{'keep': 8, 'near': 0.05} bias +0.134 +0.022 +0.144 +0.351 +0.073 +0.006 -0.002 +0.114 +1.578 +0.032 mean +0.2452 rms 0.5168 | 21.8 passes, undecided 15.0 + 9.3, kept 8.0 of which before 3.2, lost 0.00
+{'keep': 8, 'near': 0.1} bias +0.114 +0.007 +0.138 +0.541 +0.043 -0.001 -0.017 +0.055 +2.606 +0.009 mean +0.3494 rms 0.8439 | 21.7 passes, undecided 15.0 + 11.1, kept 8.0 of which before 2.4, lost 0.00
+{'keep': 8, 'near': 0.3} bias +0.361 +0.037 +0.176 +1.060 +0.121 +0.025 +0.003 +0.079 +3.705 +0.022 mean +0.5589 rms 1.2263 | 21.6 passes, undecided 15.0 + 13.8, kept 8.0 of which before 1.8, lost 0.00
+{'keep': 8, 'tol': 0.01} bias +0.145 +0.015 +0.170 +0.931 +0.057 +0.005 -0.016 +0.038 +3.231 +0.010 mean +0.4585 rms 1.0660 | 21.9 passes, undecided 19.4 + 15.8, kept 8.0 of which before 2.0, lost 0.00
+{'keep': 8, 'tol': 0.1} bias +0.079 +0.015 +0.052 +0.196 +0.040 +0.000 -0.007 +0.057 +1.221 +0.007 mean +0.1660 rms 0.3930 | 21.3 passes, undecided 9.5 + 6.8, kept 7.8 of which before 3.2, lost 0.00

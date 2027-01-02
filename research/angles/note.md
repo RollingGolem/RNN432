@@ -88,7 +88,8 @@ Get right how hard the network's usual activity drives each unit. The strongest 
 ## Where does it stop?
 
 * **Large noise.** At .004 a note errs by .0036 on the 24 and is worth 9,928 and 3,490 inputs.
-* **The calculation runs the network.** A note is deduced from [readings](reading.md), and these follow the network from a million ties.
+* **The calculation runs the network.** A note is deduced from [readings](reading.md), and these follow the network from a million ties. [Advice
+  deduced without a run](races.md#what-can-be-deduced-about-a-change) has 1.5 to 1.8 times its squared error (**R**).
 * **Chosen with errors in view.** No number is fitted to a true accuracy, but how many copies, lines, directions and folds there are was picked on development networks.
 
 ## What is open

@@ -3,7 +3,7 @@
 > The arrival order of the leading values and their signs. With four, the weights alone rank finished networks at r .73 to .88.
 > The .88 is the registered test on 96 networks, the .73 all 192, one of which defeats it. Ordinary deduction gets −.23 and −.18.
 > No input is run and nothing is fitted. An estimate costs about 5e7 forward passes, so sampling is far better at equal work.
-> [Reading next to ties](reading.md) errs by .00006 for a twentieth of the work and beats sampling.
+> [Cells of arrival orders](races.md) err by .00013 for half the work, without a run. [Reading next to ties](reading.md) errs by .00006 for a twentieth and beats sampling.
 
 **Status:** active
 

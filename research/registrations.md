@@ -59,6 +59,7 @@ Use `python -m az.swarm event` with these entries from the [experiment index](ev
 | [What must a calculation carry to see luck?](angles/leaders.md) | 3018, 3020, 3021, 3022, 3023, 3024, 3025, 3026, 3028, 3029 |
 | [Do a few arrival orders hold the errors?](angles/leaders.md#where-does-it-fail) | 3030, 3032, 3033 |
 | [Can one reading beat sampling, and a note cover every weight?](angles/reading.md) | 3115, 3117, 3118, 3119, 3120, 3121, 3123, 3124, 3125, 3126 |
+| [How much can be deduced without running an input?](angles/races.md) | 3127, 3129, 3130, 3131, 3133, 3134, 3135, 3136 |
 | [Can a short note replace sampling?](angles/note.md) | 3034, 3036, 3037, 3038, 3039, 3040, 3041, 3042, 3043, 3044, 3045, 3046, 3047, 3048, 3050, 3052, 3053, 3056, 3058, 3059, 3062, 3064, 3066, 3069, 3070, 3071 |
 | [Does it converge, and can one note serve every noise level?](angles/note.md) | 3103, 3105, 3107, 3108, 3109, 3111, 3112, 3113, 3114 |
 | [Without a fitted number, for a tenth of ARC’s training?](angles/note.md) | 3072, 3074, 3075, 3076, 3077, 3078, 3079, 3080, 3081, 3082, 3083, 3084, 3085, 3086, 3087, 3089, 3091, 3092, 3094, 3097, 3098, 3099, 3100, 3101, 3102 |

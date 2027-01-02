@@ -84,6 +84,7 @@ to sampling.
 
 ## Where does it stop?
 
-* **It runs the network** once at every tie, 1.2 of the 2.2 passes of a line. What is deduced is the way from there on.
+* **It runs the network** once at every tie, 1.2 of the 2.2 passes of a line. What is deduced is the way from there on. [Deducing what comes before
+  the later leader](races.md#what-if-the-gap-is-left-free) as well takes two to five times the squared error for the same work (**R**).
 * **Few lines.** The Sobol sequence pays from about 2^13 on.
 * **One size.** Ten inputs and 16 units. The law of ties and the kernel are written for them.

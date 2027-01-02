@@ -65,7 +65,9 @@ Plain torch loops run these networks at 1 to 3% of what the hardware can do. Sta
 | The same without a GPU, equal inputs | `az.learner.accuracy(W, n, seed)` | 5e7 a thread, 8e8 on all 32 |
 | Train networks | `az.herd.advance`, `live` | 1.4e6 updates a second from 168 networks up. Ten to twenty with `share=8`, 6e5 to 8e5, but sums round differently and a seed can end as another network, so keep one `share` in a study |
 | Accuracy from the weights | `az.reading.reading(W)`, with slopes `az.reading.follow(W, az.reading.ties(lines, sets), which, True)` | .02 s a network, .4 ms a copy on 4,096 lines with slopes, 1.5 s more in a new process |
+| The same deduced, no input run, or only the last steps at ties | `az.deduce.accuracy(W, n)`, `az.deduce.along(W, n)` | 5 ms a network on 2^17 cells, 9 ms on 2^13 ties |
 | A note and its worth | `az.note.write(W)`, `read(data, W, d)`, `grade` | 1.4 s, 1.5 s more in a new process |
+| Advice deduced from W alone | `az.advice.write(W)`, `estimate(W, data, d, passes)` | 1.4 s, 4 s more in a new process |
 | Work in forward passes | `az.reading.counted(f, ...)` | Torch’s counters miss compiled kernels |
 
 * **Import these, do not copy them from a run.** Frozen runs keep their own slow code. To vary the calculation change its tables, the kernels take any.

@@ -1,7 +1,7 @@
 # Prior work
 
 > ARC reports progress on the 432-weight model and identifies the missing causal account of the correlations.
-> Known so far: running-max neurons and comparators (ARC), an empirical linear fit for four comparators, and a phase-wheel readout (comments). On M_{4,3}, ARC's own estimators reached 3–5% RMSE against sampling's 0.8% at equal ops, so matching sampling on M_{16,10} would be new. [One reading next to ties](angles/reading.md) has .08 of its squared error at equal ops, and [notes](angles/note.md) match thousands of inputs for noise .004 on the weights, millions for .0005.
+> Known so far: running-max neurons and comparators (ARC), an empirical linear fit for four comparators, and a phase-wheel readout (comments). On M_{4,3}, ARC's own estimators reached 3–5% RMSE against sampling's 0.8% at equal ops, so matching sampling on M_{16,10} would be new. [One reading next to ties](angles/reading.md) has .08 of its squared error at equal ops, and [notes](angles/note.md) match thousands of inputs for noise .004 on the weights, millions for .0005. [Deduced without a single run](angles/races.md) the accuracy takes 3 to 4 times sampling's squared error.
 
 The origin: Hilton's question, [hilton-question.png](hilton-question.png). Local copies in `_ext/` (gitignored; re-fetch from the URLs below).
 
@@ -13,6 +13,7 @@ The origin: Hilton's question, [hilton-question.png](hilton-question.png). Local
 | [ARC, Competing with sampling](https://www.alignment.org/blog/competing-with-sampling/) | The matching sampling principle; "mechanistic" means deductive; advice may be unverifiable; cumulant propagation solves random MLPs |
 | Hilton, Heuristic explanations for 2nd argmax models (Dec 2024, [Drive](https://drive.google.com/file/d/1t2rXhDQqWrOXRwjqstbrBPWiCmYlMts_/view)) | M_{4,3} estimators, the noisy-weight MSE protocol (σ = 0.05, 256 models), op counting by multiply-adds |
 | Robinson, Symmetric RNNs ([Drive](https://drive.google.com/file/d/1qH61_WshTrgYh0YLj5vkONzk8x00zImN/view)) | Weight symmetries reduce M_{4,3}-sized nets to absolute-value networks |
+| [Wang and Tsiotras, BaB-prob](https://arxiv.org/abs/2509.25647) | Bounds the probability that a ReLU network is right. Splits neurons whose sign is undecided, by how much they leave open, and bounds the rest by lines. Our [families of inputs](angles/races.md#what-if-the-gap-is-left-free) keep the bends that matter in the same spirit. They give an estimate and no bound |
 | Chen, RNNs for the 2nd argmax ([Drive](https://drive.google.com/file/d/1USCD1LPa6hXMTj7PAO6Jmc4dVdxemZY3/view)) | First analysis of this model: N2 running max, N4 = ReLU(x − max), N7 = ReLU(max − x), N8 ≈ ReLU(2nd max − x); the 4 negative-input neurons are "very entangled" |
 | [Goldowsky-Dill, comment and notebook](https://gist.github.com/NixGD/2651be79bfd22bcb13d1f609f23439a4) | Recurrent input to N1, N6, N7, N8 ≈ a(δ)·M + b(δ)·S⁺, R² 0.99, fitted from samples; Σ_j W_hh[n,j]·w_ih[j] ≈ 0 cancels the input term |
 | [Keane, comments and gist](https://gist.github.com/mrsirrisrm/d6850ff8647d1ed2f67cc92d5bce3ed0) | Two-impulse inputs reach 100%; canonical activation sequence after the 2nd impulse; phase-wheel readout; forward and reverse cases differ |

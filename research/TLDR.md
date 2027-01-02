@@ -120,18 +120,13 @@ helped or hurt depending on where the last-step gradient went.
 
 ## Can we estimate accuracy faster than sampling?
 
-With **four inputs** a [decision-region integral](evidence/symbolic.md)
-beat every raw hit fraction within a specified arithmetic budget on 40 new
-edits. With ten, integrating just the last three inputs and the prefix length
-cost far more than the variance saved.
+With **four inputs** a [decision-region integral](evidence/symbolic.md) beat every raw hit fraction within a specified arithmetic budget on 40 new edits. With ten,
+integrating just the last three inputs and the prefix length cost far more than the variance saved.
 
-**With ten inputs, the [held comparison](evidence/arc.md) found a clear
-numerical advantage.** On perturbations of 192 new models, [integrating
-late arrivals](angles/hybrid.md) gave **25.8% of independent sampling’s mean
-squared error** at equal arithmetic across 13 budgets. At equal warm CPU
-time, [sharing prefixes](angles/strata.md) over more weighted points gave
-32.0% versus fresh sampling and 39.2% versus a precomputed bank. Building
-a grid for one use lost the advantage.
+**With ten inputs, the [held comparison](evidence/arc.md) found a clear numerical advantage.** On perturbations of 192 new models, [integrating late
+arrivals](angles/hybrid.md) gave **25.8% of independent sampling’s mean squared error** at equal arithmetic across 13 budgets. At equal warm CPU time, [sharing
+prefixes](angles/strata.md) over more weighted points gave 32.0% versus fresh sampling and 39.2% versus a precomputed bank. Building a grid for one use lost the
+advantage.
 
 Weighted hits are sampling. The hybrid deduces one conditional probability
 for late arrivals but samples histories for the other nine inputs.
@@ -143,8 +138,11 @@ From such readings comes a [note no longer than the weights](angles/note.md). It
 that is as good as sampling 108,144 inputs in the median of 24 new networks, 30,310 on ARC’s example and 3,909 on the weakest of 40, with noise .0005 as good as
 6 million. ARC’s matching sampling principle asks for this at any budget. Writing a note costs a 31st of ARC’s full training run.
 
-[Why does integration help?](findings/variance.md) Averaging one input removes
-almost the same absolute variance before and after training. The part arising
-within a fixed label grows from 12% to 66% of that variance on five clean zoo
-models. A changed response of the recurrent gates predicts individual switches
-better than treating prefix and last input as additive.
+**Without running an input** [the accuracy can be deduced](angles/races.md) to .0001, but for 3 to 4 times the squared error of as much sampling. Each group of inputs there has one fixed
+gap between the leaders, and that gap is what decides. Leave it free, deduce for a whole arrival order what the network holds when the later leader comes, and follow the last three steps at
+single ties. Then the squared error is .54 to .70 of sampling’s at five sizes on 60 new networks. Six bends a group are enough at 8,192 ties, the other neurons are straight lines. Advice for any
+small change, deduced from the weights alone in the same 1.7 kB, has 1.5 to 1.8 times the squared error of a note.
+
+[Why does integration help?](findings/variance.md) Averaging one input removes almost the same absolute variance before and after training. The part arising within a
+fixed label grows from 12% to 66% of that variance on five clean zoo models. A changed response of the recurrent gates predicts individual switches better than
+treating prefix and last input as additive.
